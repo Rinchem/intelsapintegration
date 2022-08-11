@@ -348,3 +348,12 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+
+# USER ADDED ON IGNORE LIST
+#Log folders should not be tracked
+Logs/
+appsettings.Production.json
+appsettings.Development.json
+launchsettings.json
+nuget.config
+Database/
