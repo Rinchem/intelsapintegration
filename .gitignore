@@ -352,8 +352,6 @@ MigrationBackup/
 # USER ADDED ON IGNORE LIST
 #Log folders should not be tracked
 Logs/
-appsettings.Production.json
-appsettings.Development.json
+appsettings.*.json
 launchsettings.json
 nuget.config
-Database/
