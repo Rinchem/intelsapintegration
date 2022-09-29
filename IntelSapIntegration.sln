@@ -3,7 +3,37 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.2.32630.192
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.ShippingOrderRequest", "IntelSapIntegration.ShippingOrderRequest\IntelSapIntegration.ShippingOrderRequest.csproj", "{AB94985D-A8D5-41C1-AB84-B89C80861296}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "3B12R.TestSender", "3B12R.TestSender\3B12R.TestSender.csproj", "{708C61B3-10F1-47C6-8544-201D6EE1AD9B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.RnifReceiver", "IntelSapIntegration.RnifReceiver\IntelSapIntegration.RnifReceiver.csproj", "{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapCommon", "IntelSapCommon\IntelSapCommon.csproj", "{06E41086-2F2D-4000-AF24-19010E55CE41}"
+EndProject
 Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AB94985D-A8D5-41C1-AB84-B89C80861296}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB94985D-A8D5-41C1-AB84-B89C80861296}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB94985D-A8D5-41C1-AB84-B89C80861296}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB94985D-A8D5-41C1-AB84-B89C80861296}.Release|Any CPU.Build.0 = Release|Any CPU
+		{708C61B3-10F1-47C6-8544-201D6EE1AD9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{708C61B3-10F1-47C6-8544-201D6EE1AD9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{708C61B3-10F1-47C6-8544-201D6EE1AD9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{708C61B3-10F1-47C6-8544-201D6EE1AD9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06E41086-2F2D-4000-AF24-19010E55CE41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06E41086-2F2D-4000-AF24-19010E55CE41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06E41086-2F2D-4000-AF24-19010E55CE41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06E41086-2F2D-4000-AF24-19010E55CE41}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
