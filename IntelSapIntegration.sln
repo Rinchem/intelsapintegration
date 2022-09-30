@@ -17,6 +17,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.AdvanceShipmentNot
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.PurchaseOrderConfirmation", "IntelSapIntegration.PurchaseOrderConfirmation\IntelSapIntegration.PurchaseOrderConfirmation.csproj", "{A24A620E-19FC-4CC1-B033-D56366185880}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PurchaseOrderInformation", "PurchaseOrderInformation\PurchaseOrderInformation.csproj", "{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{A24A620E-19FC-4CC1-B033-D56366185880}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A24A620E-19FC-4CC1-B033-D56366185880}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A24A620E-19FC-4CC1-B033-D56366185880}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
