@@ -1,12 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
-using PurchaseOrderInformation.Domain;
-using PurchaseOrderInformation.Payload;
-using PurchaseOrderInformation.Pip3A13;
-using PurchaseOrderInformation.Request;
 using Serilog;
 
-namespace PurchaseOrderInformation;
+namespace IntelSapCommon.Inbound;
 
 public class InboundPipController<T>
 {

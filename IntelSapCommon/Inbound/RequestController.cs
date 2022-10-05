@@ -1,7 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using Serilog;
 
-namespace PurchaseOrderInformation.Request;
+namespace IntelSapCommon.Inbound;
 
 public class RequestController
 {

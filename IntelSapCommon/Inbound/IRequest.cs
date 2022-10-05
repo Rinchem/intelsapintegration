@@ -1,4 +1,4 @@
-﻿namespace PurchaseOrderInformation.Request;
+﻿namespace IntelSapCommon.Inbound;
 
 public interface IRequest
 {
