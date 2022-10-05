@@ -31,7 +31,8 @@ internal class Program
 
     private static void Main()
     {
-        if (TrySetupLogger()) return;
+        var loggerSetupFailed = TrySetupLogger();
+        if (loggerSetupFailed) return;
 
         try
         {

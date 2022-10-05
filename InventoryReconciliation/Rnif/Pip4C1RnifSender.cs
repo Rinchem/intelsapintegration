@@ -34,20 +34,20 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     private static Rnifsender BuildHeader(Rnifsender sender)
     {
         // Preamble Header
-        sender.StandardName = "RosettaNet.4C1";
-        sender.StandardVersion = "V02.03.00";
+        sender.StandardName = Configuration.StandardName;
+        sender.StandardVersion = Configuration.StandardVersion;
 
         // Delivery Header
-        sender.SecureTransportRequired = false;
+        sender.SecureTransportRequired = Configuration.SecureTransportRequired;
         sender.MessageDateTime = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
-        sender.MessageReceiverId = "012345678"; // TODO: Find actual MessageReceiverId
-        sender.MessageSenderId = "012345678"; // TODO: Find actual MessageSenderId
-        sender.MessageTrackingId = sender.MessageSenderId + "_" + sender.MessageDateTime; // TODO: Find actual MessageTrackingId
+        sender.MessageReceiverId = Configuration.MessageReceiverId;
+        sender.MessageSenderId = Configuration.MessageSenderId;
+        sender.MessageTrackingId = sender.MessageSenderId + "_" + sender.MessageDateTime;
 
         // Service Header
-        sender.ActionMessage = false;
-        sender.SignalMessage = false;
-        sender.ReplyMessage = false;
+        sender.ActionMessage = Configuration.ActionMessage;
+        sender.SignalMessage = Configuration.SignalMessage;
+        sender.ReplyMessage = Configuration.ReplyMessage;
 
         return sender;
     }
@@ -55,7 +55,6 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     private static Rnifsender SetContent(Rnifsender sender, string content)
     {
         sender.ResponseType = RnifsenderResponseTypes.rtAsync;
-
         sender.ServiceContent = content;
         return sender;
     }
@@ -69,7 +68,8 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     private static Rnifsender SetCertificateHandling(Rnifsender sender)
     {
         // Sign the data with our private key.
-        sender.SignerCert = new Certificate(CertStoreTypes.cstPFXFile,
+        sender.SignerCert = new Certificate(
+            CertStoreTypes.cstPFXFile,
             Configuration.SigningCertificate,
             Configuration.PrivateKeyPassword,
             "*");

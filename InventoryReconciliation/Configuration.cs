@@ -76,6 +76,19 @@ internal class Configuration
     public static readonly string? RinchemDuns = Root["Pip4C1:RinchemDuns"];
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
 
+    // Rnifsender
+    public static readonly string? StandardName = Root["StandardName"];
+    public static readonly string? StandardVersion = Root["StandardVersion"];
+
+    public static readonly bool SecureTransportRequired =
+        Convert.ToBoolean(Root["SecureTransportRequired"]);
+
+    public static readonly string? MessageReceiverId = Root["MessageReceiverId"];
+    public static readonly string? MessageSenderId = Root["MessageSenderId"];
+    public static readonly bool ActionMessage = Convert.ToBoolean(Root["ActionMessage"]);
+    public static readonly bool SignalMessage = Convert.ToBoolean(Root["SignalMessage"]);
+    public static readonly bool ReplyMessage = Convert.ToBoolean(Root["ReplyMessage"]);
+
     public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:OrderLimit"]);
 
     // Cert handling
