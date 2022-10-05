@@ -18,6 +18,8 @@ public class RnifSenderBuilder
         Log.Debug("Copying receiver info over to build RnifSender.");
         Rnifsender rnifSender = new();
 
+        rnifSender.OnSSLServerAuthentication += BlindlyAcceptCertificate;
+
         rnifSender.ResponseType = RnifsenderResponseTypes.rtAsync;
 
         // Preamble Header
@@ -43,5 +45,14 @@ public class RnifSenderBuilder
         rnifSender.ServiceContent = rnifReceiver.ServiceContent;
 
         return rnifSender;
+    }
+
+    /// <summary>
+    /// Temporary method used to accept certificate to get this to work. Work around certificate
+    /// handling will be done in future.
+    /// </summary>
+    private static void BlindlyAcceptCertificate(object o, RnifsenderSSLServerAuthenticationEventArgs e)
+    {
+        e.Accept = true;
     }
 }
