@@ -19,6 +19,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.Purchas
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PurchaseOrderInformation", "PurchaseOrderInformation\PurchaseOrderInformation.csproj", "{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliationTests", "InventoryReconciliationTests\InventoryReconciliationTests.csproj", "{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliation", "InventoryReconciliation\InventoryReconciliation.csproj", "{C2BD9AF0-B59D-4D14-8E36-7E342C106427}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WasteUpdate", "WasteUpdate\WasteUpdate.csproj", "{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}"
 EndProject
 Global
@@ -63,6 +67,14 @@ Global
 		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
