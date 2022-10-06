@@ -17,7 +17,6 @@ public class RnifSenderController
     private readonly Rnifsender _rnifSender;
     private readonly Pip.Models._3B2.AdvanceShipmentNotification _shipmentNotification;
     private readonly IDbController _activityBoardDbController;
-    private ActionStatus _currentAction;
 
 #pragma warning disable CS8618
 
@@ -37,22 +36,22 @@ public class RnifSenderController
         try
         {
             // Attach 3B2 payload.
-            var receipt = PipConverter.ConvertPipToString(_shipmentNotification);
-            _rnifSender.ServiceContent = receipt;
+            var pipAsAString = PipConverter.ConvertPipToString(_shipmentNotification);
+            _rnifSender.ServiceContent = pipAsAString;
 
             // Log payload content.
             Log.Debug("Storing service content:\n" + _rnifSender.ServiceContent);
-            _currentAction = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
-            _activityBoardDbController.UpsertActionEntry(_currentAction);
+            var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
+            _activityBoardDbController.UpsertActionEntry(action);
             //  TODO - might need to be more than ServiceContent?
 
             SendMessage();
 
-            _currentAction.SetStatus("Sent", "Payload sent.", "");
-            _activityBoardDbController.UpsertActionEntry(_currentAction);
+            action.SetStatus("Sent", "Payload sent.", "");
+            _activityBoardDbController.UpsertActionEntry(action);
 
-            // //ReplyHeaders/Data are only populated in a synchronous response, else they are empty.
-            // // Handle response. Note: This currently times out if Receiver does not send a response fairly quickly.
+            // ReplyHeaders/Data are only populated in a synchronous response, else they are empty.
+            // Handle response. Note: This currently times out if Receiver does not send a response fairly quickly.
             // Log.Debug("\n\nReply Headers:\n" + _rnifSender.ReplyHeaders +
             //           "\r\nReply Data:\n" + _rnifSender.ReplyData);
         }

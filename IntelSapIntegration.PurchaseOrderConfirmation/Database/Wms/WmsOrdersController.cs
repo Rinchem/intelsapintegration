@@ -5,36 +5,39 @@ using Serilog;
 
 namespace IntelSapIntegration.PurchaseOrderConfirmation.Database.Wms;
 
-internal class WmsOrdersController
+/// <summary>
+/// Handles the interactions between the WMS database and the program.
+/// </summary>
+internal class WmsOrdersController : IWmsOrdersController
 {
-    private readonly WmsDbContext _wmsDbContext;
+    private readonly DbContextOptionsBuilder<WmsDbContext> _optionsBuilder;
 
     public WmsOrdersController(string wmsConnection)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<WmsDbContext>();
-        optionsBuilder.UseSqlServer(wmsConnection);
-        _wmsDbContext = new WmsDbContext(optionsBuilder.Options);
+        _optionsBuilder = new DbContextOptionsBuilder<WmsDbContext>();
+        _optionsBuilder.UseSqlServer(wmsConnection);
     }
 
-    public List<WmsOrderV1>? PullNewOrders()
+    /// <summary>
+    /// Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
+    /// </summary>
+    /// <param name="orderLimit">Limits the amount of orders returned. i.e. set to 1 or 2 during testing.</param>
+    /// <returns>List of Wms Orders</returns>
+    public List<WmsOrderV1> PullNewOrders(int orderLimit)
     {
         Log.Debug("Pulling new orders from WMS.");
 
-        try
-        {
-            var order = _wmsDbContext.WmsOrders
-                .Where(order => order.ShipToWarehouseCode != null &&
-                                order.OwnerCode == "INTEL" &&
-                                order.IsOpen == 0)
-                .OrderByDescending(order => order.CreateStamp)
-                .Take(1)
-                .ToList();
-            return order;
-        }
-        catch (Exception e)
-        {
-            Log.Error(e, "Failure to pull orders from WMS.");
-            return null;
-        }
+        using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
+        var order = wmsDbContext.WmsOrders
+            .Where(order => order.ShipToWarehouseCode != null &&
+                            order.IsOpen == 0 &&
+                            order.OwnerCode == "INTEL")
+            .OrderByDescending(order => order.CreateStamp)
+            .Take(orderLimit)
+            .ToList();
+
+        // TODO - Still need to clarify scope of search.
+
+        return order;
     }
 }

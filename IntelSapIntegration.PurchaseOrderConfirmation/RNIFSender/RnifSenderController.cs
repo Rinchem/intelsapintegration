@@ -1,4 +1,5 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip.Models._4B2;
@@ -15,50 +16,53 @@ namespace IntelSapIntegration.PurchaseOrderConfirmation.RNIFSender;
 public class RnifSenderController
 {
     private readonly Rnifsender _rnifSender;
-    private readonly List<ShipmentReceiptNotification> _shipmentReceipts;
-    private readonly DbController _activityBoardDbController;
-    private ActionStatus _currentAction;
+    private readonly ShipmentReceiptNotification _shipmentReceipt;
+    private readonly IDbController _activityBoardDbController;
 
 #pragma warning disable CS8618
-    public RnifSenderController(List<ShipmentReceiptNotification> shipmentReceipts, DbController activityBoardDbController)
+
+    public RnifSenderController(ShipmentReceiptNotification shipmentReceipt, IDbController activityBoardDbController)
     {
         _rnifSender = new Rnifsender();
-        _shipmentReceipts = shipmentReceipts;
+        _shipmentReceipt = shipmentReceipt;
         _activityBoardDbController = activityBoardDbController;
+        ConfigureHeaders();
     }
 
     /// <summary>
     /// In order to send out notifications you must configure the headers
     /// for the RNIF transfer and attach the PIP as a string to the ServiceContent property.
     /// </summary>
-    public void SendOutNotifications()
+    public void SendOut4B2()
     {
-        ConfigureHeaders(); //TODO - Does this happen once per session run? Or is order-specific info necessary?
-
-        // Send each Pip.4B2.
-        foreach (var shipmentReceipt in _shipmentReceipts)
+        try
         {
             Log.Information("Configuring RnifSender to send 4B2 Shipment Receipt for order " +
-                            $"{shipmentReceipt.ThisDocumentIdentifier.ProprietaryDocumentIdentifier}");
+                            $"{_shipmentReceipt.ThisDocumentIdentifier.ProprietaryDocumentIdentifier}");
 
             // Attach 4B2 as payload.
-            var receipt = PipConverter.ConvertPipToString(shipmentReceipt);
+            var receipt = PipConverter.ConvertPipToString(_shipmentReceipt);
             _rnifSender.ServiceContent = receipt;
 
             // Log payload content.
             Log.Debug("Storing service content:\n" + _rnifSender.ServiceContent);
-            _currentAction = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
-            _activityBoardDbController.UpsertActionEntry(_currentAction);
+            var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
+            _activityBoardDbController.UpsertActionEntry(action);
             //  TODO - might need to be more than ServiceContent?
 
-            SendPayload();
+            SendMessage();
 
-            _currentAction.SetStatus("Outbound", "Sent", "");
+            action.SetStatus("Sent", "Payload sent.", "");
+            _activityBoardDbController.UpsertActionEntry(action);
 
             // //ReplyHeaders/Data are only populated in a synchronous response, else they are empty.
             // // Handle response. Note: This currently times out if Receiver does not send a response fairly quickly.
-            // Log.Debug("\n\nReply Headers:\n" + _rnifSender.ReplyHeaders + 
+            // Log.Debug("\n\nReply Headers:\n" + _rnifSender.ReplyHeaders +
             //           "\r\nReply Data:\n" + _rnifSender.ReplyData);
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to successfully send out 4B2.", e);
         }
     }
 
@@ -86,7 +90,7 @@ public class RnifSenderController
     /// Once the headers of the RnifSender are configured to the destination,
     /// this method is called to apply certificates + send/post the message.
     /// </summary>
-    private void SendPayload()
+    private void SendMessage()
     {
         _rnifSender.ResponseType = RnifsenderResponseTypes.rtAsync;
 

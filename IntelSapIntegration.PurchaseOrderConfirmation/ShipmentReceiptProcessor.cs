@@ -1,9 +1,10 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
+using ChemStarWmsDataHelper.Models;
 using IntelSapIntegration.PurchaseOrderConfirmation.Database.Wms;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip;
-using IntelSapIntegration.PurchaseOrderConfirmation.Pip.Models._4B2;
 using IntelSapIntegration.PurchaseOrderConfirmation.RNIFSender;
 using Serilog;
 
@@ -12,19 +13,24 @@ namespace IntelSapIntegration.PurchaseOrderConfirmation;
 public class ShipmentReceiptProcessor
 {
     private readonly IEmailController _emailController;
-    private readonly string _wmsConnection;
-    private readonly DbController _activityBoardDbController;
-    private readonly int _activityBoardRecordId;
+    private readonly IWmsOrdersController _wmsOrdersController;
+    private readonly IDbController _activityBoardDbController;
+    private readonly int _orderLimit;
+    private bool _didFailuresOccur;
 
-    public ShipmentReceiptProcessor(IEmailController emailController, string wmsConnection, DbController activityBoardDbController)
+    /// <param name="emailController">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
+    /// <param name="wmsOrdersController">Used for handling the functionality in communicating with the WmsDbController.</param>
+    /// <param name="activityBoardDbController">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
+    /// <param name="orderLimit"></param>
+    public ShipmentReceiptProcessor(IEmailController emailController,
+        IWmsOrdersController wmsOrdersController,
+        IDbController activityBoardDbController,
+        int orderLimit)
     {
         _emailController = emailController;
-        _wmsConnection = wmsConnection;
+        _wmsOrdersController = wmsOrdersController;
         _activityBoardDbController = activityBoardDbController;
-
-        // Log ProgramStatus entry.
-        _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Shipment Receipt Processing."));
-        _activityBoardRecordId = _activityBoardDbController.GetNewDatabaseContext().ProgramStatuses.OrderBy(record => record.Id).Last().Id;
+        _orderLimit = orderLimit;
     }
 
     /// <summary>
@@ -32,48 +38,53 @@ public class ShipmentReceiptProcessor
     /// </summary>
     public void Start()
     {
-        Log.Information("Beginning processing of received Purchase Orders to provide receipt of goods received.");
+        Log.Information("Beginning processing of received 4B2 Purchase Orders to provide receipt of goods received.");
 
         // Pulls orders from WMS.
-        WmsOrdersController ordersController = new(_wmsConnection);
-        var purchaseOrders = ordersController.PullNewOrders();
-
-        if (purchaseOrders == null)
+        List<WmsOrderV1> purchaseOrders;
+        try
         {
-            var msg = "Failure to return Quickshipper orders from WMS. See logs for details.";
+            purchaseOrders = _wmsOrdersController.PullNewOrders(_orderLimit);
+            Log.Debug($"Total orders found: {purchaseOrders.Count} out of order limit {_orderLimit}");
+        }
+        catch (Exception e)
+        {
+            const string msg = "Failure to return Quickshipper orders from WMS.";
+            Log.Error(e, msg);
             _emailController.TrySendTechnicalSupportEmail(msg);
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
             return;
         }
 
-        // Create 4B2 PIPS based on orders retrieved.
-        List<ShipmentReceiptNotification> shipmentReceipts;
-        try
+        foreach (var order in purchaseOrders)
         {
-            PipConverter converter = new(purchaseOrders);
-            shipmentReceipts = converter.CreatePipsFromOrders();
+            try
+            {
+                ProcessOrder(order);
+            }
+            catch (ChemStarTechnicalException ex)
+            {
+                _didFailuresOccur = true;
+                Log.Error(ex, ex.Message + "\n" + ex.InnerException?.StackTrace);
+                _emailController.TrySendTechnicalSupportEmail(ex.Message);
+                _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
+            }
         }
-        catch (Exception e)
-        {
-            const string msg = "Failed to create 4B2 PIP(s).";
-            Log.Error(e, msg);
-            _emailController.TrySendExceptionEmail(e, msg);
-            _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
-            return;
-        }
+    }
 
-        // Send shipment receipt notifications (4B2s) using RosettaNet RnifSender.
-        try
-        {
-            var rnifSenderController = new RnifSenderController(shipmentReceipts, _activityBoardDbController);
-            rnifSenderController.SendOutNotifications();
-        }
-        catch (Exception e)
-        {
-            const string msg = "Failed to successfully send out 4B2 PIP(s).";
-            Log.Error(e, msg);
-            _emailController.TrySendExceptionEmail(e, msg);
-            _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
-        }
+    private void ProcessOrder(WmsOrderV1 order)
+    {
+        // Create 4B2 PIPS based on orders retrieved.
+        var shipmentReceipt = PipConverter.CreatePipFromOrder(order);
+        Log.Debug("Created PIP for order number " +
+                  shipmentReceipt.ShipmentReceiptInformationResource.ShipmentIdentifier.ProprietaryReferenceIdentifier);
+
+        // Send to Intel.
+        RnifSenderController rnifSenderController = new(shipmentReceipt, _activityBoardDbController);
+        rnifSenderController.SendOut4B2();
+        
+        // Program finished, log final entry.
+        var msg = _didFailuresOccur ? "4B2 run complete, with failures." : "Successful 4B2 run complete. No failures.";
+        _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed.", msg));
     }
 }

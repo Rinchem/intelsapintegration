@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 
-namespace _4B12R.TestSender;
+namespace _3B12R.TestSender;
 
 internal class Configuration
 {
@@ -15,6 +15,12 @@ internal class Configuration
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
     // Endpoints.
     public static readonly string EndpointTo3B12R = Root["PipEndpoints:3B12R"];
+    // Certificates
+    public static readonly string SigningCertificate = Root["IntelConnection:RinchemCertificatePath"];
+    public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
+    // Test data.
+    public static readonly string OrderNumber = Root["TestValues:OrderNumber"];
+    public static readonly string ReservationNumber = Root["TestValues:ReservationNumber"];
 
     private static IConfigurationRoot Initialize()
     {

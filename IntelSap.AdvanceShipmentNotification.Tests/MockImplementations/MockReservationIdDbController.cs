@@ -13,4 +13,9 @@ public class MockReservationIdDbController : IReservationIdDbController
     {
         throw new NotImplementedException();
     }
+
+    public void StoreReservationId(string orderNumber, string reservationNumber)
+    {
+        throw new NotImplementedException();
+    }
 }

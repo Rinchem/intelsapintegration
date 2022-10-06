@@ -20,7 +20,8 @@ internal class Configuration
     public static readonly string RinchemCertificateWithKey = Root["IntelConnection:RinchemCertificateWithKey"];
     public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
     // WMS Options
-    public static readonly string WmsConnectionString = Root["WmsServerOptions:ConnectionString"];
+    public static readonly string WmsConnection = Root["WmsServerOptions:ConnectionString"];
+    public static readonly int OrderLimit = Convert.ToInt32(Root["WmsServerOptions:OrderLimit"]);
     // Headers
     public static readonly string StandardName = Root["Headers:Preamble:StandardName"];
     public static readonly string StandardVersion = Root["Headers:Preamble:StandardVersion"];

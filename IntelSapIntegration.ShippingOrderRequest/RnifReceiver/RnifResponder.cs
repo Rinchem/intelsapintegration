@@ -6,7 +6,7 @@ namespace IntelSapIntegration.ShippingOrderRequest.RnifReceiver;
 
 public class RnifResponder
 {
-    public static void SendSynchronousResponse(Rnifreceiver rnifReceiver)
+    public void SendSynchronousResponse(Rnifreceiver rnifReceiver)
     {
         try
         {
@@ -33,16 +33,26 @@ public class RnifResponder
         }
     }
 
-    public static void SendAsynchronousResponse(Rnifreceiver rnifReceiver)
+    public void SendAsynchronousResponse(Rnifreceiver rnifReceiver)
     {
         try
         {
-            Log.Debug("Building rnif async response.");
+            Log.Debug($"Building rnif async response. Target endpoint: {Configuration.CustomerEndpoint}");
 
             Rnifsender rnifsender = new();
             rnifsender.ReplyMessage = true;
             rnifsender.ServiceContent = "<ReceiptAcknowledgement/>";
             rnifsender.ActionCode = "Acknowledgement.";
+
+            rnifsender.URL = Configuration.CustomerEndpoint;
+
+            // Sign the data.
+            rnifsender.SignerCert = new Certificate(CertStoreTypes.cstPFXFile,
+                Configuration.RinchemCertificateWithKey,
+                Configuration.PrivateKeyPassword,
+                "*");
+
+            rnifsender.OnSSLServerAuthentication += BlindlyAcceptCertificate;
 
             // Build header for Acknowledgement from header info of receiver.
             // i.e. rnifSender.messageId = rnifreceiver.messageId;
@@ -54,5 +64,14 @@ public class RnifResponder
         {
             throw new ChemStarTechnicalException("Failed to send asynch response.", e);
         }
+    }
+
+    /// <summary>
+    /// Temporary method used to accept certificate to get this to work. Work around certificate
+    /// handling will be done in future.
+    /// </summary>
+    private void BlindlyAcceptCertificate(object o, RnifsenderSSLServerAuthenticationEventArgs e)
+    {
+        e.Accept = true;
     }
 }

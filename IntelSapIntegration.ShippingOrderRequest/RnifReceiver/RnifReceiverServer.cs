@@ -15,15 +15,15 @@ namespace IntelSapIntegration.ShippingOrderRequest.RnifReceiver;
 /// </summary>
 public class RnifReceiverServer
 {
-    private readonly EmailController _emailController;
+    private readonly IEmailController _emailController;
     private readonly Rnifreceiver _rnifReceiver;
     private readonly IDbController _activityBoardDbController;
     private readonly IReservationIdDbController _reservationIdDbController;
-    private ActionStatus action;
+    private ActionStatus _action;
 
     public RnifReceiverServer(
         HttpContext httpContext,
-        EmailController emailController,
+        IEmailController emailController,
         IDbController activityBoardDbController,
         IReservationIdDbController reservationIdDbController)
     {
@@ -47,19 +47,25 @@ public class RnifReceiverServer
             ParseInRequest();
 
             var pipToBeSent = PipConverter.DeserializeIntoPip(_rnifReceiver.ServiceContent);
+            var reservationNumber =
+                pipToBeSent.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier;
+            var orderNumber = pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier;
+
             // Store Reservation # from 3B12R in SQLite DB based on associated Order #.
-            _reservationIdDbController.StoreReservationId(Configuration.OrderNumber, Configuration.ReservationNumber); // TODO attach to actual Order/Res#'s.
+            Log.Debug($"Storing reservationId {reservationNumber} for OrderNumber {orderNumber}");
+            _reservationIdDbController.StoreReservationId(orderNumber, reservationNumber); // TODO attach to actual Order/Res#'s.
 
             // TODO - likely only one will remain in end either Sync or Asynch
             if (_rnifReceiver.ResponseType == RnifreceiverResponseTypes.rtAsync)
-                RnifResponder.SendAsynchronousResponse(_rnifReceiver);
+                new RnifResponder().SendAsynchronousResponse(_rnifReceiver);
             else
-                RnifResponder.SendSynchronousResponse(_rnifReceiver);
+                new RnifResponder().SendSynchronousResponse(_rnifReceiver);
 
-            action.SetStatus("Request", "Received", "Acknowledged.");
-            _activityBoardDbController.UpsertActionEntry(action);
+            _action.SetStatus("Request", "Acknowledgement sent.", "");
+            _activityBoardDbController.UpsertActionEntry(_action);
 
             // Program complete. Log entry.
+            Log.Information("Server completed processing request.");
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed", "Server completed processing request"));
         }
         catch (ChemStarTechnicalException ex)
@@ -67,7 +73,6 @@ public class RnifReceiverServer
             Log.Error(ex, ex.Message);
             _emailController.TrySendTechnicalSupportEmail(ex.Message);
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
-            throw;
         }
     }
 
@@ -84,8 +89,8 @@ public class RnifReceiverServer
             _rnifReceiver.ParseRequest();
 
             // Log received content into ActivityBoard database. TODO - might need to be more than ServiceContent?
-            action = new ActionStatus("Request", "Received", "", _rnifReceiver.ServiceContent);
-            _activityBoardDbController.UpsertActionEntry(action);
+            _action = new ActionStatus("Request", "Received", "Waiting to send Acknowledgement.", _rnifReceiver.ServiceContent);
+            _activityBoardDbController.UpsertActionEntry(_action);
             Log.Debug("Parsed request. Service Content:\n" + _rnifReceiver.ServiceContent + "\n");
         }
         catch (Exception e)

@@ -10,7 +10,7 @@ internal class Configuration
     public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
     // Certificates.
-    public static readonly string TradingPartnersSigningCert = Root["IntelConnection:RinchemCertificatePath"];
+    public static readonly string TradingPartnersSigningCert = Root["IntelConnection:TradingPartnersSigningCert"];
     // public static readonly string IntelApiConnection = Root["IntelConnection:ApiEndpoint"];
     // public static readonly string IntelCertificatePath = Root["IntelConnection:IntelCertificatePath"];
     // Email.
@@ -18,6 +18,7 @@ internal class Configuration
     // Endpoints.
     public static readonly string EndpointTo3B12R = Root["PipEndpoints:3B12R"];
     public static readonly string EndpointTo3A13 = Root["PipEndpoints:3A13"];
+    public static readonly string EndpointTo4C1 = Root["PipEndpoints:4C1"];
 
     private static IConfigurationRoot Initialize()
     {
