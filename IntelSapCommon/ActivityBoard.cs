@@ -2,7 +2,7 @@
 using ChemStarDatabaseHelper.Database.Models.Action;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 
-namespace PurchaseOrderInformation;
+namespace IntelSapCommon;
 
 public class ActivityBoard
 {

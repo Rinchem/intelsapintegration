@@ -1,4 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
+using IntelSapCommon.Inbound;
 using nsoftware.IPWorksEDI;
 
 namespace PurchaseOrderInformation.Request;
