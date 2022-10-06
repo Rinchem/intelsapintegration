@@ -25,6 +25,10 @@ internal class Configuration
     // Api
     public static readonly string? RnifEndpoint = Root["Api:RnifEndpoint"];
 
+    // Cert handling
+    public static readonly string? SigningCertificate = Root["Certificates:SigningCertificate"];
+    public static readonly string? PrivateKeyPassword = Root["Certificates:PrivateKeyPassword"];
+
     private static IConfigurationRoot Initialize()
     {
         var devEnvironment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
