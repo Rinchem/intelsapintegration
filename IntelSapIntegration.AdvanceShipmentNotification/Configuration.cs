@@ -15,12 +15,11 @@ internal class Configuration
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
     // Intel Options
     public static readonly string IntelApiConnection = Root["IntelConnection:ApiEndpoint"];
-    public static readonly string IntelCertificatePath = Root["IntelConnection:IntelCertificatePath"];
-    public static readonly string RinchemCertificatePath = Root["IntelConnection:RinchemCertificatePath"];
     public static readonly string RinchemCertificateWithKey = Root["IntelConnection:RinchemCertificateWithKey"];
     public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
-    // WMS Connection
+    // WMS
     public static readonly string WmsConnection = Root["WmsServerOptions:ConnectionString"];
+    public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:OrderLimit"]);
     // Headers
     public static readonly string StandardName = Root["Headers:Preamble:StandardName"];
     public static readonly string StandardVersion = Root["Headers:Preamble:StandardVersion"];
@@ -37,8 +36,9 @@ internal class Configuration
     public static readonly IConfigurationSection IntelPlantCodeTable = Root.GetSection("IntelPlantCodeTable");
     public static readonly IConfigurationSection ProprietaryLocationIdTable = Root.GetSection("ProprietaryLocationIdTable");
     public static readonly bool IsFinal3B2 = Convert.ToBoolean(Root["3B2Info:IsFinal3B2"]);
-
-    public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:OrderLimit"]);
+    // Test Env
+    public static readonly bool TestEnvironmentOverride = Convert.ToBoolean(Root["TestEnvSettings:TestEnvOverrideFlag"]);
+    public static readonly string TestOrderNumber = Root["TestEnvSettings:OrderNumber"];
 
 
     private static IConfigurationRoot Initialize()

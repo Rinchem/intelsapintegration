@@ -1,40 +1,17 @@
-﻿using System.Globalization;
-using ChemStarWmsDataHelper.Models;
+﻿using ChemStarWmsDataHelper.Models;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip.Models._4B2;
-using Serilog;
+using System.Globalization;
 
 namespace IntelSapIntegration.PurchaseOrderConfirmation.Pip;
 
 public class PipBuilder
 {
-    private readonly WmsOrderV1 _order;
-    private readonly ShipmentReceiptNotification _shipmentNotification;
-
-    public PipBuilder(WmsOrderV1 order)
+    public static ShipmentReceiptNotification Build(WmsOrderV1 wmsOrder)
     {
-        _order = order;
-        _shipmentNotification = new ShipmentReceiptNotification();
-    }
+        var shipmentReceiptNotification = new ShipmentReceiptNotification();
 
-    public ShipmentReceiptNotification Build()
-    {
-        Log.Debug("Building PIP header info.");
-        ConfigureHeaderInfo();
-        Log.Debug("Building PIP line item info.");
-        ConfigureLineItems();
-        Log.Debug("Building PIP footer info.");
-        ConfigureFooterInfo();
-
-        return _shipmentNotification;
-    }
-
-    /// <summary>
-    /// Header Info.
-    /// </summary>
-    private void ConfigureHeaderInfo()
-    {
         // Contact Info
-        var fromRoleCriteria = _shipmentNotification.FromRole.PartnerRoleDescription;
+        var fromRoleCriteria = shipmentReceiptNotification.FromRole.PartnerRoleDescription;
         fromRoleCriteria.ContactInformation.ContactName.FreeFormText = "TE Contact Name";
         fromRoleCriteria.ContactInformation.EmailAddress = "TE Contact Email";
         fromRoleCriteria.ContactInformation.EmailAddress = "TE Telephone Number";
@@ -46,12 +23,12 @@ public class PipBuilder
         fromRoleBusinessCriteria.BusinessDescription.GlobalSupplyChainCode = "Electronic Components";
         fromRoleBusinessCriteria.GlobalPartnerClassificationCode = "Distributor";
 
-        _shipmentNotification.GlobalDocumentFunctionCode = "Request";
+        shipmentReceiptNotification.GlobalDocumentFunctionCode = "Request";
 
-        var srirCriteria = _shipmentNotification.ShipmentReceiptInformationResource;
+        var srirCriteria = shipmentReceiptNotification.ShipmentReceiptInformationResource;
         srirCriteria.ContainerTotalCount.CountableAmount = 1;
-        srirCriteria.FreightReference.ProprietaryDocumentIdentifier = Convert.ToDouble(_order.PurchaseOrderNumber);
-        srirCriteria.ReceiptDate.DateTimeStamp = _order.ActualDeliverDate.ToString(); //TODO is this 'received date'?
+        srirCriteria.FreightReference.ProprietaryDocumentIdentifier = Convert.ToDouble(wmsOrder.PurchaseOrderNumber);
+        srirCriteria.ReceiptDate.DateTimeStamp = wmsOrder.ActualDeliverDate.ToString(); //TODO is this 'received date'?
 
         // Received By.
         var receivedBy = srirCriteria.ReceivedBy.PartnerDescription;
@@ -60,14 +37,14 @@ public class PipBuilder
 
         // Physical Location.
         var physicalLocation = receivedBy.PhysicalLocation;
-        physicalLocation.GlobalLocationIdentifier = 123 + _order.ShipToWarehouseCode; //TODO 3PL Corp Duns# + Alias Tables on ShipToWarehouseCode.
+        physicalLocation.GlobalLocationIdentifier = 123 + wmsOrder.ShipToWarehouseCode; //TODO 3PL Corp Duns# + Alias Tables on ShipToWarehouseCode.
 
         // Received By PartnerLocation 1
         var partnerIdentification1 = new PartnerLocationIdentification
         {
             ProprietaryDomainIdentifier = "Plant",
             ProprietaryIdentifierAuthority = "Intel",
-            ProprietaryLocationIdentifier = 123 + _order.ShipToWarehouseCode //TODO ReceivingPlantCode + Alias Table on ShipToWarehouseCode.
+            ProprietaryLocationIdentifier = 123 + wmsOrder.ShipToWarehouseCode //TODO ReceivingPlantCode + Alias Table on ShipToWarehouseCode.
         };
 
         // Received By PartnerLocation 2
@@ -90,15 +67,9 @@ public class PipBuilder
 
         // Shipment Id
         srirCriteria.ShipmentIdentifier.ProprietaryReferenceIdentifier = "TBD"; //TODO TBD
-    }
 
-    /// <summary>
-    /// Here you will create a new ShipmentReceiptLineItem, and then add
-    /// it to the ShipmentReceiptInformationResource.ShipmentReceiptNotificationLineItem List.
-    /// </summary>
-    private void ConfigureLineItems()
-    {
-        foreach (var lineItem in _order.Lines)
+        // LINE ITEMS
+        foreach (var lineItem in wmsOrder.Lines)
         {
             ShipmentReceiptNotificationLineItem newLineItem = new();
             newLineItem.DocumentSubLineReference.GlobalDocumentReferenceTypeCode = "Purchase Order";
@@ -124,14 +95,12 @@ public class PipBuilder
             // newLineItem.QuantityInformation.ReceivedQuantity = //TODO Dunno
 
             // Add entry to list.
-            _shipmentNotification.ShipmentReceiptInformationResource.ShipmentReceiptNotificationLineItem.Add(newLineItem);
+            shipmentReceiptNotification.ShipmentReceiptInformationResource.ShipmentReceiptNotificationLineItem.Add(newLineItem);
         }
-    }
 
-    private void ConfigureFooterInfo()
-    {
+        // END LINE ITEMS
+
         // Footer info.
-        var srirCriteria = _shipmentNotification.ShipmentReceiptInformationResource;
         srirCriteria.ShipmentReceiptReportDateTime.DateTimeStamp = DateTime.Now.ToString(CultureInfo.InvariantCulture); //TODO needs formatting.
 
         // Tracking references.
@@ -141,7 +110,7 @@ public class PipBuilder
         // Transported By PartnerBusinessId 1
         var partnerBusinessId1 = new PartnerBusinessIdentification
         {
-            ProprietaryBusinessIdentifier = _order.CarrierService, //TODO ALIAS table
+            ProprietaryBusinessIdentifier = wmsOrder.CarrierService, //TODO ALIAS table
             ProprietaryDomainIdentifier = "SCAC"
         };
 
@@ -159,11 +128,11 @@ public class PipBuilder
         srirCriteria.TransportedBy.PartnerCompanyDescription.GlobalPartnerClassificationCode = "Carrier";
 
         // This Document Info.
-        _shipmentNotification.ThisDocumentGenerationDateTime.DateTimeStamp = DateTime.Now.ToString(); //TODO needs formatting.
-        _shipmentNotification.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = _order.PurchaseOrderNumber;
+        shipmentReceiptNotification.ThisDocumentGenerationDateTime.DateTimeStamp = DateTime.Now.ToString(); //TODO needs formatting.
+        shipmentReceiptNotification.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber;
 
         // To Role Contact Info.
-        var toRole = _shipmentNotification.ToRole.PartnerRoleDescription;
+        var toRole = shipmentReceiptNotification.ToRole.PartnerRoleDescription;
         toRole.ContactInformation.EmailAddress = "Intel Email Address";
         toRole.ContactInformation.TelephoneNumber.CommunicationsNumber = 123; // Todo Intel Phone #
 
@@ -171,5 +140,7 @@ public class PipBuilder
         toRole.PartnerDescription.BusinessDescription.GlobalBusinessIdentifier = 123; // TODO Intel DUNS #
         toRole.PartnerDescription.BusinessDescription.GlobalSupplyChainCode = "Electronic Components";
         toRole.PartnerDescription.GlobalPartnerClassificationCode = "Manufacturer";
+
+        return shipmentReceiptNotification;
     }
 }

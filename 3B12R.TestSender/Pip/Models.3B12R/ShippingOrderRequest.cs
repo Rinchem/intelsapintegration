@@ -1,6 +1,6 @@
 ﻿using System.Xml.Serialization;
 
-namespace _4B12R.TestSender.Pip.Models._3B12R;
+namespace _3B12R.TestSender.Pip.Models._3B12R;
 
 [XmlRoot(ElementName = "Pip3B12ShippingOrderRequest")]
 public class ShippingOrderRequest
@@ -166,7 +166,7 @@ public class OrderNumber
 {
 
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-    public int ProprietaryDocumentIdentifier { get; set; }
+    public string ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "OrderInformation")]
@@ -432,7 +432,7 @@ public class RequestedQuantity
 {
 
     [XmlElement(ElementName = "ProductQuantity")]
-    public int ProductQuantity { get; set; }
+    public double ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "QuantityInformation")]
@@ -450,9 +450,13 @@ public class QuantityInformation
 [XmlRoot(ElementName = "requestedLot")]
 public class RequestedLot
 {
+    public RequestedLot()
+    {
+        ProprietaryLotIdentifier = "";
+    }
 
     [XmlElement(ElementName = "ProprietaryLotIdentifier")]
-    public double ProprietaryLotIdentifier { get; set; }
+    public string ProprietaryLotIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "requestedLotQuantity")]
@@ -625,3 +629,4 @@ public class ToRole
     [XmlElement(ElementName = "PartnerRoleDescription")]
     public PartnerRoleDescription PartnerRoleDescription { get; set; }
 }
+

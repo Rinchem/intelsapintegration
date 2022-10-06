@@ -1,7 +1,7 @@
-﻿using System.Xml.Serialization;
+﻿using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper.Models;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip.Models._4B2;
-using Serilog;
+using System.Xml.Serialization;
 
 namespace IntelSapIntegration.PurchaseOrderConfirmation.Pip;
 
@@ -10,13 +10,6 @@ namespace IntelSapIntegration.PurchaseOrderConfirmation.Pip;
 /// </summary>
 public class PipConverter
 {
-    private readonly List<WmsOrderV1> _wmsPurchaseOrders;
-
-    public PipConverter(List<WmsOrderV1> wmsPurchaseOrders)
-    {
-        _wmsPurchaseOrders = wmsPurchaseOrders;
-    }
-
     /// <summary>
     /// Convert PIP object into string in order to attach to RnifSender.ServiceContent.
     /// </summary>
@@ -32,22 +25,18 @@ public class PipConverter
     }
 
     /// <summary>
-    /// Cycle through each order and convert into a PIP object.
+    /// Convert order into a PIP object.
     /// </summary>
-    /// <returns></returns>
-    public List<ShipmentReceiptNotification> CreatePipsFromOrders()
+    /// <returns>A 4B2 Shipment Receipt Notifications</returns>
+    public static ShipmentReceiptNotification CreatePipFromOrder(WmsOrderV1 inboundOrder)
     {
-        Log.Debug($"Creating PIPs from orders. Total orders: {_wmsPurchaseOrders.Count}");
-
-        List<ShipmentReceiptNotification> allThe4b2s = new();
-
-        foreach (var order in _wmsPurchaseOrders)
+        try
         {
-            var pipBuilder = new PipBuilder(order);
-            var newlyBuiltPip = pipBuilder.Build();
-            allThe4b2s.Add(newlyBuiltPip);
+            return PipBuilder.Build(inboundOrder);
         }
-
-        return allThe4b2s;
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to create 4B2 PIP.", e);
+        }
     }
 }

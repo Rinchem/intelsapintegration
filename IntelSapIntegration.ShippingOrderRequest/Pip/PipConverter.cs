@@ -20,7 +20,7 @@ public class PipConverter
             // Read the request content as stream.
             using var reader = new StringReader(serviceContent);
             // Call the Deserialize method to restore the object's state.
-            var orderRequest = (Models._3B12R.ShippingOrderRequest)serializer.Deserialize(reader);
+            var orderRequest = (Models._3B12R.ShippingOrderRequest?)serializer.Deserialize(reader);
 
             return orderRequest ??
                    throw new ChemStarTechnicalException("Failed to deserialize into 3B12R. Orderrequest was null.");

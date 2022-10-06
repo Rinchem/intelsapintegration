@@ -14,10 +14,10 @@ internal class Configuration
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
     public static readonly string ReservationIdStorageConnection = Root["Sqlite:ReservationIdStorageConnectionString"];
-
-    // Temp fields
-    public static readonly string OrderNumber = Root["Temp:OrderNumber"];
-    public static readonly string ReservationNumber = Root["Temp:ReservationNumber"];
+    // Intel Options
+    public static readonly string CustomerEndpoint = Root["Configuration:CustomerEndpoint"];
+    public static readonly string RinchemCertificateWithKey = Root["IntelConnection:RinchemCertificateWithKey"];
+    public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
 
     private static IConfigurationRoot Initialize()
     {
