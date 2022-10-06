@@ -1,8 +1,8 @@
-﻿using _4B12R.TestSender.Pip.Models._3B12R;
+﻿using _3B12R.TestSender.Pip.Models._3B12R;
 using Serilog;
 using Serilog.Events;
 
-namespace _4B12R.TestSender
+namespace _3B12R.TestSender
 {
     internal class Program
     {
@@ -28,7 +28,12 @@ namespace _4B12R.TestSender
 
             // Build 3B12R
             ShippingOrderRequest order = new();
-            List < ShippingOrderRequest > listOfOrders = new() { order };
+            Log.Debug($"Adding TestOrderNumber: {Configuration.OrderNumber} and ReservationNumber: {Configuration.ReservationNumber}");
+            // Assign test OrderNumber.
+            order.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = Configuration.OrderNumber;
+            // Assign test Reservation #.
+            order.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier = Configuration.ReservationNumber;
+            List<ShippingOrderRequest> listOfOrders = new() { order };
 
             // Load into RnifController and send
             RnifSenderController rnifSenderController = new(listOfOrders);

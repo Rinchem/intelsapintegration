@@ -1,7 +1,7 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using IntelSapIntegration.PurchaseOrderConfirmation.Database.ActivityBoard;
-using Microsoft.EntityFrameworkCore;
+using IntelSapIntegration.PurchaseOrderConfirmation.Database.Wms;
 using Serilog;
 using Serilog.Events;
 
@@ -34,7 +34,7 @@ internal class Program
             return;
         }
 
-        // Initialize our email controller.
+        // Configure our email controller.
         var emailOptions = Configuration.EmailOptions;
         IEmailController emailController = new EmailController(emailOptions);
 
@@ -43,11 +43,21 @@ internal class Program
             // Dev-Environment detected.
             Log.Information($"Environment detected: {Configuration.Environment}");
 
-            // Configure status monitoring database.
-            ActivityBoard activityBoard = new();
-            var activityBoardDbController = activityBoard.ConnectToDatabase(Configuration.ActivityBoardConnection);
+            // Configure connection to ActivityBoard database.
+            var activityBoardDbController = new ActivityBoard().ConnectToDatabase(Configuration.ActivityBoardConnection);
 
-            ShipmentReceiptProcessor shipmentReceiptProcessor = new(emailController, Configuration.WmsConnectionString, activityBoardDbController);
+            // Configure connection to Wms database.
+            IWmsOrdersController wmsDbController = new WmsOrdersController(Configuration.WmsConnection);
+
+            // Log ProgramStatus entry.
+            activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Shipment Receipt Processing."));
+
+            ShipmentReceiptProcessor shipmentReceiptProcessor = new(
+                emailController,
+                wmsDbController,
+                activityBoardDbController,
+                Configuration.OrderLimit);
+
             shipmentReceiptProcessor.Start();
         }
         catch (Exception e)

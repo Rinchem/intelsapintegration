@@ -9,7 +9,7 @@ using Serilog;
 namespace IntelSapIntegration.ShippingOrderRequest.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("/")]
     public class ShippingOrderRequestController : ControllerBase
     {
         // POST api/<ShippingOrderRequestController>
@@ -19,7 +19,7 @@ namespace IntelSapIntegration.ShippingOrderRequest.Controllers
             Log.Debug("Client connected. Receiving 3B12R Shipping Order Request.");
 
             // Setup the email handler.
-            var emailController = new EmailController(Configuration.EmailOptions);
+            IEmailController emailController = new EmailController(Configuration.EmailOptions);
 
             try
             {

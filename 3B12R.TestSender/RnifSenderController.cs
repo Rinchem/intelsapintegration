@@ -1,9 +1,9 @@
-﻿using _4B12R.TestSender.Pip;
-using _4B12R.TestSender.Pip.Models._3B12R;
+﻿using _3B12R.TestSender.Pip;
+using _3B12R.TestSender.Pip.Models._3B12R;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace _4B12R.TestSender;
+namespace _3B12R.TestSender;
 
 /// <summary>
 /// Class used to handle interactions between the RNIFSender object within the
@@ -37,14 +37,15 @@ public class RnifSenderController
             SendMessage();
 
             // Handle response.
-            Log.Debug("Grabbing response: \n");
-            Log.Debug(_rnifSender.ReplyData);
+            // Log.Debug("Grabbing response: \n");
+            // Log.Debug(_rnifSender.ReplyData);
         }
     }
 
     // Build sender headers.
     private void ConfigureHeaders()
     {
+        // Set message type.
         _rnifSender.ResponseType = RnifsenderResponseTypes.rtAsync;
 
         // Preamble Header
@@ -74,6 +75,12 @@ public class RnifSenderController
     private void SendMessage()
     {
         _rnifSender.OnSSLServerAuthentication += BlindlyAcceptCertificate;
+
+        // Sign the data with our private key.
+        _rnifSender.SignerCert = new Certificate(CertStoreTypes.cstPFXFile,
+            Configuration.SigningCertificate,
+            Configuration.PrivateKeyPassword,
+            "*");
 
         // Assign to customer endpoint.
         _rnifSender.URL = Configuration.EndpointTo3B12R;

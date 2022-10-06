@@ -50,7 +50,8 @@ public class AdvanceShipmentNotificationController
     /// </summary>
     public void Start()
     {
-        Log.Information("Beginning processing 3B2 Advance Shipment Notifications for open Quickshipper orders.");
+        var which3B2 = Configuration.IsFinal3B2 ? "Final" : "Initial";
+        Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
         // Pulls Quickshipper orders from WMS db.
         List<WmsOrderV1> ordersToBeShipped;
@@ -88,11 +89,36 @@ public class AdvanceShipmentNotificationController
     {
         // Create 3B2.
         var pipToBeSent = PipConverter.CreatePipFromOrder(order);
-        Log.Debug("Created PIP for order number " + 
-                  pipToBeSent.AdvancedShipmentNotification.Shipment.ShipmentIdentifier.ProprietaryReferenceIdentifier);
 
         // Store Order# or Res# into local DB. (Depending on 3B2-type.)
-        StoreDataToReservationIdDb(pipToBeSent);
+        // StoreDataToReservationIdDb(pipToBeSent); // TODO Method content StoreDataToReservationIdDb currently pasted into this method. Will fix later.
+
+        // ********
+        // TestEnvironmentOverride lets you override your current ENV settings to manually test Order#s.
+        string orderNumber;
+        if (Configuration.TestEnvironmentOverride)
+        {
+            Log.Debug("Overriding OrderNumber with TestEnvironmentOverride settings.");
+            orderNumber = Configuration.TestOrderNumber;
+        }
+        else
+        {
+            orderNumber = pipToBeSent.AdvancedShipmentNotification.Shipment.ShipmentIdentifier
+                .ProprietaryReferenceIdentifier;
+        }
+
+        if (!_isFinal3B2)
+        {
+            Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
+            _reservationDbController.StoreOrderNumber(orderNumber);
+        }
+        else
+        {
+            Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
+            var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
+            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
+        }
+        // *********
 
         // Send 3B2 out to Intel.
         RnifSenderController rnifSenderController = new(pipToBeSent, _activityBoardDbController);
@@ -103,28 +129,37 @@ public class AdvanceShipmentNotificationController
         _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed.", msg));
     }
 
-    private void StoreDataToReservationIdDb(Pip.Models._3B2.AdvanceShipmentNotification pip)
-    {
-        try
-        {
-            var orderNumber = pip.AdvancedShipmentNotification.Shipment.ShipmentIdentifier
-                .ProprietaryReferenceIdentifier;
-
-            if (!_isFinal3B2)
-            {
-                Log.Debug("Preparing to store OrderNumber into ReservationIdStorage database.");
-                _reservationDbController.StoreOrderNumber(orderNumber);
-            }
-            else
-            {
-                Log.Debug("Preparing to retrieve ReservationId from ReservationIdStorage database.");
-                var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
-                // pip.AdvancedShipmentNotification = reservationNumber; // TODO Add res# to PIP.
-            }
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarTechnicalException("Failed interaction with ReservationIdStorage database.", e);
-        }
-    }
+    // private void StoreDataToReservationIdDb(Pip.Models._3B2.AdvanceShipmentNotification pip)
+    // {
+    //     try
+    //     {
+    //         // TestEnvironmentOverride lets you override your current ENV settings to manually test Order#s.
+    //         string orderNumber;
+    //         if (Configuration.TestEnvironmentOverride)
+    //         {
+    //             orderNumber = Configuration.TestOrderNumber;
+    //         }
+    //         else
+    //         {
+    //             orderNumber = pip.AdvancedShipmentNotification.Shipment.ShipmentIdentifier
+    //                 .ProprietaryReferenceIdentifier;
+    //         }
+    //
+    //         if (!_isFinal3B2)
+    //         {
+    //             Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
+    //             _reservationDbController.StoreOrderNumber(orderNumber);
+    //         }
+    //         else
+    //         {
+    //             Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
+    //             var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
+    //             // pip.AdvancedShipmentNotification = reservationNumber; // TODO Add res# to PIP.
+    //         }
+    //     }
+    //     catch (Exception e)
+    //     {
+    //         throw new ChemStarTechnicalException("Failed interaction with ReservationIdStorage database.", e);
+    //     }
+    // }
 }

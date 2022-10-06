@@ -1,7 +1,7 @@
-﻿using System.Xml.Serialization;
-using _4B12R.TestSender.Pip.Models._3B12R;
+﻿using _3B12R.TestSender.Pip.Models._3B12R;
+using System.Xml.Serialization;
 
-namespace _4B12R.TestSender.Pip;
+namespace _3B12R.TestSender.Pip;
 
 /// <summary>
 /// Class used to convert a WMS Order object into a PIP object. (i.e. a 3B2)
