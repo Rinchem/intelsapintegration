@@ -23,14 +23,15 @@ public class ReceiverServer
         Log.Debug("Processing message.");
 
         // Build RnifSender that will be populated with the receiver once validated.
-        Rnifsender rnifSender;
-        try 
+        Rnifsender? rnifSender;
+        try
         {
             ParseInMessage();
             SetPipType();
             rnifSender = RnifSenderBuilder.Build(_rnifReceiver);
         }
-        catch (Exception e) {
+        catch (Exception e)
+        {
             const string msg = "Failed to process Rnif message successfully.";
             Log.Error(e, msg);
             _emailController.SendTechnicalSupportEmail(msg);
