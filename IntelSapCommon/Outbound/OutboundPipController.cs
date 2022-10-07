@@ -1,11 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
-using InventoryReconciliation.DataAccessor;
-using InventoryReconciliation.IPip;
-using InventoryReconciliation.Rnif;
 using Serilog;
 
-namespace InventoryReconciliation;
+namespace IntelSapCommon.Outbound;
 
 public class OutboundPipController<TDb, TSender>
 {

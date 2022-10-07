@@ -1,4 +1,4 @@
-﻿namespace InventoryReconciliation.IPip;
+﻿namespace IntelSapCommon.Outbound;
 
 public interface IPipPayloadController<T>
 {

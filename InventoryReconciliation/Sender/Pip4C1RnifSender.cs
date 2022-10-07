@@ -1,7 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
+using IntelSapCommon.Outbound;
 using nsoftware.IPWorksEDI;
 
-namespace InventoryReconciliation.Rnif;
+namespace InventoryReconciliation.Sender;
 
 internal class Pip4C1RnifSender : IPipSender<Rnifsender>
 {

@@ -1,4 +1,4 @@
-﻿namespace InventoryReconciliation.Rnif;
+﻿namespace IntelSapCommon.Outbound;
 
 public interface IPipSender<out T>
 {

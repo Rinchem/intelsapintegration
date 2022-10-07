@@ -1,6 +1,6 @@
 ﻿using Serilog;
 
-namespace InventoryReconciliation.Rnif;
+namespace IntelSapCommon.Outbound;
 
 public class PipSenderController<T>
 {

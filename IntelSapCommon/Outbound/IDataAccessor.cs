@@ -1,4 +1,4 @@
-﻿namespace InventoryReconciliation.DataAccessor;
+﻿namespace IntelSapCommon.Outbound;
 
 public interface IDataAccessor<T>
 {

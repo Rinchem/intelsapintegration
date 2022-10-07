@@ -1,13 +1,14 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSapCommon.Outbound;
 using Serilog;
 
 namespace InventoryReconciliation.DataAccessor;
 
-public class InventoryAccessor : IDataAccessor<WmsInventoryV1>
+public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
 {
-    public InventoryAccessor(IWmsDbContext dbContext) => WmsDbContext = dbContext;
+    public WmsInventoryAccessor(IWmsDbContext dbContext) => WmsDbContext = dbContext;
 
     public IWmsDbContext WmsDbContext { get; set; }
 

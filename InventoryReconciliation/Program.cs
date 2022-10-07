@@ -3,9 +3,11 @@ using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSapCommon;
+using IntelSapCommon.Outbound;
 using InventoryReconciliation.DataAccessor;
 using InventoryReconciliation.Pip4C1;
-using InventoryReconciliation.Rnif;
+using InventoryReconciliation.Sender;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 using Serilog;
@@ -60,7 +62,7 @@ internal class Program
         Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
         try
         {
-            var inventoryAccessor = new InventoryAccessor(
+            var inventoryAccessor = new WmsInventoryAccessor(
                 new WmsDbContext(WmsOptionsBuilder.Options));
             var pipPayloadController = new Pip4C1PayloadController();
             var pipSenderController = new PipSenderController<Rnifsender>(new Pip4C1RnifSender());

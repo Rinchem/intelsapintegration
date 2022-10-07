@@ -1,9 +1,9 @@
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
-using InventoryReconciliation;
+using IntelSapCommon;
+using IntelSapCommon.Outbound;
 using InventoryReconciliation.DataAccessor;
 using InventoryReconciliation.Pip4C1;
-using InventoryReconciliation.Rnif;
 using nsoftware.IPWorksEDI;
 
 namespace InventoryReconciliationTests;
@@ -18,7 +18,7 @@ public class InventoryReconciliationTest
     [Fact]
     public void GenerateFileFromWmsData()
     {
-        var inventoryAccessorStub = new Mock<InventoryAccessor>();
+        var inventoryAccessorStub = new Mock<WmsInventoryAccessor>();
         inventoryAccessorStub
             .Setup(x => x.FetchData())
             .Returns(_wmsInventory);
