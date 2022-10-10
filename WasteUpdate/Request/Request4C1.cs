@@ -15,9 +15,9 @@ public class Request4C1 : IRequest
 
     public string Parse()
     {
-        Log.Debug("Parsing request content from HttpContext.");
         try
         {
+            Log.Debug("Parsing request contents.");
             _receiver.ReadRequest();
             _receiver.ParseHeaders();
             _receiver.ParseRequest();
@@ -31,7 +31,7 @@ public class Request4C1 : IRequest
 
     public string BuildResponse()
     {
-        Log.Debug("Building response message.");
+        Log.Debug("Building response.");
         const string serviceContent = "<ReceiptAcknowledgement/>";
         const string actionCode = "Acknowledgement.";
         try
@@ -78,9 +78,9 @@ public class Request4C1 : IRequest
 
     public string SendResponse()
     {
-        Log.Debug("Sending response.");
         try
         {
+            Log.Debug("Sending response.");
             switch (_receiver.ResponseType)
             {
                 case RnifreceiverResponseTypes.rtAsync:

@@ -12,7 +12,6 @@ public class PipSenderController<T>
     {
         try
         {
-            Log.Debug("Sending post request.");
             _sender.Build(message);
             return _sender.Send();
         }
@@ -24,7 +23,6 @@ public class PipSenderController<T>
 
     public string HandleReply(string reply)
     {
-        Log.Debug("Handling reply.");
         // TODO: Write logic to handle replies from sent messages
         return reply;
     }

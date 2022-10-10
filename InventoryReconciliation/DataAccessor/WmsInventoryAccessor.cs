@@ -16,7 +16,7 @@ public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
     {
         try
         {
-            Log.Debug("Fetching orders from WMS");
+            Log.Debug("Fetching inventory from WMS");
 
             // return new List<WmsInventoryV1>();
             var inventories = (from inventory in WmsDbContext.WmsInventory
