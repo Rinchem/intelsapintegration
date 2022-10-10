@@ -2,6 +2,8 @@
 using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using ChemStarFileHelper.Implementation;
+using IntelSapCommon;
+using IntelSapCommon.Inbound;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 using PurchaseOrderInformation.Domain;
