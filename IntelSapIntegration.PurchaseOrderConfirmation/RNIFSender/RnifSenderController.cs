@@ -1,6 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
+using IntelSapCommon;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip;
 using IntelSapIntegration.PurchaseOrderConfirmation.Pip.Models._4B2;
 using nsoftware.IPWorksEDI;
@@ -44,8 +45,7 @@ public class RnifSenderController
             var receipt = PipConverter.ConvertPipToString(_shipmentReceipt);
             _rnifSender.ServiceContent = receipt;
 
-            // Log payload content.
-            Log.Debug("Storing service content:\n" + _rnifSender.ServiceContent);
+            Log.Debug(CommonMethods.LogEntirePayload(_rnifSender));
             var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
             _activityBoardDbController.UpsertActionEntry(action);
             //  TODO - might need to be more than ServiceContent?

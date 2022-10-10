@@ -1,6 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
+using IntelSapCommon;
 using IntelSapIntegration.AdvanceShipmentNotification.Pip;
 using nsoftware.IPWorksEDI;
 using Serilog;
@@ -39,8 +40,7 @@ public class RnifSenderController
             var pipAsAString = PipConverter.ConvertPipToString(_shipmentNotification);
             _rnifSender.ServiceContent = pipAsAString;
 
-            // Log payload content.
-            Log.Debug("Storing service content:\n" + _rnifSender.ServiceContent);
+            Log.Debug(CommonMethods.LogEntirePayload(_rnifSender));
             var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
             _activityBoardDbController.UpsertActionEntry(action);
             //  TODO - might need to be more than ServiceContent?

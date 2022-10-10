@@ -1,5 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
+using IntelSapCommon;
 using nsoftware.IPWorksEDI;
+using Serilog;
 
 namespace InventoryReconciliation.Rnif;
 
@@ -11,6 +13,8 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     {
         try
         {
+            Log.Debug(CommonMethods.LogEntirePayload(_sender));
+
             _sender.Post();
             return _sender.ReplyData;
         }
