@@ -52,14 +52,21 @@ public class InboundPipControllerBuilder
 
     private static EasyLinkMovementOrderController BuildEasyLinkMovementOrderController()
     {
-        var fileController = new SftpFileController(
-            Configuration.ServerHost,
-            Configuration.ServerPort,
-            Configuration.ServerUsername,
-            Configuration.ServerPassword);
-        return new EasyLinkMovementOrderController(
-            Configuration.EasyLinkCredentials,
-            fileController,
-            Configuration.EasyLinkPayloadDirectory);
+        try
+        {
+            var fileController = new SftpFileController(
+                Configuration.ServerHost,
+                Configuration.ServerPort,
+                Configuration.ServerUsername,
+                Configuration.ServerPassword);
+            return new EasyLinkMovementOrderController(
+                Configuration.EasyLinkCredentials,
+                fileController,
+                Configuration.EasyLinkPayloadDirectory);
+        }
+        catch (Exception e)
+        {
+            throw new Exception("Failed to create the EasyLinkMovementOrderController.", e);
+        }
     }
 }

@@ -3,6 +3,7 @@ using ChemStarCoreApiHelper.EasyLinkImplementation;
 using IntelSapCommon.Inbound;
 using Microsoft.IdentityModel.Tokens;
 using PurchaseOrderInformation.Domain;
+using Serilog;
 
 namespace PurchaseOrderInformation.Payload;
 
@@ -20,6 +21,8 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEn
         try
         {
             var movementOrders = Pip3A13MovementOrderBuilder.BuildOrders(payload);
+
+            Log.Debug("Upserting orders.");
             var responses = movementOrders.Select(
                 order => _movementController.UpsertMovementOrderV1(order));
 

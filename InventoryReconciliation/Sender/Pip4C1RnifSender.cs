@@ -1,6 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using IntelSapCommon.Outbound;
 using nsoftware.IPWorksEDI;
+using Serilog;
 
 namespace InventoryReconciliation.Sender;
 
@@ -12,6 +13,7 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     {
         try
         {
+            Log.Debug("Sending RNIF post request.");
             _sender.Post();
             return _sender.ReplyData;
         }
@@ -23,6 +25,7 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
 
     public Rnifsender Build(string content)
     {
+        Log.Debug("Building RNIF sender.");
         _sender = new Rnifsender();
         _sender = BuildHeader(_sender);
         _sender = SetContent(_sender, content);

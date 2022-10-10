@@ -11,15 +11,13 @@ public class Pip3A13PayloadConverter : IPipPayloadConverter<PurchaseOrderInforma
     public PurchaseOrderInformationEntity CreatePayloadFromRequest(string requestContents)
     {
         Log.Debug("Deserializing request into 3A13.");
-
         try
         {
             var serializer = new XmlSerializer(typeof(Pip3A13Payload));
             using var reader = new StringReader(requestContents);
             var payload = (Pip3A13Payload?) serializer.Deserialize(reader);
             if (payload == null)
-                throw new ChemStarTechnicalException(
-                    "Deserialized 3A13 payload was null.");
+                throw new ChemStarTechnicalException("Deserialized 3A13 payload was null.");
             return PurchaseOrderInformationEntity.Create(payload);
         }
         catch (Exception e)

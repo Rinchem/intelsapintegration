@@ -8,7 +8,7 @@ namespace PurchaseOrderInformation.Controllers;
 [Route("[controller]")]
 public class PurchaseOrderInformationController : ControllerBase
 {
-    private const string PipName = "Purchase Order Information (3A13)"; // TODO: Inject variable?
+    private const string PipName = "Purchase Order Information (3A13)";
 
     [HttpPost]
     public void Post()

@@ -1,6 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using IntelSapCommon.Inbound;
 using nsoftware.IPWorksEDI;
+using Serilog;
 
 namespace PurchaseOrderInformation.Request;
 
@@ -14,6 +15,7 @@ public class Request3A13 : IRequest
 
     public string Parse()
     {
+        Log.Debug("Parsing request content from HttpContext.");
         try
         {
             _receiver.ReadRequest();
@@ -29,6 +31,7 @@ public class Request3A13 : IRequest
 
     public string BuildResponse()
     {
+        Log.Debug("Building response message.");
         const string serviceContent = "<ReceiptAcknowledgement/>";
         const string actionCode = "Acknowledgement.";
         try
@@ -75,6 +78,7 @@ public class Request3A13 : IRequest
 
     public string SendResponse()
     {
+        Log.Debug("Sending response.");
         try
         {
             switch (_receiver.ResponseType)

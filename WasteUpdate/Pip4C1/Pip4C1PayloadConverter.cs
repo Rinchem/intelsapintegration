@@ -11,7 +11,6 @@ public class Pip4C1PayloadConverter : IPipPayloadConverter<WasteUpdateEntity>
     public WasteUpdateEntity CreatePayloadFromRequest(string requestContents)
     {
         Log.Debug("Deserializing request into 4C1.");
-
         try
         {
             var serializer = new XmlSerializer(typeof(Pip4C1Payload));
@@ -23,8 +22,8 @@ public class Pip4C1PayloadConverter : IPipPayloadConverter<WasteUpdateEntity>
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Failed to deserialize 4C1 to Waste Update data.",
-                e);
+            throw new ChemStarTechnicalException(
+                "Failed to deserialize 4C1 to Waste Update data.", e);
         }
     }
 }

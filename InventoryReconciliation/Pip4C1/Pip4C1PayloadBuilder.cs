@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using InventoryReconciliation.Domain;
+using Serilog;
 
 namespace InventoryReconciliation.Pip4C1;
 
@@ -7,12 +8,15 @@ internal static class Pip4C1PayloadBuilder
 {
     private record PayloadBuildData(List<InventoryEntity> Inventory, Pip4C1Payload Payload);
 
-    public static Pip4C1Payload BuildPayload(this List<InventoryEntity> inventory) =>
-        new PayloadBuildData(inventory, new Pip4C1Payload())
+    public static Pip4C1Payload BuildPayload(this List<InventoryEntity> inventory)
+    {
+        Log.Debug("Building payload from inventory data.");
+        return new PayloadBuildData(inventory, new Pip4C1Payload())
             .ConfigureHeaderInfo()
             .ConfigureLineItems()
             .ConfigureFooterInfo()
             .Payload;
+    }
 
     private static PayloadBuildData ConfigureHeaderInfo(this PayloadBuildData payloadBuildData)
     {

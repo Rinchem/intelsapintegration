@@ -39,14 +39,10 @@ public class InboundPipController<T>
         {
             var requestContents = _requestController.GetRequestContents();
             _activityBoard.LogPayloadReceived(requestContents);
-
             var payload = _pipPayloadController.CreatePayloadFromRequest(requestContents);
-
             _payloadProcessor.ProcessPayload(payload);
-
             var responseContents = _requestController.SendResponse();
             _activityBoard.LogCompletedStatus("Server completed processing request.");
-
             return responseContents;
         }
         catch (ChemStarTechnicalException e)

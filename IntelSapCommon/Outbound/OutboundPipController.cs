@@ -7,7 +7,7 @@ namespace IntelSapCommon.Outbound;
 public class OutboundPipController<TDb, TSender>
 {
     private readonly string _pipName;
-    private readonly IDataAccessor<TDb> _dbAccessor;
+    private readonly IDataAccessor<TDb> _dataAccessor;
     private readonly IEmailController _emailController;
     private readonly IPipPayloadController<TDb> _pipPayloadController;
     private readonly PipSenderController<TSender> _pipSenderController;
@@ -16,7 +16,7 @@ public class OutboundPipController<TDb, TSender>
     public OutboundPipController
     (
         string pipName,
-        IDataAccessor<TDb> dbAccessor,
+        IDataAccessor<TDb> dataAccessor,
         IEmailController emailController,
         IPipPayloadController<TDb> pipPayloadController,
         PipSenderController<TSender> pipSenderController,
@@ -24,7 +24,7 @@ public class OutboundPipController<TDb, TSender>
     )
     {
         _pipName = pipName;
-        _dbAccessor = dbAccessor;
+        _dataAccessor = dataAccessor;
         _emailController = emailController;
         _pipPayloadController = pipPayloadController;
         _pipSenderController = pipSenderController;
@@ -37,7 +37,7 @@ public class OutboundPipController<TDb, TSender>
         Log.Information($"Starting process for {_pipName}.");
         try
         {
-            var snapshot = _dbAccessor.FetchData();
+            var snapshot = _dataAccessor.FetchData();
             var payload = _pipPayloadController.CreatePayloadFromSnapshot(snapshot);
             var reply = _pipSenderController.SendPayload(payload);
             var handled = _pipSenderController.HandleReply(reply);
@@ -47,32 +47,31 @@ public class OutboundPipController<TDb, TSender>
         }
         catch (ChemStarTechnicalException e)
         {
-            _activityBoard.LogFailedStatus(e.Message);
-            Log.Error(e, e.Message);
-            _emailController.TrySendTechnicalSupportEmail(e.Message);
-            return e.Message;
+            return ProcessException(e, e.Message,
+                m => _emailController.TrySendTechnicalSupportEmail(m));
         }
         catch (ChemStarDataException e)
         {
-            _activityBoard.LogFailedStatus(e.Message);
-            Log.Error(e, e.Message);
-            _emailController.TrySendDataSupportEmail(e.Message);
-            return e.Message;
+            return ProcessException(e, e.Message,
+                m => _emailController.TrySendDataSupportEmail(m));
         }
         catch (ChemStarException e)
         {
-            _activityBoard.LogFailedStatus(e.Message);
-            Log.Error(e, e.Message);
-            _emailController.TrySendExceptionEmail(e, e.Message);
-            return e.Message;
+            return ProcessException(e, e.Message,
+                m => _emailController.TrySendExceptionEmail(e, m));
         }
         catch (Exception e)
         {
-            const string errorMessage = "Unhandled exception encountered.";
-            _activityBoard.LogFailedStatus(errorMessage);
-            Log.Error(e, errorMessage);
-            _emailController.TrySendExceptionEmail(e, errorMessage);
-            return e.Message;
+            return ProcessException(e, "Unhandled exception encountered.",
+                m => _emailController.TrySendExceptionEmail(e, m));
         }
+    }
+
+    private string ProcessException(Exception e, string message, Func<string, bool> trySendEmail)
+    {
+        _activityBoard.LogFailedStatus(message);
+        Log.Error(e, message);
+        trySendEmail(message);
+        return e.Message;
     }
 }

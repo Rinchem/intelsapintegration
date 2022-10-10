@@ -7,13 +7,10 @@ namespace InventoryReconciliation.Pip4C1;
 
 public class Pip4C1PayloadController : IPipPayloadController<WmsInventoryV1>
 {
-    public string CreatePayloadFromSnapshot(ICollection<WmsInventoryV1> inventorySnapshot)
-    {
-        Log.Debug($"Creating PIPs from {inventorySnapshot.Count} inventories.");
-        return InventoryEntity
+    public string CreatePayloadFromSnapshot(ICollection<WmsInventoryV1> inventorySnapshot) =>
+        InventoryEntity
             .Create(inventorySnapshot)
             .ToList()
             .BuildPayload()
             .ToString();
-    }
 }

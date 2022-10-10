@@ -13,6 +13,7 @@ public class RequestController
     {
         try
         {
+            Log.Debug("Gathering request contents.");
             var requestContents = _request.Parse();
             Log.Debug($"Service Content:\n{requestContents}\n");
             return requestContents;
@@ -27,9 +28,9 @@ public class RequestController
     {
         try
         {
+            Log.Debug("Sending response.");
             _request.BuildResponse();
             var responseContents = _request.SendResponse();
-            Log.Debug("Response sent.");
             return responseContents;
         }
         catch (ChemStarTechnicalException e)
