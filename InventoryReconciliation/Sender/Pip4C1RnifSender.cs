@@ -17,22 +17,29 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
             _sender.Post();
             return _sender.ReplyData;
         }
-        catch (ChemStarDataException e)
+        catch (Exception e)
         {
-            throw new Exception("RNIF post request failed for Pip4C1.", e);
+            throw new ChemStarDataException("RNIF post failed for Pip4C1.", e);
         }
     }
 
     public Rnifsender Build(string content)
     {
-        Log.Debug("Building RNIF sender.");
-        _sender = new Rnifsender();
-        _sender = BuildHeader(_sender);
-        _sender = SetContent(_sender, content);
-        _sender = SetSslServerAuthentication(_sender);
-        _sender = SetCertificateHandling(_sender);
-        _sender = SetEndpoint(_sender);
-        return _sender;
+        try
+        {
+            Log.Debug("Building RNIF sender.");
+            _sender = new Rnifsender();
+            _sender = BuildHeader(_sender);
+            _sender = SetContent(_sender, content);
+            _sender = SetSslServerAuthentication(_sender);
+            _sender = SetCertificateHandling(_sender);
+            _sender = SetEndpoint(_sender);
+            return _sender;
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to build RNIF sender.", e);
+        }
     }
 
     private static Rnifsender BuildHeader(Rnifsender sender)

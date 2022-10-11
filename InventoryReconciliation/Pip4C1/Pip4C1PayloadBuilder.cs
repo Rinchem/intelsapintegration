@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using ChemStarCommon.Exceptions;
 using InventoryReconciliation.Domain;
 using Serilog;
 
@@ -10,12 +11,19 @@ internal static class Pip4C1PayloadBuilder
 
     public static Pip4C1Payload BuildPayload(this List<InventoryEntity> inventory)
     {
-        Log.Debug("Building payload from inventory data.");
-        return new PayloadBuildData(inventory, new Pip4C1Payload())
-            .ConfigureHeaderInfo()
-            .ConfigureLineItems()
-            .ConfigureFooterInfo()
-            .Payload;
+        try
+        {
+            Log.Debug("Building payload from inventory data.");
+            return new PayloadBuildData(inventory, new Pip4C1Payload())
+                .ConfigureHeaderInfo()
+                .ConfigureLineItems()
+                .ConfigureFooterInfo()
+                .Payload;
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to build payload from inventory data.", e);
+        }
     }
 
     private static PayloadBuildData ConfigureHeaderInfo(this PayloadBuildData payloadBuildData)

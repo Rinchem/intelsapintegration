@@ -1,4 +1,5 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using IntelSapCommon;
 using IntelSapCommon.Inbound;
@@ -44,7 +45,7 @@ public static class InboundPipControllerBuilder
         }
         catch (Exception e)
         {
-            throw new Exception("Failed to migrate activity board database.", e);
+            throw new ChemStarTechnicalException("Failed to migrate activity board database.", e);
         }
     }
 }

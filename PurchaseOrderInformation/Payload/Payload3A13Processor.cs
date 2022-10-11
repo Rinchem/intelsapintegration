@@ -28,7 +28,7 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEn
 
             var failedOrders = responses.Filter(r => r.IsSuccessful == false).ToArray();
             if (failedOrders.IsNullOrEmpty()) return true;
-            var unsuccessfulOrderMessage = failedOrders.Aggregate("Orders that failed to build: ",
+            var unsuccessfulOrderMessage = failedOrders.Aggregate("Failed orders:",
                 (current, failedOrder)
                     => current + $"\nID: {failedOrder.MovementOrderId};"
                                + $"Status: {failedOrder.Status};"

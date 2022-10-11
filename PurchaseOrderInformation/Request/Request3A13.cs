@@ -31,11 +31,11 @@ public class Request3A13 : IRequest
 
     public string BuildResponse()
     {
-        Log.Debug("Building response.");
         const string serviceContent = "<ReceiptAcknowledgement/>";
         const string actionCode = "Acknowledgement.";
         try
         {
+            Log.Debug("Building response.");
             switch (_receiver.ResponseType)
             {
                 case RnifreceiverResponseTypes.rtAsync:
