@@ -13,7 +13,7 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     {
         try
         {
-            Log.Debug(CommonMethods.LogEntirePayload(_sender));
+            Log.Debug(CommonMethods.LogEntireSenderPayload(_sender));
 
             _sender.Post();
             return _sender.ReplyData;

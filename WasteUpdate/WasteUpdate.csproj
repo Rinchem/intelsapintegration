@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\IntelSapCommon\IntelSapCommon.csproj" />
+    <ProjectReference Include="..\IntelSapCommon\IntelSap.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

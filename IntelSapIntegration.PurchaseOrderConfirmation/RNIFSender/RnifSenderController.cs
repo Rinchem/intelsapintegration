@@ -45,7 +45,7 @@ public class RnifSenderController
             var receipt = PipConverter.ConvertPipToString(_shipmentReceipt);
             _rnifSender.ServiceContent = receipt;
 
-            Log.Debug(CommonMethods.LogEntirePayload(_rnifSender));
+            Log.Debug(CommonMethods.LogEntireSenderPayload(_rnifSender));
             var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);
             _activityBoardDbController.UpsertActionEntry(action);
             //  TODO - might need to be more than ServiceContent?

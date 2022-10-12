@@ -64,11 +64,12 @@ public class AdvanceShipmentNotificationController
         {
             const string msg = "Failure to return Quickshipper orders from WMS.";
             Log.Error(e, msg);
-            _emailController.TrySendTechnicalSupportEmail(msg);
+            _emailController.TrySendExceptionEmail(e, msg);
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
             return;
         }
 
+        // Don't end program if one order fails, continue on to the next.
         foreach (var order in ordersToBeShipped)
         {
             try

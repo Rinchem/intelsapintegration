@@ -3,13 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.2.32630.192
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.ShippingOrderRequest", "IntelSapIntegration.ShippingOrderRequest\IntelSapIntegration.ShippingOrderRequest.csproj", "{AB94985D-A8D5-41C1-AB84-B89C80861296}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.ShippingOrderRequest", "IntelSap.ShippingOrderRequest\IntelSap.ShippingOrderRequest.csproj", "{AB94985D-A8D5-41C1-AB84-B89C80861296}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "3B12R.TestSender", "3B12R.TestSender\3B12R.TestSender.csproj", "{708C61B3-10F1-47C6-8544-201D6EE1AD9B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GenericTestSender", "GenericTestSender\GenericTestSender.csproj", "{708C61B3-10F1-47C6-8544-201D6EE1AD9B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.RnifReceiver", "IntelSapIntegration.RnifReceiver\IntelSapIntegration.RnifReceiver.csproj", "{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapCommon", "IntelSapCommon\IntelSapCommon.csproj", "{06E41086-2F2D-4000-AF24-19010E55CE41}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.Common", "IntelSap.Common\IntelSap.Common.csproj", "{06E41086-2F2D-4000-AF24-19010E55CE41}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.AdvanceShipmentNotification", "IntelSapIntegration.AdvanceShipmentNotification\IntelSapIntegration.AdvanceShipmentNotification.csproj", "{FD43DAE1-4504-403B-8CBB-6CE7BD385524}"
 EndProject
@@ -23,7 +23,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliationTest
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliation", "InventoryReconciliation\InventoryReconciliation.csproj", "{C2BD9AF0-B59D-4D14-8E36-7E342C106427}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WasteUpdate", "WasteUpdate\WasteUpdate.csproj", "{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WasteUpdate", "WasteUpdate\WasteUpdate.csproj", "{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.ShippingOrderRequest.Tests", "IntelSap.ShippingOrderRequest.Tests\IntelSap.ShippingOrderRequest.Tests.csproj", "{72C27DAB-4691-405D-BF3A-A2C181DFBD66}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -63,10 +65,6 @@ Global
 		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -75,6 +73,14 @@ Global
 		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C2BD9AF0-B59D-4D14-8E36-7E342C106427}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}.Release|Any CPU.Build.0 = Release|Any CPU
+		{72C27DAB-4691-405D-BF3A-A2C181DFBD66}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{72C27DAB-4691-405D-BF3A-A2C181DFBD66}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{72C27DAB-4691-405D-BF3A-A2C181DFBD66}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{72C27DAB-4691-405D-BF3A-A2C181DFBD66}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
