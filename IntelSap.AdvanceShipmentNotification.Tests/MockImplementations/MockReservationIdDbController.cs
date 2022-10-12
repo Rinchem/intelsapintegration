@@ -1,4 +1,4 @@
-﻿using IntelSapCommon.ReservationId;
+﻿using IntelSap.Common.ReservationId;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
 

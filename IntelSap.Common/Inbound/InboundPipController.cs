@@ -2,7 +2,7 @@
 using ChemStarEmailHelper;
 using Serilog;
 
-namespace IntelSapCommon.Inbound;
+namespace IntelSap.Common.Inbound;
 
 public class InboundPipController<T>
 {

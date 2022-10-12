@@ -1,7 +1,7 @@
-﻿using IntelSapCommon.ReservationId.Models;
+﻿using IntelSap.Common.ReservationId.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace IntelSapCommon.ReservationId;
+namespace IntelSap.Common.ReservationId;
 
 /// <summary>
 /// This database context represents a session with the ProgramStatus Database

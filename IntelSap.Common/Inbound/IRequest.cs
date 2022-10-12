@@ -1,4 +1,4 @@
-﻿namespace IntelSapCommon.Inbound;
+﻿namespace IntelSap.Common.Inbound;
 
 public interface IRequest
 {

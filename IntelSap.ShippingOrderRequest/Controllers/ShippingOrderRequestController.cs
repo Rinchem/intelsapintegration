@@ -1,7 +1,7 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
-using IntelSap.ShippingOrderRequest.Rnif3B12R;
-using IntelSapCommon.ReservationId;
+using IntelSap.Common.ReservationId;
+using IntelSap.ShippingOrderRequest.Request;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -28,7 +28,7 @@ public class ShippingOrderRequestController : ControllerBase
             // Setup connection to ReservationId database.
             IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
 
-            Rnif3B12RServer server = new(HttpContext, emailController, activityBoardDbController, reservationDbController);
+            Request3B12RServer server = new(HttpContext, emailController, activityBoardDbController, reservationDbController);
             server.ProcessRequest();
         }
         catch (Exception ex)

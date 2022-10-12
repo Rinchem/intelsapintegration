@@ -1,9 +1,9 @@
 ﻿using ChemStarWmsDataHelper.Models;
-using IntelSapIntegration.AdvanceShipmentNotification.Database.Wms;
+using IntelSapIntegration.AdvanceShipmentNotification.DataAccessor.Wms;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
 
-public class MockWmsOrdersController : IWmsOrdersController
+public class MockWmsOrdersController : IWmsOrdersAccessor
 {
     public int SetPullOrdersToFail;
 

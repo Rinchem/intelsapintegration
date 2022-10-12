@@ -1,8 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon.ReservationId.Models;
+using IntelSap.Common.ReservationId.Models;
 using Serilog;
 
-namespace IntelSapCommon.ReservationId;
+namespace IntelSap.Common.ReservationId;
 
 public class ReservationIdDbController : IReservationIdDbController
 {

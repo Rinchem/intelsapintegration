@@ -1,6 +1,6 @@
 ﻿using nsoftware.IPWorksEDI;
 
-namespace IntelSapCommon;
+namespace IntelSap.Common;
 
 public class CommonMethods
 {

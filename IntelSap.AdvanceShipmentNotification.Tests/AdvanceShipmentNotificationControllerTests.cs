@@ -16,7 +16,7 @@ namespace IntelSap.AdvanceShipmentNotification.Tests
             var activityBoardDbController = new MockActivityBoardDbController(options);
             var reservationIdDbController = new MockReservationIdDbController();
 
-            AdvanceShipmentNotificationController advanceShipmentNotificationController = new(
+            AdvanceShipmentProcessor advanceShipmentNotificationController = new(
                 emailController,
                 wmsController,
                 activityBoardDbController,
