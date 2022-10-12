@@ -1,21 +1,15 @@
-﻿using Serilog;
+﻿namespace IntelSap.Common.Outbound;
 
-namespace InventoryReconciliation.Rnif;
-
-public class PipSenderController<T>
+public class SenderService<T>
 {
-    private readonly IPipSender<T> _sender;
+    private readonly ISender<T> _sender;
 
-    public PipSenderController(IPipSender<T> sender)
-    {
-        _sender = sender;
-    }
+    public SenderService(ISender<T> sender) => _sender = sender;
 
-    public string SendPayload(string message)
+    public string Send(string message)
     {
         try
         {
-            Log.Debug("Sending post request.");
             _sender.Build(message);
             return _sender.Send();
         }

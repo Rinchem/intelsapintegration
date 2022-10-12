@@ -3,11 +3,11 @@ using Serilog;
 
 namespace IntelSap.Common.Inbound;
 
-public class RequestController
+public class RequestService
 {
     private readonly IRequest _request;
 
-    public RequestController(IRequest request) => _request = request;
+    public RequestService(IRequest request) => _request = request;
 
     public string GetRequestContents()
     {
@@ -29,7 +29,6 @@ public class RequestController
         {
             _request.BuildResponse();
             var responseContents = _request.SendResponse();
-            Log.Debug("Response sent.");
             return responseContents;
         }
         catch (ChemStarTechnicalException e)

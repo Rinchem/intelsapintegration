@@ -1,4 +1,4 @@
-﻿namespace IntelSapIntegration.RnifReceiver;
+﻿namespace IntelSap.RnifReceiver;
 
 internal class Configuration
 {

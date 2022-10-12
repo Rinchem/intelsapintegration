@@ -1,6 +1,8 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
+using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.Common;
 
@@ -11,7 +13,6 @@ public class ActivityBoard
     public ActivityBoard(IDbController activityBoardController) =>
         _activityBoardController = activityBoardController;
 
-    // TODO: Confirm ActionStatus contents
     public void LogPayloadSent(string payload) =>
         _activityBoardController.UpsertActionEntry(
             new ActionStatus("Update", "Sent", "", payload));
@@ -28,4 +29,18 @@ public class ActivityBoard
 
     private void LogStatusMessage(string status, string message) =>
         _activityBoardController.CreateProgramStatusEntry(new ProgramStatus(status, message));
+
+    public static ActivityBoard MigrateActivityBoard(DbContextOptions options)
+    {
+        try
+        {
+            var activityBoardDbController = new DbController(options);
+            activityBoardDbController.MigrateDatabase();
+            return new ActivityBoard(activityBoardDbController);
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to migrate activity board database.", e);
+        }
+    }
 }

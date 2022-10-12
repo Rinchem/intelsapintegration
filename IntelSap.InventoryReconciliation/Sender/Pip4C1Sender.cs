@@ -1,11 +1,11 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon;
+using IntelSap.Common.Outbound;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace InventoryReconciliation.Rnif;
+namespace IntelSap.InventoryReconciliation.Sender;
 
-internal class Pip4C1RnifSender : IPipSender<Rnifsender>
+internal class Pip4C1Sender : ISender<Rnifsender>
 {
     private Rnifsender _sender = new();
 
@@ -13,26 +13,33 @@ internal class Pip4C1RnifSender : IPipSender<Rnifsender>
     {
         try
         {
-            Log.Debug(CommonMethods.LogEntireSenderPayload(_sender));
-
+            Log.Debug("Sending RNIF post request.");
             _sender.Post();
             return _sender.ReplyData;
         }
-        catch (ChemStarDataException e)
+        catch (Exception e)
         {
-            throw new Exception("RNIF post request failed for Pip4C1.", e);
+            throw new ChemStarDataException("RNIF post failed for Pip4C1.", e);
         }
     }
 
     public Rnifsender Build(string content)
     {
-        _sender = new Rnifsender();
-        _sender = BuildHeader(_sender);
-        _sender = SetContent(_sender, content);
-        _sender = SetSslServerAuthentication(_sender);
-        _sender = SetCertificateHandling(_sender);
-        _sender = SetEndpoint(_sender);
-        return _sender;
+        try
+        {
+            Log.Debug("Building RNIF sender.");
+            _sender = new Rnifsender();
+            _sender = BuildHeader(_sender);
+            _sender = SetContent(_sender, content);
+            _sender = SetSslServerAuthentication(_sender);
+            _sender = SetCertificateHandling(_sender);
+            _sender = SetEndpoint(_sender);
+            return _sender;
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to build RNIF sender.", e);
+        }
     }
 
     private static Rnifsender BuildHeader(Rnifsender sender)

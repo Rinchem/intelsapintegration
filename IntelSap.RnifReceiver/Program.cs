@@ -1,7 +1,7 @@
 using Serilog;
 using Serilog.Events;
 
-namespace IntelSapIntegration.RnifReceiver
+namespace IntelSap.RnifReceiver
 {
     public class Program
     {

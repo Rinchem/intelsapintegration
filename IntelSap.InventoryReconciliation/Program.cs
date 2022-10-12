@@ -1,17 +1,9 @@
 ﻿using ChemStarCommon.Exceptions;
-using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
-using ChemStarWmsDataHelper;
-using ChemStarWmsDataHelper.Models;
-using InventoryReconciliation.DataAccessor;
-using InventoryReconciliation.Pip4C1;
-using InventoryReconciliation.Rnif;
-using Microsoft.EntityFrameworkCore;
-using nsoftware.IPWorksEDI;
 using Serilog;
 using Serilog.Events;
 
-namespace InventoryReconciliation;
+namespace IntelSap.InventoryReconciliation;
 
 internal class Program
 {
@@ -22,12 +14,6 @@ internal class Program
 
     private static readonly IEmailController EmailController =
         new EmailController(Configuration.EmailOptions);
-
-    private static readonly DbContextOptionsBuilder<WmsDbContext> WmsOptionsBuilder =
-        new DbContextOptionsBuilder<WmsDbContext>().UseSqlServer(Configuration.WmsConnectionString);
-
-    private static readonly DbContextOptionsBuilder ActivityBoardOptionsBuilder =
-        new DbContextOptionsBuilder().UseSqlite(Configuration.ActivityBoardConnectionString);
 
     private static void Main()
     {
@@ -60,24 +46,8 @@ internal class Program
         Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
         try
         {
-            var inventoryAccessor = new InventoryAccessor(
-                new WmsDbContext(WmsOptionsBuilder.Options));
-            var pipPayloadController = new Pip4C1PayloadController();
-            var pipSenderController = new PipSenderController<Rnifsender>(new Pip4C1RnifSender());
-
-            var activityBoardDbController = new DbController(ActivityBoardOptionsBuilder.Options);
-            activityBoardDbController.MigrateDatabase();
-            var activityBoard = new ActivityBoard(activityBoardDbController);
-
-            var inventoryReconciliationController =
-                new OutboundPipController<WmsInventoryV1, Rnifsender>(
-                    "Inventory Reconciliation (4C1)",
-                    inventoryAccessor,
-                    EmailController,
-                    pipPayloadController,
-                    pipSenderController,
-                    activityBoard);
-            inventoryReconciliationController.ProcessPayload();
+            var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(EmailController);
+            inventoryReconciliationService.ProcessPayload();
         }
         catch (Exception e)
         {

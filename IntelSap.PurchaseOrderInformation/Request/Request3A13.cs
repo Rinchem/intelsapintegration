@@ -1,8 +1,9 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon.Inbound;
+using IntelSap.Common.Inbound;
 using nsoftware.IPWorksEDI;
+using Serilog;
 
-namespace PurchaseOrderInformation.Request;
+namespace IntelSap.PurchaseOrderInformation.Request;
 
 public class Request3A13 : IRequest
 {
@@ -16,6 +17,7 @@ public class Request3A13 : IRequest
     {
         try
         {
+            Log.Debug("Parsing request contents.");
             _receiver.ReadRequest();
             _receiver.ParseHeaders();
             _receiver.ParseRequest();
@@ -33,6 +35,7 @@ public class Request3A13 : IRequest
         const string actionCode = "Acknowledgement.";
         try
         {
+            Log.Debug("Building response.");
             switch (_receiver.ResponseType)
             {
                 case RnifreceiverResponseTypes.rtAsync:
@@ -77,6 +80,7 @@ public class Request3A13 : IRequest
     {
         try
         {
+            Log.Debug("Sending response.");
             switch (_receiver.ResponseType)
             {
                 case RnifreceiverResponseTypes.rtAsync:

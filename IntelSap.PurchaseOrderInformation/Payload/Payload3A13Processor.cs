@@ -1,12 +1,13 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper.EasyLinkImplementation;
-using IntelSapCommon.Inbound;
+using IntelSap.Common.Inbound;
+using IntelSap.PurchaseOrderInformation.Domain;
 using Microsoft.IdentityModel.Tokens;
-using PurchaseOrderInformation.Domain;
+using Serilog;
 
-namespace PurchaseOrderInformation.Payload;
+namespace IntelSap.PurchaseOrderInformation.Payload;
 
-public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEntity>
+public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderEntity>
 {
     private readonly EasyLinkMovementOrderController _movementController;
 
@@ -15,17 +16,19 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEn
         _movementController = movementController;
     }
 
-    public bool ProcessPayload(PurchaseOrderInformationEntity payload)
+    public bool ProcessPayload(PurchaseOrderEntity payload)
     {
         try
         {
             var movementOrders = Pip3A13MovementOrderBuilder.BuildOrders(payload);
+
+            Log.Debug("Upserting orders.");
             var responses = movementOrders.Select(
                 order => _movementController.UpsertMovementOrderV1(order));
 
             var failedOrders = responses.Filter(r => r.IsSuccessful == false).ToArray();
             if (failedOrders.IsNullOrEmpty()) return true;
-            var unsuccessfulOrderMessage = failedOrders.Aggregate("Orders that failed to build: ",
+            var unsuccessfulOrderMessage = failedOrders.Aggregate("Failed orders:",
                 (current, failedOrder)
                     => current + $"\nID: {failedOrder.MovementOrderId};"
                                + $"Status: {failedOrder.Status};"

@@ -1,9 +1,9 @@
 ﻿using ChemStarEmailHelper;
-using IntelSapIntegration.RnifReceiver.Rnif;
+using IntelSap.RnifReceiver.Rnif;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
-namespace IntelSapIntegration.RnifReceiver.Controllers;
+namespace IntelSap.RnifReceiver.Controllers;
 
 [ApiController]
 [Route("/")]

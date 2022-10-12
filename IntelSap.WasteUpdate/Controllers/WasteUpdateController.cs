@@ -1,8 +1,9 @@
-﻿using ChemStarEmailHelper;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarEmailHelper;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
-namespace WasteUpdate.Controllers;
+namespace IntelSap.WasteUpdate.Controllers;
 
 [ApiController]
 [Route("[controller]")]
@@ -18,9 +19,14 @@ public class WasteUpdateController : ControllerBase
 
         try
         {
-            var inboundPipController = InboundPipControllerBuilder
+            var wasteUpdateService = Inbound4C1ServiceBuilder
                 .Build4C1Controller(emailController, HttpContext);
-            inboundPipController.ProcessRequest();
+            wasteUpdateService.ProcessRequest();
+        }
+        catch (ChemStarTechnicalException e)
+        {
+            Log.Error(e, e.Message);
+            emailController.TrySendTechnicalSupportEmail(e.Message);
         }
         catch (Exception e)
         {

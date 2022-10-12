@@ -1,4 +1,4 @@
-using PurchaseOrderInformation;
+using IntelSap.PurchaseOrderInformation;
 using Serilog;
 using Serilog.Events;
 

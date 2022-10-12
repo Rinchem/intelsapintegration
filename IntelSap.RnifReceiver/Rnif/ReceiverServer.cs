@@ -4,7 +4,7 @@ using ChemStarEmailHelper;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace IntelSapIntegration.RnifReceiver.Rnif;
+namespace IntelSap.RnifReceiver.Rnif;
 
 public class ReceiverServer
 {

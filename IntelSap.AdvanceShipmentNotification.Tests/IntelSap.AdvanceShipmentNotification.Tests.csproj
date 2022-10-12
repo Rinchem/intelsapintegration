@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\IntelSapIntegration.AdvanceShipmentNotification\IntelSap.AdvanceShipmentNotification.csproj" />
+    <ProjectReference Include="..\IntelSap.AdvanceShipmentNotification\IntelSap.AdvanceShipmentNotification.csproj" />
   </ItemGroup>
 
   <ItemGroup>

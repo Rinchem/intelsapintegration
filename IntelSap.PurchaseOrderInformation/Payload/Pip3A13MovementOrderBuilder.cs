@@ -1,12 +1,14 @@
 ﻿using ChemStarCoreApiHelper.Payloads.MovementOrders.v1;
-using PurchaseOrderInformation.Domain;
+using IntelSap.PurchaseOrderInformation.Domain;
+using Serilog;
 
-namespace PurchaseOrderInformation.Payload;
+namespace IntelSap.PurchaseOrderInformation.Payload;
 
 public class Pip3A13MovementOrderBuilder
 {
-    public static List<MovementOrderV1> BuildOrders(PurchaseOrderInformationEntity payload)
+    public static List<MovementOrderV1> BuildOrders(PurchaseOrderEntity payload)
     {
+        Log.Debug("Creating orders.");
         // TODO: Generate MovementOrders from Pip3A13
         throw new NotImplementedException();
     }

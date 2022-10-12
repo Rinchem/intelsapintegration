@@ -1,6 +1,7 @@
 ﻿using ChemStarWmsDataHelper.Models;
+using Serilog;
 
-namespace InventoryReconciliation.Domain;
+namespace IntelSap.InventoryReconciliation.Domain;
 
 internal class InventoryEntity
 {
@@ -15,6 +16,7 @@ internal class InventoryEntity
 
     public static IEnumerable<InventoryEntity> Create(IEnumerable<WmsInventoryV1> wmsInventory)
     {
+        Log.Debug($"Mapping inventory data from WMS Inventory snapshot.");
         // TODO: Wrap transactions by Sku/Lot#/HoldCode? (Effects Quantity)
         return wmsInventory.Select(Create);
     }

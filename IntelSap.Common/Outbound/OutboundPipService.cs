@@ -2,52 +2,48 @@
 using ChemStarEmailHelper;
 using Serilog;
 
-namespace IntelSap.Common.Inbound;
+namespace IntelSap.Common.Outbound;
 
-public class InboundPipController<T>
+public class OutboundPipService<TDb, TSender>
 {
     private readonly string _pipName;
+    private readonly IDataAccessor<TDb> _dataAccessor;
     private readonly IEmailController _emailController;
+    private readonly ISnapshotConverter<TDb> _snapshotConverter;
+    private readonly SenderService<TSender> _senderService;
     private readonly ActivityBoard _activityBoard;
-    private readonly RequestController _requestController;
-    private readonly IPipPayloadConverter<T> _pipPayloadController;
-    private readonly IPayloadProcessor<T> _payloadProcessor;
 
-    public InboundPipController
+    public OutboundPipService
     (
         string pipName,
+        IDataAccessor<TDb> dataAccessor,
         IEmailController emailController,
-        ActivityBoard activityBoard,
-        RequestController requestController,
-        IPipPayloadConverter<T> pipPayloadController,
-        IPayloadProcessor<T> payloadProcessor
+        ISnapshotConverter<TDb> snapshotConverter,
+        SenderService<TSender> senderService,
+        ActivityBoard activityBoard
     )
     {
         _pipName = pipName;
+        _dataAccessor = dataAccessor;
         _emailController = emailController;
+        _snapshotConverter = snapshotConverter;
+        _senderService = senderService;
         _activityBoard = activityBoard;
-        _requestController = requestController;
-        _pipPayloadController = pipPayloadController;
-        _payloadProcessor = payloadProcessor;
     }
 
-    public string ProcessRequest()
+    public string ProcessPayload()
     {
         _activityBoard.LogLaunchStatus("Server beginning to process request.");
         Log.Information($"Starting process for {_pipName}.");
         try
         {
-            var requestContents = _requestController.GetRequestContents();
-            _activityBoard.LogPayloadReceived(requestContents);
-
-            var payload = _pipPayloadController.CreatePayloadFromRequest(requestContents);
-
-            _payloadProcessor.ProcessPayload(payload);
-
-            var responseContents = _requestController.SendResponse();
+            var snapshot = _dataAccessor.FetchData();
+            var payload = _snapshotConverter.ConvertToPayload(snapshot);
+            var reply = _senderService.Send(payload);
+            var handled = _senderService.HandleReply(reply);
+            _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");
-
-            return responseContents;
+            return handled;
         }
         catch (ChemStarTechnicalException e)
         {

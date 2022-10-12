@@ -9,7 +9,8 @@ public static class AliasMapping
     /// Depending on returnNull flag, if match is not found then either null or the original value is returned.
     /// </summary>
     /// <returns>Mapped value, default value, or original value. Depending on configuration.</returns>
-    public static string? CheckTable(string? name, IConfigurationSection aliasTable, bool returnDefaultUponFailure, string defaultValue = "")
+    public static string? CheckTable(string? name, IConfigurationSection aliasTable,
+        bool returnDefaultUponFailure, string defaultValue = "")
     {
         // Ignore case sensitivity.
         var comparisonType = StringComparison.OrdinalIgnoreCase;
@@ -25,6 +26,7 @@ public static class AliasMapping
                 return value;
             }
         }
+
         return returnDefaultUponFailure ? defaultValue : name;
     }
 

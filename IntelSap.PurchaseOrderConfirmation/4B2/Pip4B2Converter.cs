@@ -1,8 +1,7 @@
-﻿using System.Xml.Serialization;
-using ChemStarCommon.Exceptions;
+﻿using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.PurchaseOrderConfirmation._4B2.Models;
-using IntelSapIntegration.PurchaseOrderConfirmation._4B2;
+using System.Xml.Serialization;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2;
 

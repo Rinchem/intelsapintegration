@@ -1,38 +1,33 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
-using IntelSapCommon;
-using IntelSapCommon.Inbound;
+using IntelSap.Common;
+using IntelSap.Common.Inbound;
+using IntelSap.WasteUpdate._4C1;
+using IntelSap.WasteUpdate.Domain;
+using IntelSap.WasteUpdate.Payload;
+using IntelSap.WasteUpdate.Request;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
-using WasteUpdate.Domain;
-using WasteUpdate.Payload;
-using WasteUpdate.Pip4C1;
-using WasteUpdate.Request;
 
-namespace WasteUpdate;
+namespace IntelSap.WasteUpdate;
 
-public static class InboundPipControllerBuilder
+public static class Inbound4C1ServiceBuilder
 {
     private static readonly DbContextOptionsBuilder ActivityBoardOptionsBuilder =
         new DbContextOptionsBuilder().UseSqlite(Configuration.ActivityBoardConnectionString);
 
-    public static InboundPipController<WasteUpdateEntity> Build4C1Controller
+    public static InboundPipService<WasteUpdateEntity> Build4C1Controller
     (
         IEmailController emailController,
         HttpContext httpContext
-    )
-    {
-        var activityBoard = MigrateActivityBoard(ActivityBoardOptionsBuilder.Options);
-
-        return new InboundPipController<WasteUpdateEntity>(
-            "Waste Update (4C1)",
+    ) =>
+        new("Waste Update (4C1)",
             emailController,
-            activityBoard,
-            new RequestController(new Request4C1(new Rnifreceiver(httpContext))),
+            MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
+            new RequestService(new Request4C1(new Rnifreceiver(httpContext))),
             new Pip4C1PayloadConverter(),
-            new Payload4C1Processor()
-        );
-    }
+            new Payload4C1Processor());
 
     private static ActivityBoard MigrateActivityBoard(DbContextOptions options)
     {
@@ -44,7 +39,7 @@ public static class InboundPipControllerBuilder
         }
         catch (Exception e)
         {
-            throw new Exception("Failed to migrate activity board database.", e);
+            throw new ChemStarTechnicalException("Failed to migrate activity board database.", e);
         }
     }
 }

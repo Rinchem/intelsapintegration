@@ -1,8 +1,9 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon.Inbound;
+using IntelSap.Common.Inbound;
 using nsoftware.IPWorksEDI;
+using Serilog;
 
-namespace WasteUpdate.Request;
+namespace IntelSap.WasteUpdate.Request;
 
 public class Request4C1 : IRequest
 {
@@ -16,6 +17,7 @@ public class Request4C1 : IRequest
     {
         try
         {
+            Log.Debug("Parsing request contents.");
             _receiver.ReadRequest();
             _receiver.ParseHeaders();
             _receiver.ParseRequest();
@@ -29,6 +31,7 @@ public class Request4C1 : IRequest
 
     public string BuildResponse()
     {
+        Log.Debug("Building response.");
         const string serviceContent = "<ReceiptAcknowledgement/>";
         const string actionCode = "Acknowledgement.";
         try
@@ -77,6 +80,7 @@ public class Request4C1 : IRequest
     {
         try
         {
+            Log.Debug("Sending response.");
             switch (_receiver.ResponseType)
             {
                 case RnifreceiverResponseTypes.rtAsync:
