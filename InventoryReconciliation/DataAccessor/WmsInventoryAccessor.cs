@@ -4,7 +4,7 @@ using ChemStarWmsDataHelper.Models;
 using IntelSapCommon.Outbound;
 using Serilog;
 
-namespace InventoryReconciliation.DataAccessor;
+namespace IntelSap.InventoryReconciliation.DataAccessor;
 
 public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
 {

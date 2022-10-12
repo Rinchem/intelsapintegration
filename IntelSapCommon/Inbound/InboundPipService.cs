@@ -4,30 +4,30 @@ using Serilog;
 
 namespace IntelSapCommon.Inbound;
 
-public class InboundPipController<T>
+public class InboundPipService<T>
 {
     private readonly string _pipName;
     private readonly IEmailController _emailController;
     private readonly ActivityBoard _activityBoard;
-    private readonly RequestController _requestController;
-    private readonly IPipPayloadConverter<T> _pipPayloadController;
+    private readonly RequestService _requestService;
+    private readonly IPayloadConverter<T> _payloadConverter;
     private readonly IPayloadProcessor<T> _payloadProcessor;
 
-    public InboundPipController
+    public InboundPipService
     (
         string pipName,
         IEmailController emailController,
         ActivityBoard activityBoard,
-        RequestController requestController,
-        IPipPayloadConverter<T> pipPayloadController,
+        RequestService requestService,
+        IPayloadConverter<T> payloadConverter,
         IPayloadProcessor<T> payloadProcessor
     )
     {
         _pipName = pipName;
         _emailController = emailController;
         _activityBoard = activityBoard;
-        _requestController = requestController;
-        _pipPayloadController = pipPayloadController;
+        _requestService = requestService;
+        _payloadConverter = payloadConverter;
         _payloadProcessor = payloadProcessor;
     }
 
@@ -37,11 +37,11 @@ public class InboundPipController<T>
         Log.Information($"Starting process for {_pipName}.");
         try
         {
-            var requestContents = _requestController.GetRequestContents();
+            var requestContents = _requestService.GetRequestContents();
             _activityBoard.LogPayloadReceived(requestContents);
-            var payload = _pipPayloadController.CreatePayloadFromRequest(requestContents);
+            var payload = _payloadConverter.ConvertToPayload(requestContents);
             _payloadProcessor.ProcessPayload(payload);
-            var responseContents = _requestController.SendResponse();
+            var responseContents = _requestService.SendResponse();
             _activityBoard.LogCompletedStatus("Server completed processing request.");
             return responseContents;
         }

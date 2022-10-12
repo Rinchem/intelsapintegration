@@ -1,11 +1,11 @@
 ﻿using System.Xml.Serialization;
 
-namespace WasteUpdate.Pip4C1;
+namespace IntelSap.WasteUpdate._4C1.Models;
 
 [XmlRoot(ElementName = "Pip4C1InventoryReportNotification")]
-public class Pip4C1Payload
+public class WasteUpdate
 {
-    public Pip4C1Payload()
+    public WasteUpdate()
     {
         FromRole = new FromRole();
         GlobalDocumentFunctionCode = "";

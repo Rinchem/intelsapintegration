@@ -3,7 +3,7 @@ using ChemStarEmailHelper;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
-namespace PurchaseOrderInformation.Controllers;
+namespace IntelSap.PurchaseOrderInformation.Controllers;
 
 [ApiController]
 [Route("[controller]")]
@@ -19,9 +19,9 @@ public class PurchaseOrderInformationController : ControllerBase
 
         try
         {
-            var inboundPipController = InboundPipControllerBuilder
+            var purchaseOrderService = Inbound3A13ServiceBuilder
                 .Build3A13Controller(emailController, HttpContext);
-            inboundPipController.ProcessRequest();
+            purchaseOrderService.ProcessRequest();
         }
         catch (ChemStarTechnicalException e)
         {

@@ -3,7 +3,7 @@ using IntelSapCommon.Inbound;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace PurchaseOrderInformation.Request;
+namespace IntelSap.PurchaseOrderInformation.Request;
 
 public class Request3A13 : IRequest
 {

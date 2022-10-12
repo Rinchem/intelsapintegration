@@ -4,30 +4,30 @@ using Serilog;
 
 namespace IntelSapCommon.Outbound;
 
-public class OutboundPipController<TDb, TSender>
+public class OutboundPipService<TDb, TSender>
 {
     private readonly string _pipName;
     private readonly IDataAccessor<TDb> _dataAccessor;
     private readonly IEmailController _emailController;
-    private readonly IPipPayloadController<TDb> _pipPayloadController;
-    private readonly PipSenderController<TSender> _pipSenderController;
+    private readonly ISnapshotConverter<TDb> _snapshotConverter;
+    private readonly SenderService<TSender> _senderService;
     private readonly ActivityBoard _activityBoard;
 
-    public OutboundPipController
+    public OutboundPipService
     (
         string pipName,
         IDataAccessor<TDb> dataAccessor,
         IEmailController emailController,
-        IPipPayloadController<TDb> pipPayloadController,
-        PipSenderController<TSender> pipSenderController,
+        ISnapshotConverter<TDb> snapshotConverter,
+        SenderService<TSender> senderService,
         ActivityBoard activityBoard
     )
     {
         _pipName = pipName;
         _dataAccessor = dataAccessor;
         _emailController = emailController;
-        _pipPayloadController = pipPayloadController;
-        _pipSenderController = pipSenderController;
+        _snapshotConverter = snapshotConverter;
+        _senderService = senderService;
         _activityBoard = activityBoard;
     }
 
@@ -38,9 +38,9 @@ public class OutboundPipController<TDb, TSender>
         try
         {
             var snapshot = _dataAccessor.FetchData();
-            var payload = _pipPayloadController.CreatePayloadFromSnapshot(snapshot);
-            var reply = _pipSenderController.SendPayload(payload);
-            var handled = _pipSenderController.HandleReply(reply);
+            var payload = _snapshotConverter.ConvertToPayload(snapshot);
+            var reply = _senderService.Send(payload);
+            var handled = _senderService.HandleReply(reply);
             _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");
             return handled;

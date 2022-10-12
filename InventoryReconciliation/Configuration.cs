@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 
-namespace InventoryReconciliation;
+namespace IntelSap.InventoryReconciliation;
 
 internal class Configuration
 {

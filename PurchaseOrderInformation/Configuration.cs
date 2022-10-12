@@ -1,4 +1,4 @@
-﻿namespace PurchaseOrderInformation;
+﻿namespace IntelSap.PurchaseOrderInformation;
 
 internal class Configuration
 {

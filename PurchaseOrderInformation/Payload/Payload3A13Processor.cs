@@ -1,13 +1,13 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper.EasyLinkImplementation;
+using IntelSap.PurchaseOrderInformation.Domain;
 using IntelSapCommon.Inbound;
 using Microsoft.IdentityModel.Tokens;
-using PurchaseOrderInformation.Domain;
 using Serilog;
 
-namespace PurchaseOrderInformation.Payload;
+namespace IntelSap.PurchaseOrderInformation.Payload;
 
-public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEntity>
+public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderEntity>
 {
     private readonly EasyLinkMovementOrderController _movementController;
 
@@ -16,7 +16,7 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationEn
         _movementController = movementController;
     }
 
-    public bool ProcessPayload(PurchaseOrderInformationEntity payload)
+    public bool ProcessPayload(PurchaseOrderEntity payload)
     {
         try
         {

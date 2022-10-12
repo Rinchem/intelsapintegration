@@ -3,7 +3,7 @@ using ChemStarEmailHelper;
 using Serilog;
 using Serilog.Events;
 
-namespace InventoryReconciliation;
+namespace IntelSap.InventoryReconciliation;
 
 internal class Program
 {
@@ -46,9 +46,8 @@ internal class Program
         Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
         try
         {
-            var inventoryReconciliationController =
-                OutboundPipControllerBuilder.Build4C1Controller(EmailController);
-            inventoryReconciliationController.ProcessPayload();
+            var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(EmailController);
+            inventoryReconciliationService.ProcessPayload();
         }
         catch (Exception e)
         {

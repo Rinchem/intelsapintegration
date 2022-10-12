@@ -1,20 +1,22 @@
 ﻿using System.Globalization;
 using ChemStarCommon.Exceptions;
-using InventoryReconciliation.Domain;
+using IntelSap.InventoryReconciliation._4C1.Models;
+using IntelSap.InventoryReconciliation.Domain;
 using Serilog;
 
-namespace InventoryReconciliation.Pip4C1;
+namespace IntelSap.InventoryReconciliation._4C1;
 
 internal static class Pip4C1PayloadBuilder
 {
-    private record PayloadBuildData(List<InventoryEntity> Inventory, Pip4C1Payload Payload);
+    private record PayloadBuildData(List<InventoryEntity> Inventory,
+        Models.InventoryReconciliation Payload);
 
-    public static Pip4C1Payload BuildPayload(this List<InventoryEntity> inventory)
+    public static Models.InventoryReconciliation BuildPayload(this List<InventoryEntity> inventory)
     {
         try
         {
             Log.Debug("Building payload from inventory data.");
-            return new PayloadBuildData(inventory, new Pip4C1Payload())
+            return new PayloadBuildData(inventory, new Models.InventoryReconciliation())
                 .ConfigureHeaderInfo()
                 .ConfigureLineItems()
                 .ConfigureFooterInfo()

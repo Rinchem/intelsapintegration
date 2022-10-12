@@ -3,11 +3,11 @@ using Serilog;
 
 namespace IntelSapCommon.Inbound;
 
-public class RequestController
+public class RequestService
 {
     private readonly IRequest _request;
 
-    public RequestController(IRequest request) => _request = request;
+    public RequestService(IRequest request) => _request = request;
 
     public string GetRequestContents()
     {

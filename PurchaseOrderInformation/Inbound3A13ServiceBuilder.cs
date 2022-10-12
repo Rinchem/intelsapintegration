@@ -1,55 +1,34 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper.EasyLinkImplementation;
-using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using ChemStarFileHelper.Implementation;
+using IntelSap.PurchaseOrderInformation._3A13;
+using IntelSap.PurchaseOrderInformation.Domain;
+using IntelSap.PurchaseOrderInformation.Payload;
+using IntelSap.PurchaseOrderInformation.Request;
 using IntelSapCommon;
 using IntelSapCommon.Inbound;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
-using PurchaseOrderInformation.Domain;
-using PurchaseOrderInformation.Payload;
-using PurchaseOrderInformation.Pip3A13;
-using PurchaseOrderInformation.Request;
 
-namespace PurchaseOrderInformation;
+namespace IntelSap.PurchaseOrderInformation;
 
-public class InboundPipControllerBuilder
+public class Inbound3A13ServiceBuilder
 {
     private static readonly DbContextOptionsBuilder ActivityBoardOptionsBuilder =
         new DbContextOptionsBuilder().UseSqlite(Configuration.ActivityBoardConnectionString);
 
-    public static InboundPipController<PurchaseOrderInformationEntity> Build3A13Controller
+    public static InboundPipService<PurchaseOrderEntity> Build3A13Controller
     (
         IEmailController emailController,
         HttpContext httpContext
-    )
-    {
-        var activityBoard = MigrateActivityBoard(ActivityBoardOptionsBuilder.Options);
-        var movementOrderController = BuildEasyLinkMovementOrderController();
-
-        return new InboundPipController<PurchaseOrderInformationEntity>(
-            "Purchase Order Information (3A13)",
+    ) =>
+        new("Purchase Order Information (3A13)",
             emailController,
-            activityBoard,
-            new RequestController(new Request3A13(new Rnifreceiver(httpContext))),
+            ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
+            new RequestService(new Request3A13(new Rnifreceiver(httpContext))),
             new Pip3A13PayloadConverter(),
-            new Payload3A13Processor(movementOrderController));
-    }
-
-    private static ActivityBoard MigrateActivityBoard(DbContextOptions options)
-    {
-        try
-        {
-            var activityBoardDbController = new DbController(options);
-            activityBoardDbController.MigrateDatabase();
-            return new ActivityBoard(activityBoardDbController);
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarTechnicalException("Failed to migrate activity board database.", e);
-        }
-    }
+            new Payload3A13Processor(BuildEasyLinkMovementOrderController()));
 
     private static EasyLinkMovementOrderController BuildEasyLinkMovementOrderController()
     {

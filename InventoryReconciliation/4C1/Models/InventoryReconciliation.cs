@@ -1,13 +1,13 @@
 ﻿using System.Xml.Serialization;
 
-namespace InventoryReconciliation.Pip4C1;
+namespace IntelSap.InventoryReconciliation._4C1.Models;
 
 [XmlRoot(ElementName = "Pip4C1InventoryReconciliation")]
-public class Pip4C1Payload
+public class InventoryReconciliation
 {
     public override string ToString() => this.ToStringFromPayload();
 
-    public Pip4C1Payload()
+    public InventoryReconciliation()
     {
         FromRole = new FromRole();
         GlobalDocumentFunctionCode = "";

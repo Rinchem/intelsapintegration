@@ -1,21 +1,21 @@
 ﻿using System.Xml.Serialization;
 using ChemStarCommon.Exceptions;
+using IntelSap.WasteUpdate.Domain;
 using IntelSapCommon.Inbound;
 using Serilog;
-using WasteUpdate.Domain;
 
-namespace WasteUpdate.Pip4C1;
+namespace IntelSap.WasteUpdate._4C1;
 
-public class Pip4C1PayloadConverter : IPipPayloadConverter<WasteUpdateEntity>
+public class Pip4C1PayloadConverter : IPayloadConverter<WasteUpdateEntity>
 {
-    public WasteUpdateEntity CreatePayloadFromRequest(string requestContents)
+    public WasteUpdateEntity ConvertToPayload(string requestContents)
     {
         Log.Debug("Deserializing request into 4C1.");
         try
         {
-            var serializer = new XmlSerializer(typeof(Pip4C1Payload));
+            var serializer = new XmlSerializer(typeof(Models.WasteUpdate));
             using var reader = new StringReader(requestContents);
-            var payload = (Pip4C1Payload?) serializer.Deserialize(reader);
+            var payload = (Models.WasteUpdate?) serializer.Deserialize(reader);
             if (payload == null)
                 throw new ChemStarTechnicalException("Deserialized 4C1 payload was null.");
             return WasteUpdateEntity.Create(payload);

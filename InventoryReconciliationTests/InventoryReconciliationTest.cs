@@ -1,12 +1,12 @@
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSap.InventoryReconciliation._4C1;
+using IntelSap.InventoryReconciliation.DataAccessor;
 using IntelSapCommon;
 using IntelSapCommon.Outbound;
-using InventoryReconciliation.DataAccessor;
-using InventoryReconciliation.Pip4C1;
 using nsoftware.IPWorksEDI;
 
-namespace InventoryReconciliationTests;
+namespace IntelSap.InventoryReconciliationTests;
 
 public class InventoryReconciliationTest
 {
@@ -25,19 +25,19 @@ public class InventoryReconciliationTest
 
         var emailControllerStub = new Mock<EmailController>();
 
-        var pipPayloadControllerStub = new Mock<Pip4C1PayloadController>();
+        var snapshotConverterStub = new Mock<InventorySnapshotConverter>();
 
-        var pipSenderControllerStub = new Mock<PipSenderController<Rnifsender>>();
+        var senderServiceStub = new Mock<SenderService<Rnifsender>>();
 
         var activityBoardStub = new Mock<ActivityBoard>();
 
-        var inventoryController = new OutboundPipController<WmsInventoryV1, Rnifsender>(
+        var inventoryReconciliationService = new OutboundPipService<WmsInventoryV1, Rnifsender>(
             "Inventory Reconciliation (Pip4C1)",
             inventoryAccessorStub.Object,
             emailControllerStub.Object,
-            pipPayloadControllerStub.Object,
-            pipSenderControllerStub.Object,
+            snapshotConverterStub.Object,
+            senderServiceStub.Object,
             activityBoardStub.Object);
-        inventoryController.ProcessPayload();
+        inventoryReconciliationService.ProcessPayload();
     }
 }

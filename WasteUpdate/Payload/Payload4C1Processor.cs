@@ -1,8 +1,8 @@
-﻿using IntelSapCommon.Inbound;
+﻿using IntelSap.WasteUpdate.Domain;
+using IntelSapCommon.Inbound;
 using Serilog;
-using WasteUpdate.Domain;
 
-namespace WasteUpdate.Payload;
+namespace IntelSap.WasteUpdate.Payload;
 
 public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 {

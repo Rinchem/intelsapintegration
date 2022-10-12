@@ -1,6 +1,6 @@
 ﻿namespace IntelSapCommon.Outbound;
 
-public interface IPipSender<out T>
+public interface ISender<out T>
 {
     public T Build(string content);
 

@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\InventoryReconciliation\InventoryReconciliation.csproj" />
+    <ProjectReference Include="..\InventoryReconciliation\IntelSap.InventoryReconciliation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,6 @@
+using IntelSap.WasteUpdate;
 using Serilog;
 using Serilog.Events;
-using WasteUpdate;
 
 if (TrySetupLogger()) return;
 

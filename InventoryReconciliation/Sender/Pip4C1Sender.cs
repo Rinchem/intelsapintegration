@@ -3,9 +3,9 @@ using IntelSapCommon.Outbound;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace InventoryReconciliation.Sender;
+namespace IntelSap.InventoryReconciliation.Sender;
 
-internal class Pip4C1RnifSender : IPipSender<Rnifsender>
+internal class Pip4C1Sender : ISender<Rnifsender>
 {
     private Rnifsender _sender = new();
 

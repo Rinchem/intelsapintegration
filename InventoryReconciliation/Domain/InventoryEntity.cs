@@ -1,7 +1,7 @@
 ﻿using ChemStarWmsDataHelper.Models;
 using Serilog;
 
-namespace InventoryReconciliation.Domain;
+namespace IntelSap.InventoryReconciliation.Domain;
 
 internal class InventoryEntity
 {
