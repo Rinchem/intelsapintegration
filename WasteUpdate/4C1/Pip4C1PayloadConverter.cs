@@ -1,7 +1,7 @@
 ﻿using System.Xml.Serialization;
 using ChemStarCommon.Exceptions;
+using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.Domain;
-using IntelSapCommon.Inbound;
 using Serilog;
 
 namespace IntelSap.WasteUpdate._4C1;

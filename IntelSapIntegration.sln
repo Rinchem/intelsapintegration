@@ -9,7 +9,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "3B12R.TestSender", "3B12R.T
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.RnifReceiver", "IntelSapIntegration.RnifReceiver\IntelSapIntegration.RnifReceiver.csproj", "{EADC6B14-EA1C-46E8-9AD6-A1AF9A43F409}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapCommon", "IntelSapCommon\IntelSapCommon.csproj", "{06E41086-2F2D-4000-AF24-19010E55CE41}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.Common", "IntelSapCommon\IntelSap.Common.csproj", "{06E41086-2F2D-4000-AF24-19010E55CE41}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSapIntegration.AdvanceShipmentNotification", "IntelSapIntegration.AdvanceShipmentNotification\IntelSapIntegration.AdvanceShipmentNotification.csproj", "{FD43DAE1-4504-403B-8CBB-6CE7BD385524}"
 EndProject

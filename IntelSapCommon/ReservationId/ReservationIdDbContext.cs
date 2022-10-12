@@ -1,7 +1,7 @@
-﻿using IntelSapCommon.ReservationId.Models;
+﻿using IntelSap.Common.ReservationId.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace IntelSapCommon.ReservationId;
+namespace IntelSap.Common.ReservationId;
 
 /// <summary>
 /// This database context represents a session with the ProgramStatus Database
@@ -14,7 +14,8 @@ public sealed class ReservationIdDbContext : DbContext
     private readonly string _dbConnection;
 
     public ReservationIdDbContext()
-    {//TODO TEMP
+    {
+        //TODO TEMP
         //_dbConnection = "DataSource=C:\\Users\\eschweitzer\\OneDrive - Rinchem\\Documents\\repos\\Databases\\IntelSap.3B12R.ReservationIdStorage.sqlite";
     }
 

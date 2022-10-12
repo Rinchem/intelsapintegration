@@ -1,9 +1,9 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon.ReservationId.Models;
-using Microsoft.Extensions.Logging;
+using IntelSap.Common.ReservationId.Models;
+using IntelSap.Common.ReservationId;
 using Serilog;
 
-namespace IntelSapCommon.ReservationId;
+namespace IntelSap.Common.ReservationId;
 
 public class ReservationIdDbController : IReservationIdDbController
 {
@@ -59,7 +59,8 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Failed to save ReservationId into the ReservationIdStorage database.", e);
+            throw new ChemStarTechnicalException(
+                "Failed to save ReservationId into the ReservationIdStorage database.", e);
         }
     }
 
@@ -71,7 +72,8 @@ public class ReservationIdDbController : IReservationIdDbController
         // Order already exists -> crash.
         if (FindMatchingRecord(orderNumber).Any())
         {
-            throw new ChemStarTechnicalException("Error. Order number already exists in ReservationIdStorage database.");
+            throw new ChemStarTechnicalException(
+                "Error. Order number already exists in ReservationIdStorage database.");
         }
 
         // No order found -> create new record.
@@ -127,7 +129,9 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.", e);
+            throw new ChemStarTechnicalException(
+                "Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.",
+                e);
         }
     }
 }

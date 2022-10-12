@@ -4,7 +4,7 @@ using ChemStarDatabaseHelper.Database.Models.Action;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using Microsoft.EntityFrameworkCore;
 
-namespace IntelSapCommon;
+namespace IntelSap.Common;
 
 public class ActivityBoard
 {
@@ -13,7 +13,6 @@ public class ActivityBoard
     public ActivityBoard(IDbController activityBoardController) =>
         _activityBoardController = activityBoardController;
 
-    // TODO: Confirm ActionStatus contents
     public void LogPayloadSent(string payload) =>
         _activityBoardController.UpsertActionEntry(
             new ActionStatus("Update", "Sent", "", payload));

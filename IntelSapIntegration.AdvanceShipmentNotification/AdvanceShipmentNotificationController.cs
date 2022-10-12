@@ -3,7 +3,7 @@ using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
-using IntelSapCommon.ReservationId;
+using IntelSap.Common.ReservationId;
 using IntelSapIntegration.AdvanceShipmentNotification.Database.Wms;
 using IntelSapIntegration.AdvanceShipmentNotification.Pip;
 using IntelSapIntegration.AdvanceShipmentNotification.RnifSender;
@@ -34,7 +34,7 @@ public class AdvanceShipmentNotificationController
         IWmsOrdersController wmsOrdersController,
         IDbController activityBoardDbController,
         bool isFinal3B2,
-        IReservationIdDbController reservationDbController, 
+        IReservationIdDbController reservationDbController,
         int orderLimit)
     {
         _emailController = emailController;
@@ -51,14 +51,16 @@ public class AdvanceShipmentNotificationController
     public void Start()
     {
         var which3B2 = Configuration.IsFinal3B2 ? "Final" : "Initial";
-        Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
+        Log.Information(
+            $"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
         // Pulls Quickshipper orders from WMS db.
         List<WmsOrderV1> ordersToBeShipped;
         try
         {
             ordersToBeShipped = _wmsOrdersController.PullNewOrders(_orderLimit);
-            Log.Debug($"Total orders found: {ordersToBeShipped.Count} out of order limit {_orderLimit}");
+            Log.Debug(
+                $"Total orders found: {ordersToBeShipped.Count} out of order limit {_orderLimit}");
         }
         catch (Exception e)
         {
@@ -80,7 +82,8 @@ public class AdvanceShipmentNotificationController
                 _didFailuresOccur = true;
                 Log.Error(ex, ex.Message + "\n" + ex.InnerException?.StackTrace);
                 _emailController.TrySendTechnicalSupportEmail(ex.Message);
-                _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
+                _activityBoardDbController.CreateProgramStatusEntry(
+                    new ProgramStatus("Failed", ex.Message));
             }
         }
     }
@@ -109,14 +112,17 @@ public class AdvanceShipmentNotificationController
 
         if (!_isFinal3B2)
         {
-            Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
+            Log.Debug(
+                $"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
             _reservationDbController.StoreOrderNumber(orderNumber);
         }
         else
         {
-            Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
+            Log.Debug(
+                $"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
             var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
-            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
+            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier =
+                reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
         }
         // *********
 
@@ -125,7 +131,9 @@ public class AdvanceShipmentNotificationController
         rnifSenderController.SendOut3B2();
 
         // Program finished, log final entry.
-        var msg = _didFailuresOccur ? "3B2 run complete, with failures." : "Successful 3B2 run complete. No failures.";
+        var msg = _didFailuresOccur
+            ? "3B2 run complete, with failures."
+            : "Successful 3B2 run complete. No failures.";
         _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed.", msg));
     }
 

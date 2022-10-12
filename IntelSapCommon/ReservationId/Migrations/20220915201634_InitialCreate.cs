@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace IntelSapCommon.ReservationId.Migrations
+namespace IntelSap.Common.ReservationId.Migrations
 {
     public partial class InitialCreate : Migration
     {

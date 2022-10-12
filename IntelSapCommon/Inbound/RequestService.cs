@@ -1,7 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using Serilog;
 
-namespace IntelSapCommon.Inbound;
+namespace IntelSap.Common.Inbound;
 
 public class RequestService
 {

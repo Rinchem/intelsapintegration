@@ -1,4 +1,4 @@
-﻿namespace IntelSapCommon.Outbound;
+﻿namespace IntelSap.Common.Outbound;
 
 public interface ISender<out T>
 {

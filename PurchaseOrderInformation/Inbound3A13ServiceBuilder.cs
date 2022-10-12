@@ -2,12 +2,12 @@
 using ChemStarCoreApiHelper.EasyLinkImplementation;
 using ChemStarEmailHelper;
 using ChemStarFileHelper.Implementation;
+using IntelSap.Common;
+using IntelSap.Common.Inbound;
 using IntelSap.PurchaseOrderInformation._3A13;
 using IntelSap.PurchaseOrderInformation.Domain;
 using IntelSap.PurchaseOrderInformation.Payload;
 using IntelSap.PurchaseOrderInformation.Request;
-using IntelSapCommon;
-using IntelSapCommon.Inbound;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 

@@ -1,7 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper.EasyLinkImplementation;
+using IntelSap.Common.Inbound;
 using IntelSap.PurchaseOrderInformation.Domain;
-using IntelSapCommon.Inbound;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 

@@ -1,11 +1,11 @@
 ﻿using ChemStarEmailHelper;
 using ChemStarWmsDataHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSap.Common;
+using IntelSap.Common.Outbound;
 using IntelSap.InventoryReconciliation._4C1;
 using IntelSap.InventoryReconciliation.DataAccessor;
 using IntelSap.InventoryReconciliation.Sender;
-using IntelSapCommon;
-using IntelSapCommon.Outbound;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 

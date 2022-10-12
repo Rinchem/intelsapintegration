@@ -1,4 +1,4 @@
-﻿namespace IntelSapCommon.ReservationId;
+﻿namespace IntelSap.Common.ReservationId;
 
 public interface IReservationIdDbController
 {

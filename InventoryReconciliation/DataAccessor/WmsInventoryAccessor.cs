@@ -1,7 +1,7 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper;
 using ChemStarWmsDataHelper.Models;
-using IntelSapCommon.Outbound;
+using IntelSap.Common.Outbound;
 using Serilog;
 
 namespace IntelSap.InventoryReconciliation.DataAccessor;

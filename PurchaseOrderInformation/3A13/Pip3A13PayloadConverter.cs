@@ -1,8 +1,8 @@
 ﻿using System.Xml.Serialization;
 using ChemStarCommon.Exceptions;
+using IntelSap.Common.Inbound;
 using IntelSap.PurchaseOrderInformation._3A13.Models;
 using IntelSap.PurchaseOrderInformation.Domain;
-using IntelSapCommon.Inbound;
 using Serilog;
 
 namespace IntelSap.PurchaseOrderInformation._3A13;

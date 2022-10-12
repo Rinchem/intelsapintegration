@@ -1,5 +1,5 @@
 ﻿using ChemStarWmsDataHelper.Models;
-using IntelSapCommon;
+using IntelSap.Common;
 using IntelSapIntegration.AdvanceShipmentNotification.Pip.Models._3B2;
 
 namespace IntelSapIntegration.AdvanceShipmentNotification.Pip.Builders;
@@ -10,9 +10,11 @@ public class OriginatingPartnerBuilder
     {
         // Originating Partner -> Physical Location
         var shipToName = _order.ShipToName;
-        var intelPlantCode = AliasMapping.CheckTable(shipToName, Configuration.IntelPlantCodeTable, true);
+        var intelPlantCode =
+            AliasMapping.CheckTable(shipToName, Configuration.IntelPlantCodeTable, true);
         var shipFromWarehouseCode = _order.ShipFromWarehouseCode;
-        var proprietaryLocationId = AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable, true);
+        var proprietaryLocationId = AliasMapping.CheckTable(shipFromWarehouseCode,
+            Configuration.ProprietaryLocationIdTable, true);
 
         return new OriginatingPartner
         {
@@ -58,7 +60,8 @@ public class OriginatingPartnerBuilder
         return partnerLocation2;
     }
 
-    private static PartnerLocationIdentification GetPartnerLocationIdentificationForPlant(string? proprietaryLocationId)
+    private static PartnerLocationIdentification GetPartnerLocationIdentificationForPlant(
+        string? proprietaryLocationId)
     {
         PartnerLocationIdentification partnerLocation1 = new()
         {

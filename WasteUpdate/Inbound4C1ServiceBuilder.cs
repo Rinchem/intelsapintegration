@@ -1,12 +1,12 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
+using IntelSap.Common;
+using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate._4C1;
 using IntelSap.WasteUpdate.Domain;
 using IntelSap.WasteUpdate.Payload;
 using IntelSap.WasteUpdate.Request;
-using IntelSapCommon;
-using IntelSapCommon.Inbound;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 

@@ -1,5 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSapCommon.Inbound;
+using IntelSap.Common.Inbound;
 using nsoftware.IPWorksEDI;
 using Serilog;
 

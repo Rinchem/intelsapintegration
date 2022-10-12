@@ -2,7 +2,7 @@
 using ChemStarEmailHelper;
 using Serilog;
 
-namespace IntelSapCommon.Outbound;
+namespace IntelSap.Common.Outbound;
 
 public class OutboundPipService<TDb, TSender>
 {

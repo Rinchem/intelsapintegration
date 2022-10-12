@@ -1,4 +1,4 @@
-﻿namespace IntelSapCommon.Outbound;
+﻿namespace IntelSap.Common.Outbound;
 
 public interface IDataAccessor<T>
 {

@@ -1,4 +1,4 @@
-﻿namespace IntelSapCommon.ReservationId.Models;
+﻿namespace IntelSap.Common.ReservationId.Models;
 
 public class ReservationIdStorage
 {

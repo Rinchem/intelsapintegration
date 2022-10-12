@@ -1,5 +1,5 @@
 ﻿using ChemStarWmsDataHelper.Models;
-using IntelSapCommon;
+using IntelSap.Common;
 using IntelSapIntegration.AdvanceShipmentNotification.Pip.Models._3B2;
 
 namespace IntelSapIntegration.AdvanceShipmentNotification.Pip.Builders;
@@ -10,7 +10,8 @@ public class ReceivingPartnerBuilder
     {
         var shipFromWarehouseCode = order.ShipFromWarehouseCode;
         var proprietaryLocationId =
-            AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable, true);
+            AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable,
+                true);
 
         return new ReceivingPartner
         {

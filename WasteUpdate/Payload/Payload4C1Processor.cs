@@ -1,5 +1,5 @@
-﻿using IntelSap.WasteUpdate.Domain;
-using IntelSapCommon.Inbound;
+﻿using IntelSap.Common.Inbound;
+using IntelSap.WasteUpdate.Domain;
 using Serilog;
 
 namespace IntelSap.WasteUpdate.Payload;

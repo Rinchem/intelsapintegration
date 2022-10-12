@@ -1,6 +1,6 @@
 ﻿using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using IntelSapCommon.ReservationId;
+using IntelSap.Common.ReservationId;
 using IntelSapIntegration.AdvanceShipmentNotification.Database.ActivityBoard;
 using IntelSapIntegration.AdvanceShipmentNotification.Database.Wms;
 using Serilog;
@@ -22,14 +22,17 @@ internal class Program
             // Setup logger.
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
-                .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
-                .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information, retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
+                .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5,
+                    rollingInterval: RollingInterval.Day)
+                .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information,
+                    retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
                 .WriteTo.Console(LogEventLevel.Debug)
                 .CreateLogger();
         }
         catch (Exception e)
         {
-            Console.WriteLine(@$"Logger initialization failed. Program stopped. {e.Message} {e.StackTrace}");
+            Console.WriteLine(
+                @$"Logger initialization failed. Program stopped. {e.Message} {e.StackTrace}");
             return;
         }
 
@@ -43,16 +46,20 @@ internal class Program
             Log.Information($"Environment detected: {Configuration.Environment}");
 
             // Configure connection to ActivityBoard database.
-            var activityBoardDbController = new ActivityBoard().ConnectToDatabase(Configuration.ActivityBoardConnection);
+            var activityBoardDbController =
+                new ActivityBoard().ConnectToDatabase(Configuration.ActivityBoardConnection);
 
             // Configure connection to ReservationId database.
-            IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
+            IReservationIdDbController reservationDbController =
+                new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
 
             // Configure connection to Wms database.
-            IWmsOrdersController wmsDbController = new WmsOrdersController(Configuration.WmsConnection);
+            IWmsOrdersController wmsDbController =
+                new WmsOrdersController(Configuration.WmsConnection);
 
             // Log ProgramStatus entry.
-            activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Advance Shipment Notification Processing."));
+            activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching",
+                "Beginning Advance Shipment Notification Processing."));
 
             AdvanceShipmentNotificationController shipmentNotificationController = new(
                 emailController,

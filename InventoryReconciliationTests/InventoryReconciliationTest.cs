@@ -1,9 +1,9 @@
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSap.Common;
+using IntelSap.Common.Outbound;
 using IntelSap.InventoryReconciliation._4C1;
 using IntelSap.InventoryReconciliation.DataAccessor;
-using IntelSapCommon;
-using IntelSapCommon.Outbound;
 using nsoftware.IPWorksEDI;
 
 namespace IntelSap.InventoryReconciliationTests;

@@ -3,7 +3,7 @@ using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using IntelSapCommon.ReservationId;
+using IntelSap.Common.ReservationId;
 using IntelSapIntegration.ShippingOrderRequest.Pip;
 using nsoftware.IPWorksEDI;
 using Serilog;
@@ -33,7 +33,8 @@ public class RnifReceiverServer
         _rnifReceiver = new Rnifreceiver(httpContext);
 
         // Log ProgramStatus entry.
-        _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Server beginning to process request"));
+        _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching",
+            "Server beginning to process request"));
     }
 
     /// <summary>
@@ -48,12 +49,14 @@ public class RnifReceiverServer
 
             var pipToBeSent = PipConverter.DeserializeIntoPip(_rnifReceiver.ServiceContent);
             var reservationNumber =
-                pipToBeSent.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier;
+                pipToBeSent.ShippingOrder.OrderInformation.OrderNumber
+                    .ProprietaryDocumentIdentifier;
             var orderNumber = pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier;
 
             // Store Reservation # from 3B12R in SQLite DB based on associated Order #.
             Log.Debug($"Storing reservationId {reservationNumber} for OrderNumber {orderNumber}");
-            _reservationIdDbController.StoreReservationId(orderNumber, reservationNumber); // TODO attach to actual Order/Res#'s.
+            _reservationIdDbController.StoreReservationId(orderNumber,
+                reservationNumber); // TODO attach to actual Order/Res#'s.
 
             // TODO - likely only one will remain in end either Sync or Asynch
             if (_rnifReceiver.ResponseType == RnifreceiverResponseTypes.rtAsync)
@@ -66,13 +69,15 @@ public class RnifReceiverServer
 
             // Program complete. Log entry.
             Log.Information("Server completed processing request.");
-            _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed", "Server completed processing request"));
+            _activityBoardDbController.CreateProgramStatusEntry(
+                new ProgramStatus("Completed", "Server completed processing request"));
         }
         catch (ChemStarTechnicalException ex)
         {
             Log.Error(ex, ex.Message);
             _emailController.TrySendTechnicalSupportEmail(ex.Message);
-            _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
+            _activityBoardDbController.CreateProgramStatusEntry(
+                new ProgramStatus("Failed", ex.Message));
         }
     }
 
@@ -89,7 +94,8 @@ public class RnifReceiverServer
             _rnifReceiver.ParseRequest();
 
             // Log received content into ActivityBoard database. TODO - might need to be more than ServiceContent?
-            _action = new ActionStatus("Request", "Received", "Waiting to send Acknowledgement.", _rnifReceiver.ServiceContent);
+            _action = new ActionStatus("Request", "Received", "Waiting to send Acknowledgement.",
+                _rnifReceiver.ServiceContent);
             _activityBoardDbController.UpsertActionEntry(_action);
             Log.Debug("Parsed request. Service Content:\n" + _rnifReceiver.ServiceContent + "\n");
         }

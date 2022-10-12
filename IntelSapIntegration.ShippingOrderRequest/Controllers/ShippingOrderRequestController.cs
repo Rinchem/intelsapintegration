@@ -1,6 +1,6 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
-using IntelSapCommon.ReservationId;
+using IntelSap.Common.ReservationId;
 using IntelSapIntegration.ShippingOrderRequest.Database.ActivityBoard;
 using IntelSapIntegration.ShippingOrderRequest.RnifReceiver;
 using Microsoft.AspNetCore.Mvc;
@@ -24,12 +24,15 @@ namespace IntelSapIntegration.ShippingOrderRequest.Controllers
             try
             {
                 // Configure connection to ActivityBoard database.
-                IDbController activityBoardDbController = new ActivityBoard().ConnectToDatabase(Configuration.ActivityBoardConnection);
+                IDbController activityBoardDbController =
+                    new ActivityBoard().ConnectToDatabase(Configuration.ActivityBoardConnection);
 
                 // Configure connection to ReservationId database.
-                IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
+                IReservationIdDbController reservationDbController =
+                    new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
 
-                RnifReceiverServer server = new(HttpContext, emailController, activityBoardDbController, reservationDbController);
+                RnifReceiverServer server = new(HttpContext, emailController,
+                    activityBoardDbController, reservationDbController);
                 server.ProcessRequest();
             }
             catch (Exception ex)
