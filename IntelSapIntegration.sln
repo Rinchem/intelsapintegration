@@ -11,13 +11,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.Common", "IntelSap
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.AdvanceShipmentNotification.Tests", "IntelSap.AdvanceShipmentNotification.Tests\IntelSap.AdvanceShipmentNotification.Tests.csproj", "{0AA91379-8A32-48DC-8A6C-0B6B1ABE95F2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PurchaseOrderInformation", "PurchaseOrderInformation\PurchaseOrderInformation.csproj", "{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.PurchaseOrderInformation", "IntelSap.PurchaseOrderInformation\IntelSap.PurchaseOrderInformation.csproj", "{C53D0744-35E5-42A7-AD6A-7DCECCDBAE1A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliationTests", "InventoryReconciliationTests\InventoryReconciliationTests.csproj", "{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.InventoryReconciliationTests", "IntelSap.InventoryReconciliationTests\IntelSap.InventoryReconciliationTests.csproj", "{9B0ABDF5-943A-4CF7-BE5D-19BD295432FA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "InventoryReconciliation", "InventoryReconciliation\InventoryReconciliation.csproj", "{C2BD9AF0-B59D-4D14-8E36-7E342C106427}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.InventoryReconciliation", "IntelSap.InventoryReconciliation\IntelSap.InventoryReconciliation.csproj", "{C2BD9AF0-B59D-4D14-8E36-7E342C106427}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WasteUpdate", "WasteUpdate\WasteUpdate.csproj", "{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.WasteUpdate", "IntelSap.WasteUpdate\IntelSap.WasteUpdate.csproj", "{CAD0FA13-0B12-4FA7-BF3A-2FD7F0A86684}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntelSap.ShippingOrderRequest.Tests", "IntelSap.ShippingOrderRequest.Tests\IntelSap.ShippingOrderRequest.Tests.csproj", "{72C27DAB-4691-405D-BF3A-A2C181DFBD66}"
 EndProject
