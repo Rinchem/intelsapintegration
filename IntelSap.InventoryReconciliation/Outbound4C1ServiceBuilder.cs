@@ -3,9 +3,9 @@ using ChemStarWmsDataHelper;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.Common;
 using IntelSap.Common.Outbound;
+using IntelSap.Common.Outbound.Sender;
 using IntelSap.InventoryReconciliation._4C1;
 using IntelSap.InventoryReconciliation.DataAccessor;
-using IntelSap.InventoryReconciliation.Sender;
 using Microsoft.EntityFrameworkCore;
 using nsoftware.IPWorksEDI;
 
@@ -22,11 +22,15 @@ internal class Outbound4C1ServiceBuilder
     public static OutboundPipService<WmsInventoryV1, Rnifsender> Build
     (
         IEmailController emailController
-    ) =>
-        new("Inventory Reconciliation (4C1)",
+    )
+    {
+        var activityBoard = ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options);
+        return new OutboundPipService<WmsInventoryV1, Rnifsender>(
+            "Inventory Reconciliation (4C1)",
             new WmsInventoryAccessor(new WmsDbContext(WmsOptionsBuilder.Options)),
             emailController,
             new InventorySnapshotConverter(),
-            new SenderService<Rnifsender>(new Pip4C1Sender()),
-            ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options));
+            new PipSender(Configuration.RosettaNetOptions, activityBoard.ActivityBoardController),
+            activityBoard);
+    }
 }

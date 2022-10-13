@@ -1,5 +1,6 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
+using IntelSap.Common.Outbound.Sender;
 using Serilog;
 
 namespace IntelSap.Common.Outbound;
@@ -10,7 +11,7 @@ public class OutboundPipService<TDb, TSender>
     private readonly IDataAccessor<TDb> _dataAccessor;
     private readonly IEmailController _emailController;
     private readonly ISnapshotConverter<TDb> _snapshotConverter;
-    private readonly SenderService<TSender> _senderService;
+    private readonly IPipSender _sender;
     private readonly ActivityBoard _activityBoard;
 
     public OutboundPipService
@@ -19,7 +20,7 @@ public class OutboundPipService<TDb, TSender>
         IDataAccessor<TDb> dataAccessor,
         IEmailController emailController,
         ISnapshotConverter<TDb> snapshotConverter,
-        SenderService<TSender> senderService,
+        IPipSender sender,
         ActivityBoard activityBoard
     )
     {
@@ -27,7 +28,7 @@ public class OutboundPipService<TDb, TSender>
         _dataAccessor = dataAccessor;
         _emailController = emailController;
         _snapshotConverter = snapshotConverter;
-        _senderService = senderService;
+        _sender = sender;
         _activityBoard = activityBoard;
     }
 
@@ -39,11 +40,10 @@ public class OutboundPipService<TDb, TSender>
         {
             var snapshot = _dataAccessor.FetchData();
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
-            var reply = _senderService.Send(payload);
-            var handled = _senderService.HandleReply(reply);
+            _sender.Send(payload);
             _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");
-            return handled;
+            return payload;
         }
         catch (ChemStarTechnicalException e)
         {

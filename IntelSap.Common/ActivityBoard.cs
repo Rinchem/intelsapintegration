@@ -8,17 +8,17 @@ namespace IntelSap.Common;
 
 public class ActivityBoard
 {
-    private readonly IDbController _activityBoardController;
+    public IDbController ActivityBoardController { get; }
 
     public ActivityBoard(IDbController activityBoardController) =>
-        _activityBoardController = activityBoardController;
+        ActivityBoardController = activityBoardController;
 
     public void LogPayloadSent(string payload) =>
-        _activityBoardController.UpsertActionEntry(
+        ActivityBoardController.UpsertActionEntry(
             new ActionStatus("Update", "Sent", "", payload));
 
     public void LogPayloadReceived(string payload) =>
-        _activityBoardController.UpsertActionEntry(
+        ActivityBoardController.UpsertActionEntry(
             new ActionStatus("Request", "Received", "", payload));
 
     public void LogLaunchStatus(string message) => LogStatusMessage("Launching", message);
@@ -28,7 +28,7 @@ public class ActivityBoard
     public void LogCompletedStatus(string message) => LogStatusMessage("Completed", message);
 
     private void LogStatusMessage(string status, string message) =>
-        _activityBoardController.CreateProgramStatusEntry(new ProgramStatus(status, message));
+        ActivityBoardController.CreateProgramStatusEntry(new ProgramStatus(status, message));
 
     public static ActivityBoard MigrateActivityBoard(DbContextOptions options)
     {

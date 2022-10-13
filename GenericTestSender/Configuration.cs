@@ -6,18 +6,26 @@ internal class Configuration
 {
     public static IConfigurationRoot Root = Initialize();
 
-    public static readonly string? Environment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+    public static readonly string? Environment =
+        System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
 
     // Logging.
     public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
+
     public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+
     // Email.
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
+
     // Endpoints.
     public static readonly string ReceivingPipEndpoint = Root["PipEndpoints:ReceivingPipEndpoint"];
+
     // Certificates
-    public static readonly string SigningCertificate = Root["IntelConnection:RinchemCertificatePath"];
+    public static readonly string SigningCertificate =
+        Root["IntelConnection:RinchemCertificatePath"];
+
     public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
+
     // 3B12R Test data.
     public static readonly string OrderNumber = Root["TestValues:OrderNumber"];
     public static readonly string ReservationNumber = Root["TestValues:ReservationNumber"];

@@ -24,7 +24,7 @@ internal class Program
         {
             Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
 
-            _timer = new Timer(TimerCallback, null, 0, Configuration.ServerTimerInterval);
+            _timer = new Timer(TimerCallback, null, 0, Configuration.TimerInterval);
             Console.ReadLine();
         }
         catch (ChemStarTechnicalException e)

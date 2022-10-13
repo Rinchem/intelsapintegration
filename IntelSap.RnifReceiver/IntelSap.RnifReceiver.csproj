@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Logs\Debug\**" />
+    <Content Remove="Logs\Debug\**" />
+    <EmbeddedResource Remove="Logs\Debug\**" />
+    <None Remove="Logs\Debug\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ChemStarEmailHelper" Version="1.2.0" />
     <PackageReference Include="nsoftware.IPWorksEDI" Version="20.0.8263" />
     <PackageReference Include="Serilog" Version="2.12.0" />
@@ -16,11 +23,20 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Logs\Debug\" />
+    <Folder Include="Logs\" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\IntelSap.Common\IntelSap.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Development.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>
