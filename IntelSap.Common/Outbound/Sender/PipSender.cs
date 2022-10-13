@@ -37,7 +37,7 @@ public class PipSender : IPipSender
             }
             catch (Exception ex)
             {
-                UpdateSendingPipActionStatusAsUnuccessful(action, ex);
+                UpdateSendingPipActionStatusAsUnsuccessful(action, ex);
                 throw;
             }
         }
