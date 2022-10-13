@@ -6,7 +6,7 @@ using Serilog;
 namespace IntelSap.WasteUpdate.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/")]
 public class WasteUpdateController : ControllerBase
 {
     private const string PipName = "Waste Update (4C1)";

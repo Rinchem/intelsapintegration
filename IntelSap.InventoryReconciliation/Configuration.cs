@@ -77,14 +77,6 @@ internal class Configuration
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
 
     // Rnifsender
-    public static readonly string? StandardName = Root["StandardName"];
-    public static readonly string? StandardVersion = Root["StandardVersion"];
-
-    public static readonly bool SecureTransportRequired =
-        Convert.ToBoolean(Root["SecureTransportRequired"]);
-
-    public static readonly string? MessageReceiverId = Root["MessageReceiverId"];
-    public static readonly string? MessageSenderId = Root["MessageSenderId"];
     public static readonly bool ActionMessage = Convert.ToBoolean(Root["ActionMessage"]);
     public static readonly bool SignalMessage = Convert.ToBoolean(Root["SignalMessage"]);
     public static readonly bool ReplyMessage = Convert.ToBoolean(Root["ReplyMessage"]);
@@ -94,6 +86,14 @@ internal class Configuration
     // Cert handling
     public static readonly string? SigningCertificate = Root["Certificates:SigningCertificate"];
     public static readonly string? PrivateKeyPassword = Root["Certificates:PrivateKeyPassword"];
+
+    // Headers
+    public static readonly string? StandardName = Root["Headers:Preamble:StandardName"];
+    public static readonly string? StandardVersion = Root["Headers:Preamble:StandardVersion"];
+    public static readonly bool SecureTransportRequired = Convert.ToBoolean(Root["Headers:Delivery:SecureTransportRequired"]);
+    public static readonly string? MessageReceiverId = Root["Headers:Delivery:MessageReceiverId"];
+    public static readonly string? MessageSenderId = Root["Headers:Delivery:MessageSenderId"];
+    public static readonly string? MessageTrackingId = Root["Headers:Delivery:MessageTrackingId"];
 
     private static IConfigurationRoot Initialize()
     {

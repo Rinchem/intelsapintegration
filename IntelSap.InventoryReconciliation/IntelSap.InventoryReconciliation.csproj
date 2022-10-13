@@ -34,12 +34,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\IntelSapCommon\IntelSap.Common.csproj" />
+    <ProjectReference Include="..\IntelSap.Common\IntelSap.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="ChemStarWmsDataHelper">
-      <HintPath>..\..\IntegrationUtilities\WmsDataHelper\bin\Debug\net6.0\ChemStarWmsDataHelper.dll</HintPath>
+      <HintPath>..\..\IntegrationUtilities\IntegrationUtilities\WmsDataHelper\bin\Release\net6.0\ChemStarWmsDataHelper.dll</HintPath>
     </Reference>
   </ItemGroup>
 

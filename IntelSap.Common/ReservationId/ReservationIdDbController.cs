@@ -1,6 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
 using IntelSap.Common.ReservationId.Models;
-using IntelSap.Common.ReservationId;
 using Serilog;
 
 namespace IntelSap.Common.ReservationId;
@@ -24,7 +23,7 @@ public class ReservationIdDbController : IReservationIdDbController
             Log.Debug("Storing reservation #.");
             // Grab records.
             var matchingRecords = FindMatchingRecord(orderNumber);
-            // No orders exist -> crash.
+            // No orders exist -> throw exception and notify.
             if (!matchingRecords.Any())
             {
                 throw new ChemStarTechnicalException(
@@ -33,24 +32,24 @@ public class ReservationIdDbController : IReservationIdDbController
 
             switch (matchingRecords.Count)
             {
-                // Multiple Orders exist -> crash.
+                // Multiple Orders exist -> throw exception and notify.
                 case > 2:
                     throw new ChemStarTechnicalException(
                         "Error. Order number found on multiple records in ReservationIdStorage database.");
                 // Single order exists -> Update to add ReservationId.
                 case 1:
-                {
-                    // reservationId already exists -> crash, don't overwrite.
-                    if (!string.IsNullOrEmpty(matchingRecords.First().ReservationNumber))
-                        throw new ChemStarTechnicalException(
-                            "Error. ReservationId already exists for this record.");
+                    {
+                        // reservationId already exists -> throw exception and notify, don't overwrite.
+                        if (!string.IsNullOrEmpty(matchingRecords.First().ReservationNumber))
+                            throw new ChemStarTechnicalException(
+                                "Error. ReservationId already exists for this record.");
 
-                    using var dbContext = new ReservationIdDbContext(_dbConnectionString);
-                    matchingRecords.First().ReservationNumber = reservationNumber;
-                    dbContext.Update(matchingRecords.First());
-                    dbContext.SaveChanges();
-                    break;
-                }
+                        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+                        matchingRecords.First().ReservationNumber = reservationNumber;
+                        dbContext.Update(matchingRecords.First());
+                        dbContext.SaveChanges();
+                        break;
+                    }
             }
         }
         catch (ChemStarTechnicalException)
@@ -59,8 +58,7 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException(
-                "Failed to save ReservationId into the ReservationIdStorage database.", e);
+            throw new ChemStarTechnicalException("Failed to save ReservationId into the ReservationIdStorage database.", e);
         }
     }
 
@@ -72,8 +70,7 @@ public class ReservationIdDbController : IReservationIdDbController
         // Order already exists -> crash.
         if (FindMatchingRecord(orderNumber).Any())
         {
-            throw new ChemStarTechnicalException(
-                "Error. Order number already exists in ReservationIdStorage database.");
+            throw new ChemStarTechnicalException("Error. Order number already exists in ReservationIdStorage database.");
         }
 
         // No order found -> create new record.
@@ -129,9 +126,7 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException(
-                "Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.",
-                e);
+            throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.", e);
         }
     }
 }

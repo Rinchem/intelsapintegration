@@ -1,5 +1,4 @@
 using IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
-using IntelSapIntegration.AdvanceShipmentNotification;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests
@@ -16,7 +15,7 @@ namespace IntelSap.AdvanceShipmentNotification.Tests
             var activityBoardDbController = new MockActivityBoardDbController(options);
             var reservationIdDbController = new MockReservationIdDbController();
 
-            AdvanceShipmentNotificationController advanceShipmentNotificationController = new(
+            AdvanceShipmentProcessor advanceShipmentNotificationController = new(
                 emailController,
                 wmsController,
                 activityBoardDbController,
@@ -29,7 +28,6 @@ namespace IntelSap.AdvanceShipmentNotification.Tests
             advanceShipmentNotificationController.Start();
 
             // Assert
-
         }
     }
 }

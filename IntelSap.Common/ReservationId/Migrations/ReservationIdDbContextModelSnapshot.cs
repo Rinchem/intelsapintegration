@@ -17,7 +17,7 @@ namespace IntelSap.Common.ReservationId.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "6.0.9");
 
-            modelBuilder.Entity("IntelSapCommon.ReservationId.Models.ReservationIdStorage", b =>
+            modelBuilder.Entity("IntelSap.Common.ReservationId.Models.ReservationIdStorage", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

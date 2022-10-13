@@ -41,9 +41,9 @@ public class InboundPipService<T>
             _activityBoard.LogPayloadReceived(requestContents);
             var payload = _payloadConverter.ConvertToPayload(requestContents);
             _payloadProcessor.ProcessPayload(payload);
-            var responseContents = _requestService.SendResponse();
+            //var responseContents = _requestService.SendResponse();
             _activityBoard.LogCompletedStatus("Server completed processing request.");
-            return responseContents;
+            return "EndOfProgram";
         }
         catch (ChemStarTechnicalException e)
         {
