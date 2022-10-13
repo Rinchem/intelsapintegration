@@ -82,11 +82,11 @@ public class Rnif3B12RSenderController
             "*");
 
         // Assign to customer endpoint.
-        _rnifSender.URL = Configuration.EndpointTo3B12R;
+        _rnifSender.URL = Configuration.ReceivingPipEndpoint;
 
         try
         {
-            Log.Debug("Posting to CustomerURL: " + Configuration.EndpointTo3B12R);
+            Log.Debug("Posting to CustomerURL: " + Configuration.ReceivingPipEndpoint);
             _rnifSender.Post();
         }
         catch (Exception e)

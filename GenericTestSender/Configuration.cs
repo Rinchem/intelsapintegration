@@ -14,7 +14,7 @@ internal class Configuration
     // Email.
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
     // Endpoints.
-    public static readonly string EndpointTo3B12R = Root["PipEndpoints:ReceivingPipEndpoint"];
+    public static readonly string ReceivingPipEndpoint = Root["PipEndpoints:ReceivingPipEndpoint"];
     // Certificates
     public static readonly string SigningCertificate = Root["IntelConnection:RinchemCertificatePath"];
     public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];

@@ -1,4 +1,6 @@
-﻿using ChemStarCommon.Exceptions;
+﻿using System.Text;
+using System.Xml;
+using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
 using IntelSap.AdvanceShipmentNotification._3B2;
@@ -39,6 +41,17 @@ public class Sender3B2
             // Attach 3B2 payload.
             var pipAsAString = Pip3B2Converter.ConvertPipToString(_shipmentNotification);
             _rnifSender.ServiceContent = pipAsAString;
+
+            Log.Debug("ContentOverride?: " + Configuration.ServiceContentOverride);
+            if (Configuration.ServiceContentOverride)
+            {
+                var file = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
+                var doc = new XmlDocument();
+                doc.LoadXml(file);
+
+                Log.Debug("Overriding Service Content with: " + Configuration.PathToOverrideFile);
+                _rnifSender.ServiceContent = doc.OuterXml;
+            }
 
             Log.Debug(CommonMethods.LogEntireSenderPayload(_rnifSender));
             var action = new ActionStatus("Outbound", "Sending", "Service Content Payload", _rnifSender.ServiceContent);

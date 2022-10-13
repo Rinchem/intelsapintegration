@@ -1,4 +1,5 @@
-﻿using System.Xml.Serialization;
+﻿using System.Text;
+using System.Xml.Serialization;
 using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper.Models;
 
@@ -16,7 +17,8 @@ public static class Pip3B2Converter
     {
         // Create an instance of the XmlSerializer, to serialize the object into a string.
         var serializer = new XmlSerializer(typeof(Models.AdvanceShipmentNotification));
-        using StringWriter textWriter = new();
+        using Utf8StringWriter textWriter = new();
+
         // Serialize and load textWriter with data.
         serializer.Serialize(textWriter, shipmentNotification);
 
@@ -38,4 +40,9 @@ public static class Pip3B2Converter
             throw new ChemStarTechnicalException("Failed to create 3B2 PIP.", e);
         }
     }
+}
+
+public sealed class Utf8StringWriter : StringWriter
+{
+    public override Encoding Encoding => Encoding.UTF8;
 }

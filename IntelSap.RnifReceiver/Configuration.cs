@@ -9,6 +9,7 @@ internal class Configuration
     // Logging.
     public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public static readonly bool SkipAckStep = Convert.ToBoolean(Root["Configuration:SkipAckStep"]);
     // Certificates.
     public static readonly string TradingPartnersSigningCert = Root["IntelConnection:TradingPartnersSigningCert"];
     // Email.
@@ -17,6 +18,12 @@ internal class Configuration
     public static readonly string EndpointTo3B12R = Root["PipEndpoints:3B12R"];
     public static readonly string EndpointTo3A13 = Root["PipEndpoints:3A13"];
     public static readonly string EndpointTo4C1 = Root["PipEndpoints:4C1"];
+    // Intel Options
+    public static readonly string CustomerEndpoint = Root["IntelConnection:CustomerEndpoint"];
+    public static readonly string RinchemCertificateWithKey = Root["IntelConnection:RinchemCertificateWithKey"];
+    public static readonly string PrivateKeyPassword = Root["IntelConnection:PrivateKeyPassword"];
+    // Pip Options
+    public static readonly bool SecureTransport = Convert.ToBoolean(Root["PipOptions:SecureTransport"]);
 
     private static IConfigurationRoot Initialize()
     {

@@ -1,6 +1,9 @@
-﻿using _3B12R.TestSender._3A13.Pip3A13;
+﻿using _3B12R.TestSender._3A13;
+using _3B12R.TestSender._3A13.Pip3A13;
 using _3B12R.TestSender._3B12R;
 using _3B12R.TestSender._3B12R.Models._3B12R;
+using _3B12R.TestSender._4C1Scrap;
+using IntelSap.WasteUpdate._4C1.Models;
 using Serilog;
 using Serilog.Events;
 
@@ -30,7 +33,19 @@ namespace _3B12R.TestSender
             // Only the pip being tested needs to be uncommented.
             Test3B12R();
 
-            Test3A13();
+            // Test3A13();
+
+            // Test4C1Scrap();
+        }
+
+        private static void Test4C1Scrap()
+        {
+            // Build 4C1 Scrap
+            WasteUpdate wasteUpdateNotification = new();
+            List<WasteUpdate> wasteUpdateList = new() { wasteUpdateNotification };
+
+            Rnif4C1ScrapSenderController rnif4C1ScrapSender = new(wasteUpdateList);
+            rnif4C1ScrapSender.SendOutNotifications();
         }
 
         private static void Test3B12R()
@@ -56,7 +71,10 @@ namespace _3B12R.TestSender
         {
             // Build 3A13
             Pip3A13Payload purchaseOrderInfo = new();
+            List<Pip3A13Payload> listOfOrders = new() { purchaseOrderInfo };
 
+            Rnif3A13SenderController rnif3A13Sender = new(listOfOrders);
+            rnif3A13Sender.SendOutNotifications();
 
         }
     }

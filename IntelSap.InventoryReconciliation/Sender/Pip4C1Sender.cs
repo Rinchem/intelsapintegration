@@ -53,7 +53,7 @@ internal class Pip4C1Sender : ISender<Rnifsender>
         sender.MessageDateTime = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
         sender.MessageReceiverId = Configuration.MessageReceiverId;
         sender.MessageSenderId = Configuration.MessageSenderId;
-        sender.MessageTrackingId = sender.MessageSenderId + "_" + sender.MessageDateTime;
+        sender.MessageTrackingId = Configuration.MessageTrackingId + sender.MessageDateTime;
 
         // Service Header
         sender.ActionMessage = Configuration.ActionMessage;

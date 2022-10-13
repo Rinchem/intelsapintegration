@@ -6,7 +6,7 @@ using Serilog;
 namespace IntelSap.PurchaseOrderInformation.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("/")]
 public class PurchaseOrderInformationController : ControllerBase
 {
     private const string PipName = "Purchase Order Information (3A13)";

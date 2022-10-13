@@ -63,7 +63,7 @@ public class Rnif3A13SenderController
 
         // Service Header
         // - Properties relevant to the Action, Reply, or Signal
-        _rnifSender.ActionMessage = false;
+        _rnifSender.ActionMessage = true;
         _rnifSender.SignalMessage = false;
         _rnifSender.ReplyMessage = false;
     }
@@ -83,11 +83,11 @@ public class Rnif3A13SenderController
             "*");
 
         // Assign to customer endpoint.
-        _rnifSender.URL = Configuration.EndpointTo3B12R;
+        _rnifSender.URL = Configuration.ReceivingPipEndpoint;
 
         try
         {
-            Log.Debug("Posting to CustomerURL: " + Configuration.EndpointTo3B12R);
+            Log.Debug("Posting to CustomerURL: " + Configuration.ReceivingPipEndpoint);
             _rnifSender.Post();
         }
         catch (Exception e)

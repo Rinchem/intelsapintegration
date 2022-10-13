@@ -39,7 +39,8 @@ internal class Configuration
     // Test Env
     public static readonly bool TestEnvironmentOverride = Convert.ToBoolean(Root["TestEnvSettings:TestEnvOverrideFlag"]);
     public static readonly string TestOrderNumber = Root["TestEnvSettings:OrderNumber"];
-
+    public static readonly string PathToOverrideFile = Root["TestEnvSettings:PathToOverrideFile"];
+    public static readonly bool ServiceContentOverride = Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
 
     private static IConfigurationRoot Initialize()
     {

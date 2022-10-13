@@ -19,4 +19,8 @@
     <Folder Include="Logs\Debug\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\IntelSap.Common\IntelSap.Common.csproj" />
+  </ItemGroup>
+
 </Project>

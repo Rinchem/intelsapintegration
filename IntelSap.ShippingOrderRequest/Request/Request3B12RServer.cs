@@ -46,7 +46,7 @@ public class Request3B12RServer
         {
             ParseInRequest();
             ReadAndStore3B12Info();
-            HandleResponse();
+            //HandleResponse();
 
             // Program complete.
             Log.Information("Server completed processing request.");
