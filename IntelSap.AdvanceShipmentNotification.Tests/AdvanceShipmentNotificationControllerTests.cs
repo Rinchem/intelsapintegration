@@ -1,5 +1,4 @@
 using IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
-using IntelSapIntegration.AdvanceShipmentNotification;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests
@@ -29,7 +28,6 @@ namespace IntelSap.AdvanceShipmentNotification.Tests
             advanceShipmentNotificationController.Start();
 
             // Assert
-
         }
     }
 }

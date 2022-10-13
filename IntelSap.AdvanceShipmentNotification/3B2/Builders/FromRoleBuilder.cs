@@ -26,10 +26,13 @@ public class FromRoleBuilder
                 {
                     BusinessDescription =
                     {
+                        BusinessName = null,
                         GlobalBusinessIdentifier = Configuration.RinchemDunsNumber,
+                        PartnerBusinessIdentification = null,
                         GlobalSupplyChainCode = "Electronic Components"
                     },
-                    GlobalPartnerClassificationCode = "Warehouser"
+                    GlobalPartnerClassificationCode = "Warehouser",
+                    PhysicalLocation = null
                 }
             }
         };

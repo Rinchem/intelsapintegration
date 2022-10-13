@@ -27,9 +27,12 @@ public class ToRoleBuilder
                 {
                     BusinessDescription =
                     {
-                        GlobalBusinessIdentifier = Configuration.IntelDunsNumber
+                        BusinessName = null,
+                        GlobalBusinessIdentifier = Configuration.IntelDunsNumber,
+                        PartnerBusinessIdentification = null
                     },
-                    GlobalPartnerClassificationCode = "Manufacturer"
+                    GlobalPartnerClassificationCode = "Manufacturer",
+                    PhysicalLocation = null
                 }
             }
         };

@@ -11,7 +11,13 @@ public class BuyingPartnerBuilder
             {
                 PartnerDescription =
                 {
-                    GlobalPartnerClassificationCode = "End User"
+                    BusinessDescription =
+                    {
+                        BusinessName = null,
+                        PartnerBusinessIdentification = null
+                    },
+                    GlobalPartnerClassificationCode = "End User",
+                    PhysicalLocation = null
                 }
             }
         };

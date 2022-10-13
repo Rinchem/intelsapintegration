@@ -19,7 +19,13 @@ public class ShipmentBuilder
             {
                 PartnerDescription =
                 {
-                    GlobalPartnerClassificationCode = "Carrier"
+                    BusinessDescription =
+                    {
+                        BusinessName = null,
+                        PartnerBusinessIdentification = null
+                    },
+                    GlobalPartnerClassificationCode = "Carrier",
+                    PhysicalLocation = null
                 }
             },
             ShipmentIdentifier =
@@ -29,7 +35,7 @@ public class ShipmentBuilder
             },
             ShipmentTransportationEvent =
             {
-                DateStamp = DateTime.Now.ToString("yyyy-mm-dd"), //TODO Shipment Date. Needs formatting.
+                DateStamp = DateTime.Now.ToString("yyyymmdd"), //TODO Shipment Date. Needs formatting.
                 GlobalShipDateCode = "Shipped on This Date." // TODO - Do they want actual date?
             },
             ShippingContainer =

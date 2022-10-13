@@ -14,7 +14,7 @@ public class Pip3B2Builder
             GlobalDocumentFunctionCode = "Request",
             ThisDocumentGenerationDateTime =
             {
-                DateTimeStamp = DateTime.Now.ToString() //TODO needs formatting.
+                DateTimeStamp = DateTime.Now.ToString("yyyyMMddThhMMss.sssZ")
             },
             ThisDocumentIdentifier =
             {

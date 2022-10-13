@@ -51,7 +51,7 @@ public class PartnerDescription
 	public string GlobalPartnerClassificationCode { get; set; }
 
 	[XmlElement(ElementName = "PhysicalLocation")]
-	public PhysicalLocation PhysicalLocation { get; set; }
+	public PhysicalLocation? PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "purchasedBy")]
@@ -81,26 +81,15 @@ public class BuyingPartner
 [XmlRoot(ElementName = "businessName")]
 public class BusinessName
 {
-    public BusinessName()
-    {
-        FreeFormText = "";
-    }
-
     [XmlElement(ElementName = "FreeFormText")]
-	public string FreeFormText { get; set; }
+    public string FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerBusinessIdentification")]
 public class PartnerBusinessIdentification
 {
-    public PartnerBusinessIdentification()
-    {
-        ProprietaryDomainIdentifier = "";
-        ProprietaryIdentifierAuthority = "";
-    }
-
     [XmlElement(ElementName = "ProprietaryBusinessIdentifier")]
-	public int ProprietaryBusinessIdentifier { get; set; }
+	public string ProprietaryBusinessIdentifier { get; set; }
 
 	[XmlElement(ElementName = "ProprietaryDomainIdentifier")]
 	public string ProprietaryDomainIdentifier { get; set; }
@@ -114,20 +103,18 @@ public class BusinessDescription
 {
     public BusinessDescription()
     {
-        GlobalBusinessIdentifier = "";
         BusinessName = new BusinessName();
         PartnerBusinessIdentification = new PartnerBusinessIdentification();
-        GlobalSupplyChainCode = "";
     }
 
     [XmlElement(ElementName = "businessName")]
-    public BusinessName BusinessName { get; set; }
+    public BusinessName? BusinessName { get; set; }
 
     [XmlElement(ElementName = "GlobalBusinessIdentifier")]
     public string GlobalBusinessIdentifier { get; set; }
 
     [XmlElement(ElementName = "PartnerBusinessIdentification")]
-	public PartnerBusinessIdentification PartnerBusinessIdentification { get; set; }
+    public PartnerBusinessIdentification? PartnerBusinessIdentification { get; set; }
 
 	[XmlElement(ElementName = "GlobalSupplyChainCode")]
 	public string GlobalSupplyChainCode { get; set; }
@@ -158,7 +145,6 @@ public class PhysicalLocation
 {
     public PhysicalLocation()
     {
-        GlobalLocationIdentifier = "";
         PartnerLocationIdentification = new List<PartnerLocationIdentification>();
     }
 

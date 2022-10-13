@@ -18,14 +18,12 @@ public class ReceivingPartnerBuilder
             {
                 PartnerDescription =
                 {
-                    GlobalPartnerClassificationCode = "End User",
                     BusinessDescription =
                     {
-                        BusinessName =
-                        {
-                            FreeFormText = "N/A" // TODO dunno.
-                        }
+                        BusinessName = null,
+                        PartnerBusinessIdentification = null
                     },
+                    GlobalPartnerClassificationCode = "End User",
                     PhysicalLocation =
                     {
                         PartnerLocationIdentification =

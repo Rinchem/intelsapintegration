@@ -22,10 +22,14 @@ public class OriginatingPartnerBuilder
                 {
                     BusinessDescription =
                     {
+                        BusinessName =
+                        {
+                            FreeFormText = ""
+                        },
                         GlobalBusinessIdentifier = Configuration.RinchemDunsNumber,
                         PartnerBusinessIdentification =
                         {
-                            ProprietaryBusinessIdentifier = 201,
+                            ProprietaryBusinessIdentifier = "201",
                             ProprietaryDomainIdentifier = "Movement Type",
                             ProprietaryIdentifierAuthority = "Intel"
                         }
