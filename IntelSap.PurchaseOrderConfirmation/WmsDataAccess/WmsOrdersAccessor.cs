@@ -28,16 +28,32 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
         Log.Debug("Pulling new orders from WMS.");
 
         using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
-        var order = wmsDbContext.WmsOrders
+
+        // TODO - Still need to clarify scope of search.
+        var orders = wmsDbContext.WmsOrders
             .Where(order => order.ShipToWarehouseCode != null &&
                             order.IsOpen == 0 &&
-                            order.OwnerCode == "INTEL")
+                            order.OwnerCode == "INTEL" &&
+                            order.ShipToWarehouseCode == "11")
             .OrderByDescending(order => order.CreateStamp)
             .Take(orderLimit)
             .ToList();
 
-        // TODO - Still need to clarify scope of search.
+        Log.Debug($"Found {orders.Count} orders.");
 
-        return order;
+        //TODO: filter orders that have already been processed
+
+        //Load extra data
+        orders.ForEach(order =>
+        {
+            wmsDbContext.Entry(order)
+                .Collection(o => o.InventoryTransactions)
+                .Query()
+                .Where(t => t.Type == "RCPT")
+                .Load();
+        });
+
+
+        return orders;
     }
 }

@@ -24,7 +24,7 @@ public class TransportedByBuilder
                         },
                         new()
                         {
-                            ProprietaryBusinessIdentifier = "Service Level",
+                            ProprietaryBusinessIdentifier = "Standard Service",
                             ProprietaryDomainIdentifier = "Service Level"
                         }
                     }

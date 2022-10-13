@@ -1,4 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
+using ChemStarCommon.ExtensionMethods;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
@@ -6,6 +7,7 @@ using ChemStarWmsDataHelper.Models;
 using IntelSap.Common.Outbound.Sender;
 using IntelSap.PurchaseOrderConfirmation._4B2;
 using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
+using Newtonsoft.Json;
 using Serilog;
 
 namespace IntelSap.PurchaseOrderConfirmation;
@@ -79,14 +81,18 @@ public class ShipmentReceiptProcessor
 
     private void ProcessOrder(WmsOrderV1 order)
     {
+        Log.Information($"Processing order {order.Name}");
+
+        Log.Information(order.Serialize(Formatting.Indented));
+
         // Create 4B2 PIPS based on orders retrieved.
         var shipmentReceipt = Pip4B2Converter.CreatePipFromOrder(order);
-        Log.Debug("Created PIP for order number " +
-                  shipmentReceipt.ShipmentReceiptInformationResource.ShipmentIdentifier.ProprietaryReferenceIdentifier);
+        var serializedShipmentReceipt = Pip4B2Converter.ConvertPipToString(shipmentReceipt);
+        Log.Information("Created PIP for order.");
+        Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
         IPipSender rnifSenderController = new PipSender(Configuration.PipOptions, _activityBoardDbController);
-        var serializedShipmentReceipt = Pip4B2Converter.ConvertPipToString(shipmentReceipt);
         rnifSenderController.Send(serializedShipmentReceipt);
 
         // Program finished, log final entry.

@@ -3,6 +3,7 @@ using ChemStarCommon.Exceptions;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.PurchaseOrderConfirmation._4B2.Builders;
 using IntelSap.PurchaseOrderConfirmation._4B2.Models;
+using Serilog;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2;
 
@@ -33,6 +34,7 @@ public class Pip4B2Converter
     {
         try
         {
+            Log.Debug($"Building 4B2 for order {inboundOrder.Name}");
             return Pip4B2Builder.Build(inboundOrder);
         }
         catch (Exception e)
