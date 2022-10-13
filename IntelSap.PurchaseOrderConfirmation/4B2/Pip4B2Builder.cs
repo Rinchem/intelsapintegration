@@ -8,139 +8,231 @@ public class Pip4B2Builder
 {
     public static ShipmentReceiptNotification Build(WmsOrderV1 wmsOrder)
     {
-        var shipmentReceiptNotification = new ShipmentReceiptNotification();
-
-        // Contact Info
-        var fromRoleCriteria = shipmentReceiptNotification.FromRole.PartnerRoleDescription;
-        fromRoleCriteria.ContactInformation.ContactName.FreeFormText = "TE Contact Name";
-        fromRoleCriteria.ContactInformation.EmailAddress = "TE Contact Email";
-        fromRoleCriteria.ContactInformation.EmailAddress = "TE Telephone Number";
-        fromRoleCriteria.GlobalPartnerRoleClassificationCode = "Consignee";
-
-        // BusinessDescription
-        var fromRoleBusinessCriteria = fromRoleCriteria.PartnerDescription;
-        fromRoleBusinessCriteria.BusinessDescription.GlobalBusinessIdentifier = 123; // TE DUNS # TODO
-        fromRoleBusinessCriteria.BusinessDescription.GlobalSupplyChainCode = "Electronic Components";
-        fromRoleBusinessCriteria.GlobalPartnerClassificationCode = "Distributor";
-
-        shipmentReceiptNotification.GlobalDocumentFunctionCode = "Request";
-
-        var srirCriteria = shipmentReceiptNotification.ShipmentReceiptInformationResource;
-        srirCriteria.ContainerTotalCount.CountableAmount = 1;
-        srirCriteria.FreightReference.ProprietaryDocumentIdentifier = Convert.ToDouble(wmsOrder.PurchaseOrderNumber);
-        srirCriteria.ReceiptDate.DateTimeStamp = wmsOrder.ActualDeliverDate.ToString(); //TODO is this 'received date'?
-
-        // Received By.
-        var receivedBy = srirCriteria.ReceivedBy.PartnerDescription;
-        receivedBy.BusinessDescription.GlobalBusinessIdentifier = 123; // 3PL Corporate DUNS # TODO
-        receivedBy.GlobalPartnerClassificationCode = "Distributor";
-
-        // Physical Location.
-        var physicalLocation = receivedBy.PhysicalLocation;
-        physicalLocation.GlobalLocationIdentifier = 123 + wmsOrder.ShipToWarehouseCode; //TODO 3PL Corp Duns# + Alias Tables on ShipToWarehouseCode.
-
-        // Received By PartnerLocation 1
-        var partnerIdentification1 = new PartnerLocationIdentification
-        {
-            ProprietaryDomainIdentifier = "Plant",
-            ProprietaryIdentifierAuthority = "Intel",
-            ProprietaryLocationIdentifier = 123 + wmsOrder.ShipToWarehouseCode //TODO ReceivingPlantCode + Alias Table on ShipToWarehouseCode.
-        };
-
-        // Received By PartnerLocation 2
-        var partnerIdentification2 = new PartnerLocationIdentification
-        {
-            ProprietaryDomainIdentifier = "Storage Location",
-            ProprietaryIdentifierAuthority = "Intel",
-            ProprietaryLocationIdentifier = "TBD"
-        };
-        // Add entries.
-        physicalLocation.PartnerLocationIdentification.Add(partnerIdentification1);
-        physicalLocation.PartnerLocationIdentification.Add(partnerIdentification2);
-
-        // Received From
-        var receivedFrom = srirCriteria.ReceivedFrom;
-        receivedFrom.PartnerDescription.BusinessDescription.BusinessName.FreeFormText = 123; //Convert.ToInt32(_order.SupplierCode); //TODO ALIAS table
-
-        // TODO PhysicalAddress Line81 on Excel is missing whole section on object?
-        // _shipmentNotification.ShipmentReceiptInformationResource.ReceivedFrom.PartnerDescription.PhysicalLocation
-
-        // Shipment Id
-        srirCriteria.ShipmentIdentifier.ProprietaryReferenceIdentifier = "TBD"; //TODO TBD
-
+        var lines = new List<ShipmentReceiptNotificationLineItem>();
         // LINE ITEMS
         foreach (var lineItem in wmsOrder.Lines)
         {
-            ShipmentReceiptNotificationLineItem newLineItem = new();
-            newLineItem.DocumentSubLineReference.GlobalDocumentReferenceTypeCode = "Purchase Order";
-            newLineItem.DocumentSubLineReference.LineNumber = 1; //TODO Pull From ClientOnly DB.
-            newLineItem.DocumentSubLineReference.ProprietaryDocumentIdentifier = 1; // TODO Pull From ClientOnly DB.
-
-            newLineItem.GlobalProductUnitOfMeasureCode = lineItem.UnitOfMeasure;
-
-            // newLineItem.LotReference.ExpiryDate.DateStamp = lineItem.ExpirationDate; //TODO Needs property added.
-            newLineItem.LotReference.ReceivedLot.ProprietaryLotIdentifier = lineItem.Lot; // TODO Highlighted in red.
-            newLineItem.LotReference.ReceivedLotQuantity.ProductQuantity = Convert.ToInt32(lineItem.CompletedQuantity); // TODO is this Trans.Qty?
-
-            newLineItem.ManufacturerProfile.CountryOfOrigin.GlobalCountryCode = "TBD"; //TODO TBD
-            // newLineItem.ManufacturerProfile.ManufactureDate.DateStamp = lineItem.ManufacturerDate; //TODO Needs property added.
-            // newLineItem.ManufacturerProfile.ReceivedProductSerialNumber.ProprietarySerialIdentifier = "stuff" //TODO PIP missing field.
-
-            newLineItem.ProductIdentification.PartnerProductIdentification.GlobalPartnerClassificationCode = "End User";
-            newLineItem.ProductIdentification.PartnerProductIdentification.ProprietaryProductIdentifier = lineItem.EndUserPartNumber; //TODO might be null
-            newLineItem.ProductIdentification.PartnerProductIdentification.RevisionIdentifier.FreeFormText = "ConsignmentOrProject"; //TODO Either Or. Not sure yet.
-
-            // Quantity Info.
-            // newLineItem.QuantityInformation.AcceptedQuantity = //TODO Rollup Transaction Qty.
-            // newLineItem.QuantityInformation.ReceivedQuantity = //TODO Dunno
-
-            // Add entry to list.
-            shipmentReceiptNotification.ShipmentReceiptInformationResource.ShipmentReceiptNotificationLineItem.Add(newLineItem);
+            ShipmentReceiptNotificationLineItem newLineItem = new()
+            {
+                DocumentSubLineReference =
+                {
+                    GlobalDocumentReferenceTypeCode = "Purchase Order",
+                    LineNumber = 1, //TODO Pull From ClientOnly DB.
+                    ProprietaryDocumentIdentifier = 1 // TODO Pull From ClientOnly DB.
+                },
+                GlobalProductUnitOfMeasureCode = lineItem.UnitOfMeasure,
+                LotReference =
+                {
+                    ReceivedLot =
+                    {
+                        // newLineItem.LotReference.ExpiryDate.DateStamp = lineItem.ExpirationDate; //TODO Needs property added.
+                        ProprietaryLotIdentifier = lineItem.Lot // TODO Highlighted in red.
+                    },
+                    ReceivedLotQuantity =
+                    {
+                        ProductQuantity = Convert.ToInt32(lineItem.CompletedQuantity) // TODO is this Trans.Qty?
+                    }
+                },
+                ManufacturerProfile =
+                {
+                    CountryOfOrigin =
+                    {
+                        // newLineItem.ManufacturerProfile.ManufactureDate.DateStamp = lineItem.ManufacturerDate; //TODO Needs property added.
+                        // newLineItem.ManufacturerProfile.ReceivedProductSerialNumber.ProprietarySerialIdentifier = "stuff" //TODO PIP missing field.
+                        GlobalCountryCode = "TBD" //TODO TBD
+                    }
+                },
+                ProductIdentification =
+                {
+                    PartnerProductIdentification =
+                    {
+                        GlobalPartnerClassificationCode = "End User",
+                        ProprietaryProductIdentifier = lineItem.EndUserPartNumber, //TODO might be null
+                        RevisionIdentifier =
+                        {
+                            FreeFormText = "ConsignmentOrProject" //TODO Either Or. Not sure yet.
+                        }
+                    }
+                },
+                QuantityInformation =
+                {
+                    AcceptedQuantity =
+                    {
+                        ProductQuantity = (int)lineItem.CompletedQuantity //TODO Rollup Transaction Qty.
+                    },
+                    ReceivedQuantity =
+                    {
+                        ProductQuantity = (int)lineItem.CompletedQuantity //TODO Dunno
+                    }
+                }
+            };
+            lines.Add(newLineItem);
         }
 
-        // END LINE ITEMS
-
-        // Footer info.
-        srirCriteria.ShipmentReceiptReportDateTime.DateTimeStamp = DateTime.Now.ToString(CultureInfo.InvariantCulture); //TODO needs formatting.
-
-        // Tracking references.
-        // srirCriteria.TrackingReference[0].GlobalTrackingReferenceTypeCode = "TBD" // TODO TBD
-        // srirCriteria.TrackingReference[0].ProprietaryShipmentTrackingIdentifier = "TBD" // TODO TBD
-
-        // Transported By PartnerBusinessId 1
-        var partnerBusinessId1 = new PartnerBusinessIdentification
+        return new ShipmentReceiptNotification
         {
-            ProprietaryBusinessIdentifier = wmsOrder.CarrierService, //TODO ALIAS table
-            ProprietaryDomainIdentifier = "SCAC"
+            FromRole =
+            {
+                PartnerRoleDescription =
+                {
+                    ContactInformation =
+                    {
+                        ContactName =
+                        {
+                            FreeFormText = "TE Contact Name"
+                        },
+                        TelephoneNumber =
+                        {
+                            CommunicationsNumber = ""
+                        },
+                        EmailAddress = "TE Contact Email"
+                    },
+                    GlobalPartnerRoleClassificationCode = "Consignee",
+                    PartnerDescription =
+                    {
+                        BusinessDescription =
+                        {
+                            GlobalBusinessIdentifier = 123, // TE DUNS # TODO
+                            GlobalSupplyChainCode = "Electronic Components"
+                        },
+                        GlobalPartnerClassificationCode = "Distributor"
+                    }
+                }
+            },
+            GlobalDocumentFunctionCode = "Request",
+            ShipmentReceiptInformationResource =
+            {
+                ContainerTotalCount =
+                {
+                    CountableAmount = 1
+                },
+                FreightReference =
+                {
+                    ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber
+                },
+                ReceiptDate =
+                {
+                    DateTimeStamp = wmsOrder.ActualDeliverDate.ToString() ?? "" //TODO is this 'received date'?
+                },
+                ReceivedBy =
+                {
+                    PartnerDescription =
+                    {
+                        BusinessDescription =
+                        {
+                            GlobalBusinessIdentifier = 123 // 3PL Corporate DUNS # TODO
+                        },
+                        GlobalPartnerClassificationCode = "Distributor",
+                        PhysicalLocation =
+                        {
+                            GlobalLocationIdentifier =
+                                123 + wmsOrder
+                                    .ShipToWarehouseCode, //TODO 3PL Corp Duns# + Alias Tables on ShipToWarehouseCode.
+                            PartnerLocationIdentification = new List<PartnerLocationIdentification>
+                            {
+                                new()
+                                {
+                                    ProprietaryDomainIdentifier = "Plant",
+                                    ProprietaryIdentifierAuthority = "Intel",
+                                    ProprietaryLocationIdentifier =
+                                        123 + wmsOrder
+                                            .ShipToWarehouseCode //TODO ReceivingPlantCode + Alias Table on ShipToWarehouseCode.
+                                },
+                                new()
+                                {
+                                    ProprietaryDomainIdentifier = "Storage Location",
+                                    ProprietaryIdentifierAuthority = "Intel",
+                                    ProprietaryLocationIdentifier = "TBD" //TODO lookup based on lot sent on 3A13
+                                }
+                            }
+                        }
+                    }
+                },
+                ReceivedFrom =
+                {
+                    PartnerDescription =
+                    {
+                        BusinessDescription =
+                        {
+                            BusinessName =
+                            {
+                                FreeFormText = 123 //Convert.ToInt32(_order.SupplierCode); //TODO ALIAS table
+                            }
+                        }
+                    }
+                },
+                ShipmentIdentifier =
+                {
+                    // Shipment Id
+                    ProprietaryReferenceIdentifier = "TBD" //TODO TBD
+                },
+                TransportedBy =
+                {
+                    PartnerCompanyDescription =
+                    {
+                        // Transported By Global Id Code.
+                        GlobalPartnerClassificationCode = "Carrier",
+                        BusinessDescription =
+                        {
+                            // Add entries to receipt.
+                            PartnerBusinessIdentification = new List<PartnerBusinessIdentification>
+                            {
+                                new()
+                                {
+                                    ProprietaryBusinessIdentifier = wmsOrder.CarrierService, //TODO ALIAS table
+                                    ProprietaryDomainIdentifier = "SCAC"
+                                },
+                                new()
+                                {
+                                    ProprietaryBusinessIdentifier = "Service Level",
+                                    ProprietaryDomainIdentifier = "Service Level"
+                                }
+                            }
+                        }
+                    }
+                },
+                ShipmentReceiptReportDateTime =
+                {
+                    // Footer info.
+                    // END LINE ITEMS
+                    DateTimeStamp = DateTime.Now.ToString(CultureInfo.InvariantCulture) //TODO needs formatting.
+                },
+                ShipmentReceiptNotificationLineItem = lines
+            },
+            ThisDocumentGenerationDateTime =
+            {
+                // This Document Info.
+                DateTimeStamp = DateTime.Now.ToString() //TODO needs formatting.
+            },
+            ToRole =
+            {
+                PartnerRoleDescription =
+                {
+                    ContactInformation =
+                    {
+                        // To Role Contact Info.
+                        EmailAddress = "Intel Email Address",
+                        TelephoneNumber =
+                        {
+                            CommunicationsNumber = "123" // Todo Intel Phone #
+                        }
+                    },
+                    GlobalPartnerRoleClassificationCode = "Shipment Information User",
+                    PartnerDescription =
+                    {
+                        BusinessDescription =
+                        {
+                            GlobalBusinessIdentifier = 123,
+                            GlobalSupplyChainCode = "Electronic Components" // TODO Intel DUNS #
+                        },
+                        GlobalPartnerClassificationCode = "Manufacturer"
+                    }
+                }
+            },
+            ThisDocumentIdentifier =
+            {
+                ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber
+            }
         };
-
-        // Transported By PartnerBusinessId 2
-        var partnerBusinessId2 = new PartnerBusinessIdentification
-        {
-            ProprietaryBusinessIdentifier = "Service Level",
-            ProprietaryDomainIdentifier = "Service Level"
-        };
-        // Add entries to receipt.
-        srirCriteria.TransportedBy.PartnerCompanyDescription.BusinessDescription.PartnerBusinessIdentification.Add(partnerBusinessId1);
-        srirCriteria.TransportedBy.PartnerCompanyDescription.BusinessDescription.PartnerBusinessIdentification.Add(partnerBusinessId2);
-
-        // Transported By Global Id Code.
-        srirCriteria.TransportedBy.PartnerCompanyDescription.GlobalPartnerClassificationCode = "Carrier";
-
-        // This Document Info.
-        shipmentReceiptNotification.ThisDocumentGenerationDateTime.DateTimeStamp = DateTime.Now.ToString(); //TODO needs formatting.
-        shipmentReceiptNotification.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber;
-
-        // To Role Contact Info.
-        var toRole = shipmentReceiptNotification.ToRole.PartnerRoleDescription;
-        toRole.ContactInformation.EmailAddress = "Intel Email Address";
-        toRole.ContactInformation.TelephoneNumber.CommunicationsNumber = 123; // Todo Intel Phone #
-
-        toRole.GlobalPartnerRoleClassificationCode = "Shipment Information User";
-        toRole.PartnerDescription.BusinessDescription.GlobalBusinessIdentifier = 123; // TODO Intel DUNS #
-        toRole.PartnerDescription.BusinessDescription.GlobalSupplyChainCode = "Electronic Components";
-        toRole.PartnerDescription.GlobalPartnerClassificationCode = "Manufacturer";
-
-        return shipmentReceiptNotification;
     }
 }
