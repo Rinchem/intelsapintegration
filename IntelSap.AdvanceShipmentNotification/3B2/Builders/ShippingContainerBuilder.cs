@@ -5,7 +5,7 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ShippingContainerBuilder
 {
-    public static ShippingContainerItem Build(WmsOrderV1 _order)
+    public static ShippingContainerItem Build(WmsOrderV1 order)
     {
         var containerItem = new ShippingContainerItem
         {

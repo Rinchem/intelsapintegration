@@ -8,13 +8,13 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 /// </summary>
 public class AdvancedShipmentNotificationBuilder
 {
-    public static AdvancedShipmentNotification Build(WmsOrderV1 _order)
+    public static AdvancedShipmentNotification Build(WmsOrderV1 order)
     {
         var advancedShipmentNotification = new AdvancedShipmentNotification
         {
             BuyingPartner = BuyingPartnerBuilder.Build(),
-            OriginatingPartner = OriginatingPartnerBuilder.Build(_order),
-            Shipment = ShipmentBuilder.Build(_order),
+            OriginatingPartner = OriginatingPartnerBuilder.Build(order),
+            Shipment = ShipmentBuilder.Build(order),
             SellingPartner = SellingPartnerBuilder.Build()
         };
 

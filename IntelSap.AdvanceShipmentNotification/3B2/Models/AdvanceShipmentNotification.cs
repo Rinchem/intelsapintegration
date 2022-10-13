@@ -89,13 +89,13 @@ public class BusinessName
 public class PartnerBusinessIdentification
 {
     [XmlElement(ElementName = "ProprietaryBusinessIdentifier")]
-	public string ProprietaryBusinessIdentifier { get; set; }
+	public string? ProprietaryBusinessIdentifier { get; set; }
 
 	[XmlElement(ElementName = "ProprietaryDomainIdentifier")]
-	public string ProprietaryDomainIdentifier { get; set; }
+	public string? ProprietaryDomainIdentifier { get; set; }
 
 	[XmlElement(ElementName = "ProprietaryIdentifierAuthority")]
-	public string ProprietaryIdentifierAuthority { get; set; }
+	public string? ProprietaryIdentifierAuthority { get; set; }
 }
 
 [XmlRoot(ElementName = "BusinessDescription")]
@@ -534,9 +534,8 @@ public class ContactName
 [XmlRoot(ElementName = "telephoneNumber")]
 public class TelephoneNumber
 {
-
-	[XmlElement(ElementName = "CommunicationsNumber")]
-	public double CommunicationsNumber { get; set; }
+    [XmlElement(ElementName = "CommunicationsNumber")]
+	public string? CommunicationsNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ContactInformation")]

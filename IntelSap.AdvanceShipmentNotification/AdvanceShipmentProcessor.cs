@@ -4,8 +4,8 @@ using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.AdvanceShipmentNotification._3B2;
-using IntelSap.AdvanceShipmentNotification.DataAccessor.Wms;
-using IntelSap.AdvanceShipmentNotification.Sender;
+using IntelSap.AdvanceShipmentNotification.WmsDataAccess;
+using IntelSap.Common.Outbound.Sender;
 using IntelSap.Common.ReservationId;
 using Serilog;
 
@@ -64,7 +64,7 @@ public class AdvanceShipmentProcessor
         {
             const string msg = "Failure to return Quickshipper orders from WMS.";
             Log.Error(e, msg);
-            _emailController.TrySendExceptionEmail(e, msg);
+            _emailController.SendExceptionEmail(e, msg);
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
             return;
         }
@@ -80,7 +80,7 @@ public class AdvanceShipmentProcessor
             {
                 _didFailuresOccur = true;
                 Log.Error(ex, ex.Message + "\n" + ex.InnerException?.StackTrace);
-                _emailController.TrySendTechnicalSupportEmail(ex.Message);
+                _emailController.SendExceptionEmail(ex, ex.Message);
                 _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
             }
         }
@@ -91,11 +91,8 @@ public class AdvanceShipmentProcessor
         // Create 3B2.
         var pipToBeSent = Pip3B2Converter.CreatePipFromOrder(order);
 
-        // Store Order# or Res# into local DB. (Depending on 3B2-type.)
-        // StoreDataToReservationIdDb(pipToBeSent); // TODO Method content StoreDataToReservationIdDb currently pasted into this method. Will fix later.
-
-        // ********
-        // TestEnvironmentOverride lets you override your current ENV settings to manually test Order#s.
+        // TestEnvironmentOverride lets you override your current ENV settings to manually test 
+        // order #'s going into local DB.
         string orderNumber;
         if (Configuration.TestEnvironmentOverride)
         {
@@ -119,48 +116,14 @@ public class AdvanceShipmentProcessor
             var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
             pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
         }
-        // *********
 
-        // Send 3B2 out to Intel.
-        Sender3B2 rnifSenderController = new(pipToBeSent, _activityBoardDbController);
-        rnifSenderController.SendOut3B2();
+        // Send to Intel.
+        IPipSender rnifSenderController = new PipSender(Configuration.PipOptions, _activityBoardDbController);
+        var serializedShipmentReceipt = Pip3B2Converter.ConvertPipToString(pipToBeSent);
+        rnifSenderController.Send(serializedShipmentReceipt);
 
         // Program finished, log final entry.
         var msg = _didFailuresOccur ? "3B2 run complete, with failures." : "Successful 3B2 run complete. No failures.";
         _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed.", msg));
     }
-
-    // private void StoreDataToReservationIdDb(Pip.Models._3B2.AdvanceShipmentNotification pip)
-    // {
-    //     try
-    //     {
-    //         // TestEnvironmentOverride lets you override your current ENV settings to manually test Order#s.
-    //         string orderNumber;
-    //         if (Configuration.TestEnvironmentOverride)
-    //         {
-    //             orderNumber = Configuration.TestOrderNumber;
-    //         }
-    //         else
-    //         {
-    //             orderNumber = pip.AdvancedShipmentNotification.Shipment.ShipmentIdentifier
-    //                 .ProprietaryReferenceIdentifier;
-    //         }
-    //
-    //         if (!_isFinal3B2)
-    //         {
-    //             Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
-    //             _reservationDbController.StoreOrderNumber(orderNumber);
-    //         }
-    //         else
-    //         {
-    //             Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
-    //             var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
-    //             // pip.AdvancedShipmentNotification = reservationNumber; // TODO Add res# to PIP.
-    //         }
-    //     }
-    //     catch (Exception e)
-    //     {
-    //         throw new ChemStarTechnicalException("Failed interaction with ReservationIdStorage database.", e);
-    //     }
-    // }
 }
