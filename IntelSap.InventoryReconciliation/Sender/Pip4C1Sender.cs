@@ -29,38 +29,15 @@ internal class Pip4C1Sender : ISender<Rnifsender>
         {
             Log.Debug("Building RNIF sender.");
             _sender = new Rnifsender();
-            _sender = BuildHeader(_sender);
             _sender = SetContent(_sender, content);
             _sender = SetSslServerAuthentication(_sender);
-            _sender = SetCertificateHandling(_sender);
-            _sender = SetEndpoint(_sender);
+            // TODO: Include Jason's general sender
             return _sender;
         }
         catch (Exception e)
         {
             throw new ChemStarTechnicalException("Failed to build RNIF sender.", e);
         }
-    }
-
-    private static Rnifsender BuildHeader(Rnifsender sender)
-    {
-        // Preamble Header
-        sender.StandardName = Configuration.StandardName;
-        sender.StandardVersion = Configuration.StandardVersion;
-
-        // Delivery Header
-        sender.SecureTransportRequired = Configuration.SecureTransportRequired;
-        sender.MessageDateTime = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
-        sender.MessageReceiverId = Configuration.MessageReceiverId;
-        sender.MessageSenderId = Configuration.MessageSenderId;
-        sender.MessageTrackingId = Configuration.MessageTrackingId + sender.MessageDateTime;
-
-        // Service Header
-        sender.ActionMessage = Configuration.ActionMessage;
-        sender.SignalMessage = Configuration.SignalMessage;
-        sender.ReplyMessage = Configuration.ReplyMessage;
-
-        return sender;
     }
 
     private static Rnifsender SetContent(Rnifsender sender, string content)
@@ -73,23 +50,6 @@ internal class Pip4C1Sender : ISender<Rnifsender>
     private static Rnifsender SetSslServerAuthentication(Rnifsender sender)
     {
         sender.OnSSLServerAuthentication += AcceptCertificate;
-        return sender;
-    }
-
-    private static Rnifsender SetCertificateHandling(Rnifsender sender)
-    {
-        // Sign the data with our private key.
-        sender.SignerCert = new Certificate(
-            CertStoreTypes.cstPFXFile,
-            Configuration.SigningCertificate,
-            Configuration.PrivateKeyPassword,
-            "*");
-        return sender;
-    }
-
-    private static Rnifsender SetEndpoint(Rnifsender sender)
-    {
-        sender.URL = Configuration.RnifEndpoint;
         return sender;
     }
 

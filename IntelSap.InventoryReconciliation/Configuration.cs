@@ -16,6 +16,10 @@ internal class Configuration
     // Email
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
 
+    // RosettaNet
+    public static readonly IConfigurationSection RosettaNetOptions =
+        Root.GetSection("RosettaNetOptions");
+
     // Database
     public static readonly string WmsConnectionString =
         Root["WmsServerOptions:ConnectionString"]
@@ -25,16 +29,16 @@ internal class Configuration
         Root["ActivityBoardOptions:ConnectionString"]
         ?? throw new Exception("Activity Board connection string is null in Configuration.");
 
-    // Api
-    public static readonly string? RnifEndpoint = Root["Api:RnifEndpoint"];
-
-    // SKU to watch for
+    // SKU to watch for in database query
     public static readonly string[] SkuList =
         Root["SkuList"]?.Split(',')
         ?? throw new Exception("List of SKUs is null in Configuration file.");
 
+    // For use while the WMS query is incomplete
+    public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:OrderLimit"]);
+
     // Timer Interval
-    public static readonly int ServerTimerInterval = Convert.ToInt32(Root["Server:TimerInterval"]);
+    public static readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
 
     // Constants
     public static readonly string? FromGlobalPartnerRoleClassificationCode =
@@ -75,25 +79,6 @@ internal class Configuration
 
     public static readonly string? RinchemDuns = Root["Pip4C1:RinchemDuns"];
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
-
-    // Rnifsender
-    public static readonly bool ActionMessage = Convert.ToBoolean(Root["ActionMessage"]);
-    public static readonly bool SignalMessage = Convert.ToBoolean(Root["SignalMessage"]);
-    public static readonly bool ReplyMessage = Convert.ToBoolean(Root["ReplyMessage"]);
-
-    public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:OrderLimit"]);
-
-    // Cert handling
-    public static readonly string? SigningCertificate = Root["Certificates:SigningCertificate"];
-    public static readonly string? PrivateKeyPassword = Root["Certificates:PrivateKeyPassword"];
-
-    // Headers
-    public static readonly string? StandardName = Root["Headers:Preamble:StandardName"];
-    public static readonly string? StandardVersion = Root["Headers:Preamble:StandardVersion"];
-    public static readonly bool SecureTransportRequired = Convert.ToBoolean(Root["Headers:Delivery:SecureTransportRequired"]);
-    public static readonly string? MessageReceiverId = Root["Headers:Delivery:MessageReceiverId"];
-    public static readonly string? MessageSenderId = Root["Headers:Delivery:MessageSenderId"];
-    public static readonly string? MessageTrackingId = Root["Headers:Delivery:MessageTrackingId"];
 
     private static IConfigurationRoot Initialize()
     {
