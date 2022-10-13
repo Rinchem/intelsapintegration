@@ -1,5 +1,5 @@
 ﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification.DataAccessor.Wms;
+using IntelSap.AdvanceShipmentNotification.WmsDataAccess;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
 

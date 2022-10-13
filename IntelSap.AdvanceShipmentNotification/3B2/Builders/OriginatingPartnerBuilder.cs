@@ -6,12 +6,12 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class OriginatingPartnerBuilder
 {
-    public static OriginatingPartner Build(WmsOrderV1 _order)
+    public static OriginatingPartner Build(WmsOrderV1 order)
     {
         // Originating Partner -> Physical Location
-        var shipToName = _order.ShipToName;
+        var shipToName = order.ShipToName;
         var intelPlantCode = AliasMapping.CheckTable(shipToName, Configuration.IntelPlantCodeTable, true);
-        var shipFromWarehouseCode = _order.ShipFromWarehouseCode;
+        var shipFromWarehouseCode = order.ShipFromWarehouseCode;
         var proprietaryLocationId = AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable, true);
 
         return new OriginatingPartner
@@ -22,12 +22,12 @@ public class OriginatingPartnerBuilder
                 {
                     BusinessDescription =
                     {
-                        BusinessName =
+                        BusinessName = new BusinessName
                         {
                             FreeFormText = ""
                         },
                         GlobalBusinessIdentifier = Configuration.RinchemDunsNumber,
-                        PartnerBusinessIdentification =
+                        PartnerBusinessIdentification = new PartnerBusinessIdentification
                         {
                             ProprietaryBusinessIdentifier = "201",
                             ProprietaryDomainIdentifier = "Movement Type",
@@ -35,7 +35,7 @@ public class OriginatingPartnerBuilder
                         }
                     },
                     GlobalPartnerClassificationCode = "Warehouser",
-                    PhysicalLocation =
+                    PhysicalLocation = new PhysicalLocation
                     {
                         GlobalLocationIdentifier = Configuration.RinchemDunsNumber + intelPlantCode,
                         PartnerLocationIdentification =
