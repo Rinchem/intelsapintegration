@@ -84,7 +84,7 @@ public class PipSender : IPipSender
         }
     }
 
-    private void UpdateSendingPipActionStatusAsUnuccessful(ActionStatus? action, Exception ex)
+    private void UpdateSendingPipActionStatusAsUnsuccessful(ActionStatus? action, Exception ex)
     {
         if (action == null) return;
         try

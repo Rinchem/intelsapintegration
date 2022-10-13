@@ -55,6 +55,10 @@ public class RnifSenderBuilder
         };
         Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
 
+        rnifSender.OnSSLServerAuthentication += BlindlyAcceptCertificate;
         return rnifSender;
     }
+
+    private static void BlindlyAcceptCertificate(object o, RnifsenderSSLServerAuthenticationEventArgs e) =>
+        e.Accept = true;
 }
