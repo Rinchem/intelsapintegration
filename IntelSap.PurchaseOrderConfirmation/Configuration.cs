@@ -29,6 +29,8 @@ internal class Configuration
     public static readonly string MessageReceiverId = Root["Headers:Delivery:MessageReceiverId"];
     public static readonly string MessageSenderId = Root["Headers:Delivery:MessageSenderId"];
     public static readonly string MessageTrackingId = Root["Headers:Delivery:MessageTrackingId"];
+    public static readonly string BusinessActivity = Root["Headers:Additional:BusinessActivity"];
+
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
 

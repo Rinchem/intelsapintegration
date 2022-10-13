@@ -8,6 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Logs\**" />
+    <EmbeddedResource Remove="Logs\**" />
+    <None Remove="Logs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ChemStarDatabaseHelper" Version="1.2.0" />
     <PackageReference Include="ChemStarEmailHelper" Version="1.2.0" />
     <PackageReference Include="ChemStarWmsDataHelper" Version="1.2.0" />
@@ -33,11 +39,6 @@
     <None Update="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="4B2\Builders\" />
-    <Folder Include="Logs\Debug\" />
   </ItemGroup>
 
   <ItemGroup>

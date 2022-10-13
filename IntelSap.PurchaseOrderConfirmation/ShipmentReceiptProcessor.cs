@@ -4,8 +4,7 @@ using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.PurchaseOrderConfirmation._4B2;
-using IntelSap.PurchaseOrderConfirmation.DataAccessor.Wms;
-using IntelSap.PurchaseOrderConfirmation.Sender;
+using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 using Serilog;
 
 namespace IntelSap.PurchaseOrderConfirmation;
@@ -20,12 +19,17 @@ public class ShipmentReceiptProcessor
 
     /// <param name="emailController">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
     /// <param name="wmsOrdersController">Used for handling the functionality in communicating with the WmsDbController.</param>
-    /// <param name="activityBoardDbController">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
+    /// <param name="activityBoardDbController">
+    ///     Used for handling access to the SQLite database containing monitoring logs of
+    ///     program execution.
+    /// </param>
     /// <param name="orderLimit"></param>
-    public ShipmentReceiptProcessor(IEmailController emailController,
+    public ShipmentReceiptProcessor(
+        IEmailController emailController,
         IWmsOrdersAccessor wmsOrdersController,
         IDbController activityBoardDbController,
-        int orderLimit)
+        int orderLimit
+    )
     {
         _emailController = emailController;
         _wmsOrdersController = wmsOrdersController;
@@ -49,7 +53,7 @@ public class ShipmentReceiptProcessor
         }
         catch (Exception e)
         {
-            const string msg = "Failure to return Quickshipper orders from WMS.";
+            const string msg = "Failure to return QuickShipper orders from WMS.";
             Log.Error(e, msg);
             _emailController.TrySendTechnicalSupportEmail(msg);
             _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
@@ -80,8 +84,8 @@ public class ShipmentReceiptProcessor
                   shipmentReceipt.ShipmentReceiptInformationResource.ShipmentIdentifier.ProprietaryReferenceIdentifier);
 
         // Send to Intel.
-        Sender4B2 rnifSenderController = new(shipmentReceipt, _activityBoardDbController);
-        rnifSenderController.SendOut4B2();
+        Pip4B2Sender rnifSenderController = new(_activityBoardDbController);
+        rnifSenderController.SendOut4B2(shipmentReceipt);
 
         // Program finished, log final entry.
         var msg = _didFailuresOccur ? "4B2 run complete, with failures." : "Successful 4B2 run complete. No failures.";
