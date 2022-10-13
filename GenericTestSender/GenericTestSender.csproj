@@ -9,6 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Logs\Debug\**" />
+    <EmbeddedResource Remove="Logs\Debug\**" />
+    <None Remove="Logs\Debug\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="appsettings.Development.json" />
     <None Remove="appsettings.json" />
     <None Remove="appsettings.Test.json" />
@@ -43,7 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Logs\Debug\" />
+    <Folder Include="Logs\" />
   </ItemGroup>
 
 </Project>
