@@ -1,32 +1,33 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.Action;
-using IntelSap.Common;
-using IntelSap.PurchaseOrderConfirmation._4B2.Models;
+using Microsoft.Extensions.Configuration;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace IntelSap.PurchaseOrderConfirmation._4B2;
+namespace IntelSap.Common.Outbound.Sender;
 
 /// <summary>
 ///     Class used to handle interactions between the RNIFSender object within the
 ///     RosettaNet library. It essentially takes in a list of 4B2 PIP objects, configures
 ///     the sender and sends them out to the awaiting party(i.e. customer).
 /// </summary>
-public class Pip4B2Sender
+public class PipSender : IPipSender
 {
+    private readonly IConfigurationSection _config;
     private readonly IDbController _activityBoardDbController;
 
-    public Pip4B2Sender(IDbController activityBoardDbController)
+    public PipSender(IConfigurationSection config, IDbController activityBoardDbController)
     {
+        _config = config;
         _activityBoardDbController = activityBoardDbController;
     }
 
-    public void SendOut4B2(ShipmentReceiptNotification shipmentReceipt)
+    public void Send(string serviceContent)
     {
         try
         {
-            var rnifSender = BuildRnifSender(shipmentReceipt);
+            var rnifSender = RnifSenderBuilder.Build(_config, serviceContent);
 
             var action = CreateSendingPipActionStatus(rnifSender);
             try
@@ -44,49 +45,6 @@ public class Pip4B2Sender
         {
             throw new ChemStarTechnicalException("Failed to successfully send out 4B2.", e);
         }
-    }
-
-    /// <summary>
-    ///     In order to send out notifications you must configure the headers
-    ///     for the RNIF transfer and attach the PIP as a string to the ServiceContent property.
-    /// </summary>
-    private static Rnifsender BuildRnifSender(ShipmentReceiptNotification shipmentReceipt)
-    {
-        Log.Information("Configuring RnifSender to send 4B2 Shipment Receipt for order " +
-                        $"{shipmentReceipt.ThisDocumentIdentifier.ProprietaryDocumentIdentifier}");
-
-        var now = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
-        var rnifSender = new Rnifsender
-        {
-            ResponseType = RnifsenderResponseTypes.rtAsync,
-            // Preamble Header
-            StandardName = Configuration.StandardName,
-            StandardVersion = Configuration.StandardVersion,
-            // Delivery Header
-            SecureTransportRequired = Configuration.SecureTransportRequired,
-            MessageDateTime = now,
-            MessageReceiverId = Configuration.MessageReceiverId,
-            MessageSenderId = Configuration.MessageSenderId,
-            MessageTrackingId = Configuration.MessageTrackingId + now,
-            // Service Header
-            ActionMessage = true,
-            SignalMessage = false,
-            ReplyMessage = false,
-            //Additional
-            BusinessActivity = Configuration.BusinessActivity,
-            // Sign the data.
-            SignerCert = new Certificate(CertStoreTypes.cstPFXFile,
-                Configuration.RinchemCertificateWithKey,
-                Configuration.PrivateKeyPassword,
-                "*"),
-            // Assign customer endpoint.
-            URL = Configuration.IntelApiConnection,
-            // Attach 4B2 as payload.
-            ServiceContent = Pip4B2Converter.ConvertPipToString(shipmentReceipt)
-        };
-        Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
-
-        return rnifSender;
     }
 
     private static void SendRnifRequest(Rnifsender rnifSender)
@@ -111,8 +69,9 @@ public class Pip4B2Sender
         }
     }
 
-    private void UpdateSendingPipActionStatusAsSuccessful(ActionStatus action)
+    private void UpdateSendingPipActionStatusAsSuccessful(ActionStatus? action)
     {
+        if (action == null) return;
         try
         {
             Log.Debug("Updating action status as successful.");
@@ -125,8 +84,9 @@ public class Pip4B2Sender
         }
     }
 
-    private void UpdateSendingPipActionStatusAsUnuccessful(ActionStatus action, Exception ex)
+    private void UpdateSendingPipActionStatusAsUnuccessful(ActionStatus? action, Exception ex)
     {
+        if (action == null) return;
         try
         {
             Log.Debug("Updating action status as unsuccessful.");

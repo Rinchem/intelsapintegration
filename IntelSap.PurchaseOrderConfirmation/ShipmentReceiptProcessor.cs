@@ -3,6 +3,7 @@ using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
+using IntelSap.Common.Outbound.Sender;
 using IntelSap.PurchaseOrderConfirmation._4B2;
 using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 using Serilog;
@@ -84,8 +85,9 @@ public class ShipmentReceiptProcessor
                   shipmentReceipt.ShipmentReceiptInformationResource.ShipmentIdentifier.ProprietaryReferenceIdentifier);
 
         // Send to Intel.
-        Pip4B2Sender rnifSenderController = new(_activityBoardDbController);
-        rnifSenderController.SendOut4B2(shipmentReceipt);
+        IPipSender rnifSenderController = new PipSender(Configuration.PipOptions, _activityBoardDbController);
+        var serializedShipmentReceipt = Pip4B2Converter.ConvertPipToString(shipmentReceipt);
+        rnifSenderController.Send(serializedShipmentReceipt);
 
         // Program finished, log final entry.
         var msg = _didFailuresOccur ? "4B2 run complete, with failures." : "Successful 4B2 run complete. No failures.";
