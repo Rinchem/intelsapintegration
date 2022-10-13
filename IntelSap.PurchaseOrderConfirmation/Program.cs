@@ -1,7 +1,7 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using IntelSap.PurchaseOrderConfirmation.DataAccessor.Wms;
+using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Serilog.Events;

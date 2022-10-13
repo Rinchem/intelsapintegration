@@ -50,7 +50,7 @@ public class ContactName
 public class TelephoneNumber
 {
     [XmlElement(ElementName = "CommunicationsNumber")]
-	public int CommunicationsNumber { get; set; }
+    public string? CommunicationsNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ContactInformation")]
@@ -159,7 +159,7 @@ public class ContainerTotalCount
 public class FreightReference
 {
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-	public double ProprietaryDocumentIdentifier { get; set; }
+    public string? ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "receiptDate")]
@@ -387,10 +387,10 @@ public class PartnerProductIdentification
     [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
 	public string GlobalPartnerClassificationCode { get; set; }
 
-	[XmlElement(ElementName = "ProprietaryProductIdentifier")]
-	public string ProprietaryProductIdentifier { get; set; }
+    [XmlElement(ElementName = "ProprietaryProductIdentifier")]
+    public string? ProprietaryProductIdentifier { get; set; }
 
-	[XmlElement(ElementName = "revisionIdentifier")]
+    [XmlElement(ElementName = "revisionIdentifier")]
 	public RevisionIdentifier RevisionIdentifier { get; set; }
 }
 
@@ -505,9 +505,9 @@ public class PartnerBusinessIdentification
     }
 
     [XmlElement(ElementName = "ProprietaryBusinessIdentifier")]
-	public string ProprietaryBusinessIdentifier { get; set; }
+    public string? ProprietaryBusinessIdentifier { get; set; }
 
-	[XmlElement(ElementName = "ProprietaryDomainIdentifier")]
+    [XmlElement(ElementName = "ProprietaryDomainIdentifier")]
 	public string ProprietaryDomainIdentifier { get; set; }
 }
 
@@ -608,7 +608,7 @@ public class ThisDocumentIdentifier
     }
 
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-	public string ProprietaryDocumentIdentifier { get; set; }
+    public string? ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "toRole")]

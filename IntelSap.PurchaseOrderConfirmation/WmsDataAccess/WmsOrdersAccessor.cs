@@ -3,10 +3,10 @@ using ChemStarWmsDataHelper.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-namespace IntelSap.PurchaseOrderConfirmation.DataAccessor.Wms;
+namespace IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 
 /// <summary>
-/// Handles the interactions between the WMS database and the program.
+///     Handles the interactions between the WMS database and the program.
 /// </summary>
 internal class WmsOrdersAccessor : IWmsOrdersAccessor
 {
@@ -19,7 +19,7 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
     }
 
     /// <summary>
-    /// Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
+    ///     Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
     /// </summary>
     /// <param name="orderLimit">Limits the amount of orders returned. i.e. set to 1 or 2 during testing.</param>
     /// <returns>List of Wms Orders</returns>
