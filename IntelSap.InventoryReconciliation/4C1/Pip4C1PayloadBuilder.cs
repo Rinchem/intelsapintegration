@@ -67,9 +67,9 @@ internal static class Pip4C1PayloadBuilder
                 GlobalProductUnitOfMeasureCode = i.GlobalProductionUnitOfMeasureCode,
                 InventoryLocation =
                 {
-                    PartnerDescription =
+                    LineItemPartnerDescription =
                     {
-                        BusinessDescription =
+                        LineItemBusinessDescription =
                         {
                             BusinessName = {FreeFormText = ""}, // TODO: Rinchem constant
                             PartnerBusinessIdentification = new List<PartnerBusinessIdentification>

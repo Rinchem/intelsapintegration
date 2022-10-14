@@ -1,90 +1,59 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
+using IntelSap.InventoryReconciliation;
 using Serilog;
 using Serilog.Events;
 
-namespace IntelSap.InventoryReconciliation;
+IEmailController emailController = new EmailController(Configuration.EmailOptions);
 
-internal class Program
+var loggerSetupFailed = TrySetupLogger();
+if (loggerSetupFailed) return;
+
+try
 {
-    // ReSharper disable once NotAccessedField.Local
-#pragma warning disable IDE0052 // Remove unread private members
-    private static Timer? _timer; // Protects this object from the garbage collector.
-#pragma warning restore IDE0052 // Remove unread private members
+    Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
+    Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
+    var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(emailController);
+    inventoryReconciliationService.ProcessPayload();
+}
+catch (ChemStarTechnicalException e)
+{
+    const string message = "Program ended prematurely, see logs for details.";
+    Log.Error(e, message);
+    emailController.TrySendExceptionEmail(e, message);
+}
+catch (Exception e)
+{
+    const string message = "Unhandled exception encountered.";
+    Log.Error(e, message);
+    emailController.TrySendExceptionEmail(e, message);
+}
 
-    private static readonly IEmailController EmailController =
-        new EmailController(Configuration.EmailOptions);
-
-    private static void Main()
+static bool TrySetupLogger()
+{
+    try
     {
-        var loggerSetupFailed = TrySetupLogger();
-        if (loggerSetupFailed) return;
-
-        try
+        if (Configuration.DebugLogsFilePath == null || Configuration.LogsFilePath == null)
         {
-            Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
-
-            _timer = new Timer(TimerCallback, null, 0, Configuration.TimerInterval);
-            Console.ReadLine();
-        }
-        catch (ChemStarTechnicalException e)
-        {
-            const string message = "Program ended prematurely, see logs for details.";
-            Log.Error(e, message);
-            EmailController.TrySendExceptionEmail(e, message);
-        }
-        catch (Exception e)
-        {
-            const string message = "Unhandled exception encountered.";
-            Log.Error(e, message);
-            EmailController.TrySendExceptionEmail(e, message);
-        }
-    }
-
-    private static void TimerCallback(object? o)
-    {
-        Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
-        try
-        {
-            var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(EmailController);
-            inventoryReconciliationService.ProcessPayload();
-        }
-        catch (Exception e)
-        {
-            Log.Error($"Error Message: {e.Message}");
-            Log.Error($"Stack Trace: {e.StackTrace}");
-            EmailController.TrySendExceptionEmail(
-                e, "Something went wrong in the timer callback.");
-        }
-    }
-
-    private static bool TrySetupLogger()
-    {
-        try
-        {
-            if (Configuration.DebugLogsFilePath == null || Configuration.LogsFilePath == null)
-            {
-                Console.WriteLine(
-                    "Logger initialization failed. One of the log file paths is null.");
-                return true;
-            }
-
-            Log.Logger = new LoggerConfiguration()
-                .MinimumLevel.Debug()
-                .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5,
-                    rollingInterval: RollingInterval.Day)
-                .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information,
-                    retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
-                .WriteTo.Console(LogEventLevel.Debug)
-                .CreateLogger();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(
-                $@"Logger initialization failed. Program stopped. {e.Message} {e.StackTrace}");
+            Console.WriteLine("Logger initialization failed. One of the log file paths is null.");
             return true;
         }
 
-        return false;
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5,
+                rollingInterval: RollingInterval.Day)
+            .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information,
+                retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
+            .WriteTo.Console(LogEventLevel.Debug)
+            .CreateLogger();
     }
+    catch (Exception e)
+    {
+        Console.WriteLine(
+            $@"Logger initialization failed. Program stopped. {e.Message} {e.StackTrace}");
+        return true;
+    }
+
+    return false;
 }

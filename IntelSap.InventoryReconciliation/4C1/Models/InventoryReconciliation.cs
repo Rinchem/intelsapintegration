@@ -2,7 +2,7 @@
 
 namespace IntelSap.InventoryReconciliation._4C1.Models;
 
-[XmlRoot(ElementName = "Pip4C1InventoryReconciliation")]
+[XmlRoot(ElementName = "Pip4C1InventoryReportNotification")]
 public class InventoryReconciliation
 {
     public override string ToString() => this.ToStringFromPayload();
@@ -52,15 +52,6 @@ public class BusinessName
     public string FreeFormText { get; set; }
 }
 
-[XmlRoot(ElementName = "facsimileNumber")]
-public class FacsimileNumber
-{
-    public FacsimileNumber() => CommunicationsNumber = "";
-
-    [XmlElement(ElementName = "CommunicationsNumber")]
-    public string CommunicationsNumber { get; set; }
-}
-
 [XmlRoot(ElementName = "telephoneNumber")]
 public class TelephoneNumber
 {
@@ -77,7 +68,6 @@ public class ContactInformation
     {
         ContactName = new ContactName();
         EmailAddress = "";
-        FacsimileNumber = new FacsimileNumber();
         TelephoneNumber = new TelephoneNumber();
     }
 
@@ -86,9 +76,6 @@ public class ContactInformation
 
     [XmlElement(ElementName = "EmailAddress")]
     public string EmailAddress { get; set; }
-
-    [XmlElement(ElementName = "facsimileNumber")]
-    public FacsimileNumber FacsimileNumber { get; set; }
 
     [XmlElement(ElementName = "telephoneNumber")]
     public TelephoneNumber TelephoneNumber { get; set; }
@@ -99,20 +86,28 @@ public class BusinessDescription
 {
     public BusinessDescription()
     {
-        BusinessName = new BusinessName();
         GlobalBusinessIdentifier = "";
         GlobalSupplyChainCode = "";
-        PartnerBusinessIdentification = new List<PartnerBusinessIdentification>();
     }
-
-    [XmlElement(ElementName = "businessName")]
-    public BusinessName BusinessName { get; set; }
 
     [XmlElement(ElementName = "GlobalBusinessIdentifier")]
     public string? GlobalBusinessIdentifier { get; set; }
 
     [XmlElement(ElementName = "GlobalSupplyChainCode")]
     public string? GlobalSupplyChainCode { get; set; }
+}
+
+[XmlRoot(ElementName = "BusinessDescription")]
+public class LineItemBusinessDescription
+{
+    public LineItemBusinessDescription()
+    {
+        BusinessName = new BusinessName();
+        PartnerBusinessIdentification = new List<PartnerBusinessIdentification>();
+    }
+
+    [XmlElement(ElementName = "businessName")]
+    public BusinessName BusinessName { get; set; }
 
     [XmlElement(ElementName = "PartnerBusinessIdentification")]
     public List<PartnerBusinessIdentification> PartnerBusinessIdentification { get; set; }
@@ -125,7 +120,6 @@ public class PartnerDescription
     {
         BusinessDescription = new BusinessDescription();
         GlobalPartnerClassificationCode = "";
-        PhysicalLocation = "";
     }
 
     [XmlElement(ElementName = "BusinessDescription")]
@@ -133,9 +127,26 @@ public class PartnerDescription
 
     [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
     public string? GlobalPartnerClassificationCode { get; set; }
+}
+
+[XmlRoot(ElementName = "PartnerDescription")]
+public class LineItemPartnerDescription
+{
+    public LineItemPartnerDescription()
+    {
+        LineItemBusinessDescription = new LineItemBusinessDescription();
+        GlobalPartnerClassificationCode = "";
+        PhysicalLocation = new PhysicalLocation();
+    }
+
+    [XmlElement(ElementName = "BusinessDescription")]
+    public LineItemBusinessDescription LineItemBusinessDescription { get; set; }
+
+    [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
+    public string? GlobalPartnerClassificationCode { get; set; }
 
     [XmlElement(ElementName = "PhysicalLocation")]
-    public string PhysicalLocation { get; set; }
+    public PhysicalLocation PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]
@@ -268,13 +279,37 @@ public class IntraCompanyTransfer
     public InTransitTo InTransitTo { get; set; }
 }
 
+public class PhysicalLocation
+{
+    public PhysicalLocation() =>
+        PartnerLocationIdentification = new PartnerLocationIdentification();
+
+    [XmlElement(ElementName = "PartnerLocationIdentification")]
+    public PartnerLocationIdentification PartnerLocationIdentification;
+}
+
+public class PartnerLocationIdentification
+{
+    public PartnerLocationIdentification()
+    {
+        ProprietaryDomainIdentifier = "";
+        ProprietaryLocationIdentifier = "";
+    }
+
+    [XmlElement(ElementName = "ProprietaryDomainIdentifier")]
+    public string ProprietaryDomainIdentifier;
+
+    [XmlElement(ElementName = "ProprietaryLocationIdentifier")]
+    public string ProprietaryLocationIdentifier;
+}
+
 [XmlRoot(ElementName = "inventoryLocation")]
 public class InventoryLocation
 {
-    public InventoryLocation() => PartnerDescription = new PartnerDescription();
+    public InventoryLocation() => LineItemPartnerDescription = new LineItemPartnerDescription();
 
     [XmlElement(ElementName = "PartnerDescription")]
-    public PartnerDescription PartnerDescription { get; set; }
+    public LineItemPartnerDescription LineItemPartnerDescription { get; set; }
 }
 
 [XmlRoot(ElementName = "inventoryOwner")]
@@ -347,7 +382,7 @@ public class PartnerProductIdentification
     [XmlElement(ElementName = "ProprietaryProductIdentifier")]
     public string ProprietaryProductIdentifier { get; set; }
 
-    [XmlElement(ElementName = "RevisionIdentifier")]
+    [XmlElement(ElementName = "revisionIdentifier")]
     public RevisionIdentifier RevisionIdentifier { get; set; }
 }
 
@@ -375,29 +410,17 @@ public class InventoryReportLineItem
 {
     public InventoryReportLineItem()
     {
-        DocumentReference = new DocumentReference();
         GlobalProductUnitOfMeasureCode = "";
-        IntraCompanyTransfer = new IntraCompanyTransfer();
         InventoryLocation = new InventoryLocation();
-        InventoryOwner = new InventoryOwner();
         InventoryProductQuantity = new InventoryProductQuantity();
         ProductIdentification = new ProductIdentification();
     }
 
-    [XmlElement(ElementName = "DocumentReference")]
-    public DocumentReference DocumentReference { get; set; }
-
     [XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
     public string GlobalProductUnitOfMeasureCode { get; set; }
 
-    [XmlElement(ElementName = "IntraCompanyTransfer")]
-    public IntraCompanyTransfer IntraCompanyTransfer { get; set; }
-
     [XmlElement(ElementName = "inventoryLocation")]
     public InventoryLocation InventoryLocation { get; set; }
-
-    [XmlElement(ElementName = "inventoryOwner")]
-    public InventoryOwner InventoryOwner { get; set; }
 
     [XmlElement(ElementName = "InventoryProductQuantity")]
     public InventoryProductQuantity InventoryProductQuantity { get; set; }

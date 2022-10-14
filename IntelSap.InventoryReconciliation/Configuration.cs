@@ -37,9 +37,6 @@ internal class Configuration
     // For use while the WMS query is incomplete
     public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:InventoryLimit"]);
 
-    // Timer Interval
-    public static readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
-
     // Constants
     public static readonly string? FromGlobalPartnerRoleClassificationCode =
         Root["Pip4C1:FromGlobalPartnerRoleClassificationCode"];
