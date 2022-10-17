@@ -51,6 +51,9 @@ public class PipSender : IPipSender
     {
         Log.Debug($"Posting RNIF message to CustomerURL: {rnifSender.URL}");
         rnifSender.Post();
+
+        Log.Debug("RequestHeaders: \n" + rnifSender.Config("RequestHeaders") + "\n");
+        Log.Debug("RequestBody: \n" + rnifSender.Config("RequestBody") + "\n");
     }
 
     private ActionStatus? CreateSendingPipActionStatus(Rnifsender rnifSender)

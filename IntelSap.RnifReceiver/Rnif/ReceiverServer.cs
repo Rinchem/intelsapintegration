@@ -28,6 +28,7 @@ public class ReceiverServer
         try
         {
             ParseInMessage();
+            if (IsMessageAcknowledgement()) return;
             HandleResponse();
             SetPipType();
             rnifSender = SenderBuilder.Build(_rnifReceiver);
@@ -56,6 +57,16 @@ public class ReceiverServer
             Log.Error(e, msg);
             _emailController.SendExceptionEmail(e, msg + "\n" + e.StackTrace);
         }
+    }
+
+    private bool IsMessageAcknowledgement()
+    {
+        if (!_rnifReceiver.SignalCode.Contains("Acknowledgement")) 
+            return false;
+
+        Log.Debug("Acknowledgment received.");
+        return true;
+
     }
 
     private void HandleResponse()
@@ -87,6 +98,7 @@ public class ReceiverServer
                     MessageSenderId = _rnifReceiver.MessageSenderId,
                     MessageTrackingId = _rnifReceiver.MessageTrackingId,
                     // service header
+                    ResponseType = RnifsenderResponseTypes.rtAsync,
                     ReplyMessage = true,
                     SignalMessage = true,
                     SignalCode = signalCode,
@@ -103,6 +115,9 @@ public class ReceiverServer
                 Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
                 rnifSender.OnSSLServerAuthentication += AcceptCertificate;
                 rnifSender.Post();
+
+                Log.Debug("RequestHeaders: \n" + rnifSender.Config("RequestHeaders") + "\n");
+                Log.Debug("RequestBody: \n" + rnifSender.Config("RequestBody") + "\n");
 
                 break;
             }
@@ -143,7 +158,10 @@ public class ReceiverServer
 
                 _rnifReceiver.SendResponse();
 
-                break;
+                Log.Debug("RequestHeaders: \n" + _rnifReceiver.Config("RequestHeaders") + "\n");
+                Log.Debug("RequestBody: \n" + _rnifReceiver.Config("RequestBody") + "\n");
+
+                    break;
             }
             default:
                 throw new ArgumentOutOfRangeException();
