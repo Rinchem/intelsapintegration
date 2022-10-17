@@ -1,6 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
+using IntelSap.WasteUpdate.Request;
 using Microsoft.AspNetCore.Mvc;
+using nsoftware.IPWorksEDI;
 using Serilog;
 
 namespace IntelSap.WasteUpdate.Controllers;
@@ -20,8 +22,9 @@ public class WasteUpdateController : ControllerBase
         try
         {
             var wasteUpdateService = Inbound4C1ServiceBuilder
-                .Build4C1Controller(emailController, HttpContext);
-            wasteUpdateService.ProcessRequest();
+                .Build4C1Controller(emailController);
+            var wasteRequest = new Request4C1(new Rnifreceiver(HttpContext));
+            wasteUpdateService.ProcessRequest(wasteRequest);
         }
         catch (ChemStarTechnicalException e)
         {
