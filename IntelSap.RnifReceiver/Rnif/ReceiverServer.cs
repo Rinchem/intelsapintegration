@@ -183,7 +183,7 @@ public class ReceiverServer
     }
 
     /// <summary>
-    /// Parse in the request to identify PIP-type.
+    ///     Parse in the request to identify PIP-type.
     /// </summary>
     private void ParseInMessage()
     {

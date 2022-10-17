@@ -244,10 +244,13 @@ public class ProductIdentification
 [XmlRoot(ElementName = "productLineItemNumber")]
 public class ProductLineItemNumber
 {
-    public ProductLineItemNumber() => LineNumber = 0;
+    public ProductLineItemNumber()
+    {
+        LineNumber = "";
+    }
 
     [XmlElement(ElementName = "LineNumber")]
-    public int LineNumber { get; set; }
+    public string LineNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "currentDeliveryDate")]
@@ -280,10 +283,13 @@ public class RemainingQuantity
 [XmlRoot(ElementName = "productSubLineItemNumber")]
 public class ProductSubLineItemNumber
 {
-    public ProductSubLineItemNumber() => LineNumber = 0;
+    public ProductSubLineItemNumber()
+    {
+        LineNumber = "";
+    }
 
     [XmlElement(ElementName = "LineNumber")]
-    public int LineNumber { get; set; }
+    public string LineNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ProductSubLineItem")]
@@ -404,7 +410,7 @@ public class ProductLineItem
         OrderQuantity = new OrderQuantity();
         ProductIdentification = new ProductIdentification();
         ProductLineItemNumber = new ProductLineItemNumber();
-        ProductSubLineItem = new ProductSubLineItem();
+        ProductSubLineItem = new List<ProductSubLineItem>();
         PurchaseOrderReference = new PurchaseOrderReference();
         ShipTo = new ShipTo();
     }
@@ -431,7 +437,7 @@ public class ProductLineItem
     public ProductLineItemNumber ProductLineItemNumber { get; set; }
 
     [XmlElement(ElementName = "ProductSubLineItem")]
-    public ProductSubLineItem ProductSubLineItem { get; set; }
+    public List<ProductSubLineItem> ProductSubLineItem { get; set; }
 
     [XmlElement(ElementName = "PurchaseOrderReference")]
     public PurchaseOrderReference PurchaseOrderReference { get; set; }
@@ -482,7 +488,7 @@ public class PurchaseOrderInformation
     {
         GlobalHeaderStatusCode = "";
         GlobalPurchaseOrderTypeCode = "";
-        ProductLineItem = new ProductLineItem();
+        ProductLineItem = new List<ProductLineItem>();
         PurchaseOrderDate = new PurchaseOrderDate();
         PurchaseOrderIdentifier = new PurchaseOrderIdentifier();
         ShipTo = new ShipTo();
@@ -496,7 +502,7 @@ public class PurchaseOrderInformation
     public string GlobalPurchaseOrderTypeCode { get; set; }
 
     [XmlElement(ElementName = "ProductLineItem")]
-    public ProductLineItem ProductLineItem { get; set; }
+    public List<ProductLineItem> ProductLineItem { get; set; }
 
     [XmlElement(ElementName = "purchaseOrderDate")]
     public PurchaseOrderDate PurchaseOrderDate { get; set; }

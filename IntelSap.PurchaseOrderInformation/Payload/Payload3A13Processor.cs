@@ -1,43 +1,75 @@
 ﻿using ChemStarCommon.Exceptions;
-using ChemStarCoreApiHelper.EasyLinkImplementation;
+using ChemStarCommon.ExtensionMethods;
+using ChemStarCoreApiHelper;
+using ChemStarCoreApiHelper.Payloads.MovementOrders.v1;
+using ChemStarEmailHelper;
 using IntelSap.Common.Inbound;
-using IntelSap.PurchaseOrderInformation.Domain;
-using Microsoft.IdentityModel.Tokens;
+using IntelSap.PurchaseOrderInformation._3A13.Models;
 using Serilog;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
-public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderEntity>
+public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationNotification>
 {
-    private readonly EasyLinkMovementOrderController _movementController;
+    private readonly IMovementOrderController _movementController;
+    private readonly IEmailController _emailController;
 
-    public Payload3A13Processor(EasyLinkMovementOrderController movementController)
+    public Payload3A13Processor(IMovementOrderController movementController, IEmailController emailController)
     {
         _movementController = movementController;
+        _emailController = emailController;
     }
 
-    public bool ProcessPayload(PurchaseOrderEntity payload)
+    public bool ProcessPayload(PurchaseOrderInformationNotification payload)
+    {
+        var movementOrders = BuildMovementOrders(payload);
+        SubmitMovementOrders(movementOrders);
+        return true;
+    }
+
+    private static List<MovementOrderV1> BuildMovementOrders(PurchaseOrderInformationNotification payload)
     {
         try
         {
-            var movementOrders = Pip3A13MovementOrderBuilder.BuildOrders(payload);
-
-            Log.Debug("Upserting orders.");
-            var responses = movementOrders.Select(
-                order => _movementController.UpsertMovementOrderV1(order));
-
-            var failedOrders = responses.Filter(r => r.IsSuccessful == false).ToArray();
-            if (failedOrders.IsNullOrEmpty()) return true;
-            var unsuccessfulOrderMessage = failedOrders.Aggregate("Failed orders:",
-                (current, failedOrder)
-                    => current + $"\nID: {failedOrder.MovementOrderId};"
-                               + $"Status: {failedOrder.Status};"
-                               + $"Details: {failedOrder.StatusDetails}");
-            throw new ChemStarTechnicalException(unsuccessfulOrderMessage);
+            Log.Debug("Building movement orders.");
+            return Pip3A13MovementOrderBuilder.BuildOrders(payload);
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Failed to build and send MovementOrder(s).", e);
+            throw new ChemStarTechnicalException("Failed to build MovementOrder(s).", e);
+        }
+    }
+
+    private void SubmitMovementOrders(List<MovementOrderV1> movementOrders)
+    {
+        try
+        {
+            Log.Debug($"Upserting {movementOrders.Count} orders.");
+            movementOrders.ForEach(SubmitMovementOrder);
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to submit MovementOrder(s).", e);
+        }
+    }
+
+    public void SubmitMovementOrder(MovementOrderV1 order)
+    {
+        try
+        {
+            Log.Debug($"Upserting order {order.ReferenceId}.");
+            var result = _movementController.UpsertMovementOrderV1(order);
+            Log.Debug($"Order {order.ReferenceId} received response {result.Serialize()}");
+            if (!result.IsSuccessful)
+                _emailController.SendDataSupportEmail(
+                    $"Order {order.ReferenceId} received status {result.Status}.\n\nStatus:{result.Status}\nStatus Details:{result.StatusDetails}\nPayload:{order.SerializePretty()}",
+                    $"Order {order.ReferenceId} Failed");
+        }
+        catch (Exception ex)
+        {
+            var message = $"Failed to submit order {order.ReferenceId}";
+            Log.Error(ex, message);
+            _emailController.TrySendExceptionEmail(ex, message, order.SerializePretty());
         }
     }
 }

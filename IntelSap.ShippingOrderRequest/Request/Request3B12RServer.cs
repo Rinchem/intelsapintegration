@@ -37,8 +37,8 @@ public class Request3B12RServer
     }
 
     /// <summary>
-    /// Parse in the Rnif request. Turn the service content into a PIP object.
-    /// Update local DB, and then send response message.
+    ///     Parse in the Rnif request. Turn the service content into a PIP object.
+    ///     Update local DB, and then send response message.
     /// </summary>
     public void ProcessRequest()
     {

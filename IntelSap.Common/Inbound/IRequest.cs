@@ -4,7 +4,7 @@ public interface IRequest
 {
     public string Parse();
 
-    public string BuildResponse();
+    //public string BuildResponse();
 
-    public string SendResponse();
+    //public string SendResponse();
 }
