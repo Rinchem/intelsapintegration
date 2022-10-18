@@ -4,19 +4,22 @@ using Serilog;
 
 namespace IntelSap.Common.ReservationId;
 
-public class ReservationIdDbController : IReservationIdDbController
+public class ReservationIdDb : IReservationIdDb
 {
     private readonly string _dbConnectionString;
 
-    public ReservationIdDbController(string dbConnectionString)
+    public ReservationIdDb(string dbConnectionString)
     {
         _dbConnectionString = dbConnectionString;
     }
 
     /// <summary>
     /// When 3B12R runs, it will store reservation id onto records with a matching order #.
+    /// There should always be a matching order #, and only 1 record should return.
+    /// An exception notification will be thrown when an attempt to add a reservationId
+    /// to a record with an already existing Id is encountered.
     /// </summary>>
-    public void StoreReservationId(string orderNumber, string reservationNumber)
+    public void StoreReservationId(string orderNumber, string reservationId)
     {
         try
         {
@@ -27,7 +30,7 @@ public class ReservationIdDbController : IReservationIdDbController
             if (!matchingRecords.Any())
             {
                 throw new ChemStarTechnicalException(
-                    "Error. Order number does not exist in ReservationIdStorage database.");
+                    "Error. Order number does not exist in ReservationId database.");
             }
 
             switch (matchingRecords.Count)
@@ -35,7 +38,7 @@ public class ReservationIdDbController : IReservationIdDbController
                 // Multiple Orders exist -> throw exception and notify.
                 case > 2:
                     throw new ChemStarTechnicalException(
-                        "Error. Order number found on multiple records in ReservationIdStorage database.");
+                        "Error. Order number found on multiple records in ReservationId database.");
                 // Single order exists -> Update to add ReservationId.
                 case 1:
                     {
@@ -45,7 +48,7 @@ public class ReservationIdDbController : IReservationIdDbController
                                 "Error. ReservationId already exists for this record.");
 
                         using var dbContext = new ReservationIdDbContext(_dbConnectionString);
-                        matchingRecords.First().ReservationNumber = reservationNumber;
+                        matchingRecords.First().ReservationNumber = reservationId;
                         dbContext.Update(matchingRecords.First());
                         dbContext.SaveChanges();
                         break;
@@ -58,7 +61,7 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Failed to save ReservationId into the ReservationIdStorage database.", e);
+            throw new ChemStarTechnicalException("Failed to save ReservationId into the ReservationId database.", e);
         }
     }
 
@@ -70,7 +73,7 @@ public class ReservationIdDbController : IReservationIdDbController
         // Order already exists -> crash.
         if (FindMatchingRecord(orderNumber).Any())
         {
-            throw new ChemStarTechnicalException("Error. Order number already exists in ReservationIdStorage database.");
+            throw new ChemStarTechnicalException("Error. Order number already exists in ReservationId database.");
         }
 
         // No order found -> create new record.
@@ -110,7 +113,7 @@ public class ReservationIdDbController : IReservationIdDbController
     /// </summary>
     /// <param name="orderNumber"></param>
     /// <returns></returns>
-    public string RetrieveReservationNumber(string orderNumber)
+    public string RetrieveReservationId(string orderNumber)
     {
         try
         {
@@ -126,7 +129,7 @@ public class ReservationIdDbController : IReservationIdDbController
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.", e);
+            throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationId database.", e);
         }
     }
 }

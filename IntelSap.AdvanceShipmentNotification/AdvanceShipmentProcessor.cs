@@ -1,4 +1,5 @@
-﻿using ChemStarCommon.Exceptions;
+﻿using System.Text;
+using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
@@ -20,7 +21,7 @@ public class AdvanceShipmentProcessor
     private readonly IWmsOrdersAccessor _wmsOrdersController;
     private readonly IDbController _activityBoardDbController;
     private readonly bool _isFinal3B2;
-    private readonly IReservationIdDbController _reservationDbController;
+    private readonly IReservationIdDb _reservationDb;
     private readonly int _orderLimit;
     private bool _didFailuresOccur;
 
@@ -28,20 +29,20 @@ public class AdvanceShipmentProcessor
     /// <param name="wmsOrdersController">Used for handling the functionality in communicating with the WmsDbController.</param>
     /// <param name="activityBoardDbController">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
     /// <param name="isFinal3B2">Boolean detailing whether this program is being run as an Initial or Final run of a 3B2 processing.</param>
-    /// <param name="reservationDbController">Used for handling access to the SQLite database containing access to the ReservationIdStorage table.</param>
+    /// <param name="reservationDb">Used for handling access to the SQLite database containing access to the ReservationIdStorage table.</param>
     /// <param name="orderLimit"></param>
     public AdvanceShipmentProcessor(IEmailController emailController,
         IWmsOrdersAccessor wmsOrdersController,
         IDbController activityBoardDbController,
         bool isFinal3B2,
-        IReservationIdDbController reservationDbController,
+        IReservationIdDb reservationDb,
         int orderLimit)
     {
         _emailController = emailController;
         _wmsOrdersController = wmsOrdersController;
         _activityBoardDbController = activityBoardDbController;
         _isFinal3B2 = isFinal3B2;
-        _reservationDbController = reservationDbController;
+        _reservationDb = reservationDb;
         _orderLimit = orderLimit;
     }
 
@@ -108,18 +109,30 @@ public class AdvanceShipmentProcessor
         if (!_isFinal3B2)
         {
             Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
-            _reservationDbController.StoreOrderNumber(orderNumber);
+            _reservationDb.StoreOrderNumber(orderNumber);
         }
         else
         {
             Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
-            var reservationNumber = _reservationDbController.RetrieveReservationNumber(orderNumber);
+            var reservationNumber = _reservationDb.RetrieveReservationId(orderNumber);
             pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
         }
 
         // Send to Intel.
         IPipSender rnifSenderController = new PipSender(Configuration.PipOptions, _activityBoardDbController);
-        var serializedShipmentReceipt = Pip3B2Converter.ConvertPipToString(pipToBeSent);
+
+        string serializedShipmentReceipt;
+        if (Configuration.ServiceContentOverride)
+        {
+            Log.Debug("Overriding Service Content.");
+            serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
+        }
+        else
+        {
+            Log.Debug("Normal Service Content.");
+            serializedShipmentReceipt = Pip3B2Converter.ConvertPipToString(pipToBeSent);
+        }
+
         rnifSenderController.Send(serializedShipmentReceipt);
 
         // Program finished, log final entry.

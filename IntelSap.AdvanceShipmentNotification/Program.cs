@@ -47,7 +47,7 @@ internal class Program
             var activityBoardDbController = SetupActivityBoardDbController();
 
             // Configure connection to ReservationId database.
-            IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
+            IReservationIdDb reservationDb = new ReservationIdDb(Configuration.ReservationIdStorageConnection);
 
             // Configure connection to Wms database.
             IWmsOrdersAccessor wmsDbController = new WmsOrdersAccessor(Configuration.WmsConnection, Configuration.IsFinal3B2);
@@ -60,7 +60,7 @@ internal class Program
                 wmsDbController,
                 activityBoardDbController,
                 Configuration.IsFinal3B2,
-                reservationDbController,
+                reservationDb,
                 Configuration.OrderLimit);
 
             shipmentNotificationController.Start();
