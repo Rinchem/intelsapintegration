@@ -37,6 +37,10 @@ internal class Configuration
         Root["ActivityBoardOptions:ConnectionString"]
         ?? throw new Exception("Activity Board connection string is null in Configuration.");
 
+    public static readonly string PurchaseOrderDatabaseConnectionString =
+        Root["Configuration:PurchaseOrderConnectionString"] ??
+        throw new Exception("Purchase Order Connection String is null in Configuration.");
+
     // Api
     public static readonly string? RnifEndpoint = Root["Api:RnifEndpoint"];
 

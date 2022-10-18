@@ -5,6 +5,7 @@ using ChemStarFileHelper;
 using ChemStarFileHelper.Implementation;
 using IntelSap.Common;
 using IntelSap.Common.Inbound;
+using IntelSap.Common.PurchaseOrderDatabase;
 using IntelSap.PurchaseOrderInformation;
 using IntelSap.PurchaseOrderInformation._3A13;
 using IntelSap.PurchaseOrderInformation._3A13.Models;
@@ -30,6 +31,11 @@ try
     SetupAppDependencies(builder.Services);
 
     var app = builder.Build();
+
+    using var scope = app.Services.CreateScope();
+    using var dbContext = scope.ServiceProvider.GetService<PurchaseOrderDbContext>();
+    dbContext?.Database.EnsureCreated();
+
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
@@ -61,6 +67,7 @@ static void SetupLogger()
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()
+            .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Warning)
             .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5,
                 rollingInterval: RollingInterval.Day)
             .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information,
@@ -105,6 +112,10 @@ void SetupAppDependencies(IServiceCollection services)
 
 
     //Add our application services
+    services.AddDbContext<PurchaseOrderDbContext>(o =>
+    {
+        o.UseSqlite(Configuration.PurchaseOrderDatabaseConnectionString);
+    });
     services.AddSingleton(_ => activityBoard);
     services.AddSingleton(_ => emailController);
     services.AddSingleton(_ => fileController);
@@ -114,6 +125,8 @@ void SetupAppDependencies(IServiceCollection services)
         .AddScoped<IPayloadConverter<PurchaseOrderInformationNotification>, Pip3A13PayloadConverter>();
     services
         .AddScoped<IPayloadProcessor<PurchaseOrderInformationNotification>, Payload3A13Processor>();
+    services
+        .AddScoped<MovementOrderProcessor>();
     services
         .AddScoped<InboundPipService<PurchaseOrderInformationNotification>>();
 }

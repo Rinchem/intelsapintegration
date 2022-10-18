@@ -1,84 +1,81 @@
 ﻿using ChemStarCoreApiHelper.Payloads.MovementOrders.v1;
+using IntelSap.Common.PurchaseOrderDatabase.Models;
 using IntelSap.PurchaseOrderInformation._3A13.Builder;
-using IntelSap.PurchaseOrderInformation._3A13.Models;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
 public class Pip3A13MovementOrderBuilder
 {
-    public record HeaderInfo(string PurchaseOrderNumber, DateOnly ShipDate, string WarehouseCode);
-
-    public static List<MovementOrderV1> BuildOrders(PurchaseOrderInformationNotification payload)
+    public static List<MovementOrderV1> BuildOrders(
+        List<Simplified3A13> simplified3A13s,
+        Dictionary<UniqueOrderKey, PurchaseOrder> existingPurchaseOrders)
     {
-        var flattenedItems = FlattenedPurchaseOrderRequestItem.BuildFromPurchaseOrderPayload(payload);
-
-        var itemGroups = flattenedItems.GroupBy(line => new HeaderInfo(
-            line.PurchaseOrderNumber,
-            line.DeliveryDate,
-            line.PlantCode
-        ));
-
-        //query local db for status of line groups
-        //decide if anything needs to be cancelled
-
-        return itemGroups
-            .Select(BuildOrder)
+        return simplified3A13s
+            .Select(simplified3A13 =>
+            {
+                var uniqueOrderKey = new UniqueOrderKey(simplified3A13);
+                var existingPurchaseOrder = existingPurchaseOrders.GetValueOrDefault(uniqueOrderKey);
+                return BuildOrder(simplified3A13, existingPurchaseOrder);
+            })
             .ToList();
     }
 
-    private static MovementOrderV1 BuildOrder(IGrouping<HeaderInfo, FlattenedPurchaseOrderRequestItem> lineGroup)
+    private static MovementOrderV1 BuildOrder(Simplified3A13 simplified3A13, PurchaseOrder? existingPurchaseOrder)
     {
-        var headerInfo = lineGroup.Key;
-        var lineItems = lineGroup.ToList();
+        var headerInfo = simplified3A13.Header;
+        var lineItems = simplified3A13.Items;
         var movementOrder = new MovementOrderV1
         {
-            ReferenceId = "INTELSAP_" + headerInfo.PurchaseOrderNumber,
+            ReferenceId =
+                $"INTELSAP_{headerInfo.PurchaseOrderNumber}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
             ReferenceValues = BuildReferenceValues(headerInfo),
             RequesterUsername = "jdenning@rinchem.com.csportalat", //TODO: change to appsetting
             IsExpedite = false,
             Comments = null,
             DropStop = BuildDropStop(headerInfo),
             IntegrationOptions = null,
-            Items = BuildLineItems(lineItems)
+            Items = BuildLineItems(lineItems),
+            ClientOnlyData = ClientOnlyDataBuilder.BuildClientOnlyHeaderData(existingPurchaseOrder, headerInfo)
         };
         return movementOrder;
     }
 
-    private static StopV1 BuildDropStop(HeaderInfo headerInfo) =>
+    private static StopV1 BuildDropStop(Simplified3A13Header simplified3A13Header) =>
         new()
         {
-            ArrivalDate = headerInfo.ShipDate,
+            ArrivalDate = simplified3A13Header.ShipDate,
             Location = new AddressV1
             {
-                WarehouseCode = headerInfo.WarehouseCode
+                WarehouseCode = simplified3A13Header.WarehouseCode
             }
         };
 
-    private static List<ReferenceValueV1> BuildReferenceValues(HeaderInfo headerInfo) =>
+    private static List<ReferenceValueV1> BuildReferenceValues(Simplified3A13Header simplified3A13Header) =>
         new()
         {
-            new(
+            new ReferenceValueV1(
                 StringReferencesV1.PurchaseOrderNumber,
-                headerInfo.PurchaseOrderNumber
+                simplified3A13Header.PurchaseOrderNumber
             )
         };
 
-    private static IEnumerable<MovementItemV1> BuildLineItems(List<FlattenedPurchaseOrderRequestItem> lineItems)
+    private static IEnumerable<MovementItemV1> BuildLineItems(List<Simplified3A13LineItem> simplified3A13LineItems)
     {
-        return lineItems.Select(line =>
+        return simplified3A13LineItems.Select(simplified3A13LineItem =>
         {
             var movementItem = new MovementItemV1
             {
-                ReferenceId = "" + line.LineNumber,
+                ReferenceId = "" + simplified3A13LineItem.LineNumber,
                 OwnerCode = "INTEL",
-                SupplierCode = line.SupplierCode,
+                SupplierCode = simplified3A13LineItem.SupplierCode,
                 LotNumber = null,
-                UnitOfMeasure = line.UnitOfMeasure,
-                ProductNumber = line.ProductNumber,
+                UnitOfMeasure = simplified3A13LineItem.UnitOfMeasure,
+                ProductNumber = simplified3A13LineItem.ProductNumber,
                 ProductNumberType = StringReferencesV1.OwnerPartNumber,
-                Quantity = line.Quantity,
+                Quantity = simplified3A13LineItem.Quantity,
                 FreightComments = null,
-                WarehouseComments = null
+                WarehouseComments = null,
+                ClientOnlyData = ClientOnlyDataBuilder.BuildClientOnlyLineData(simplified3A13LineItem)
             };
             return movementItem;
         });

@@ -1,75 +1,89 @@
-﻿using ChemStarCommon.Exceptions;
-using ChemStarCommon.ExtensionMethods;
+﻿using ChemStarCommon.ExtensionMethods;
 using ChemStarCoreApiHelper;
-using ChemStarCoreApiHelper.Payloads.MovementOrders.v1;
 using ChemStarEmailHelper;
 using IntelSap.Common.Inbound;
+using IntelSap.Common.PurchaseOrderDatabase;
+using IntelSap.Common.PurchaseOrderDatabase.Models;
+using IntelSap.PurchaseOrderInformation._3A13.Builder;
 using IntelSap.PurchaseOrderInformation._3A13.Models;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
 public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationNotification>
 {
-    private readonly IMovementOrderController _movementController;
     private readonly IEmailController _emailController;
+    private readonly PurchaseOrderDbContext _purchaseOrderDbContext;
+    private readonly MovementOrderProcessor _movementOrderProcessor;
 
-    public Payload3A13Processor(IMovementOrderController movementController, IEmailController emailController)
+    public Payload3A13Processor(IMovementOrderController movementController, IEmailController emailController,
+        PurchaseOrderDbContext purchaseOrderDbContext, MovementOrderProcessor movementOrderProcessor)
     {
-        _movementController = movementController;
         _emailController = emailController;
+        _purchaseOrderDbContext = purchaseOrderDbContext;
+        _movementOrderProcessor = movementOrderProcessor;
     }
+
 
     public bool ProcessPayload(PurchaseOrderInformationNotification payload)
     {
-        var movementOrders = BuildMovementOrders(payload);
-        SubmitMovementOrders(movementOrders);
+        var purchaseOrderNumber =
+            payload.PurchaseOrderInformation.PurchaseOrderIdentifier.ProprietaryDocumentIdentifier;
+        Log.Information($"Processing payload for purchase order {purchaseOrderNumber}");
+
+        //Turn our payload into a list of simplified models
+        var simplified3A13s = Simplified3A13Builder.Build(payload);
+        //Pull existing PurchaseOrder data from our client only database
+        var existingClientOnlyData = GetExistingClientOnlyData(purchaseOrderNumber);
+        //Build and process the new orders
+        var movementOrders = Pip3A13MovementOrderBuilder.BuildOrders(simplified3A13s, existingClientOnlyData);
+        _movementOrderProcessor.ProcessMovementOrders(movementOrders);
+        //Identify and cancel any old invalid orders
+        var ordersToCancel = IdentifyExistingUnusedOrders(simplified3A13s, existingClientOnlyData);
+        CancelExistingUnusedOrders(ordersToCancel);
         return true;
     }
 
-    private static List<MovementOrderV1> BuildMovementOrders(PurchaseOrderInformationNotification payload)
+
+    private Dictionary<UniqueOrderKey, PurchaseOrder> GetExistingClientOnlyData(string purchaseOrderNumber)
     {
-        try
-        {
-            Log.Debug("Building movement orders.");
-            return Pip3A13MovementOrderBuilder.BuildOrders(payload);
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarTechnicalException("Failed to build MovementOrder(s).", e);
-        }
+        //Pull all client only data for the given purchase order number
+        return _purchaseOrderDbContext.PurchaseOrderHeaders
+            .Where(header => header.PurchaseOrderNumber == purchaseOrderNumber)
+            .Include(header => header.LineItems)
+            .ToDictionary(header => new UniqueOrderKey(header));
     }
 
-    private void SubmitMovementOrders(List<MovementOrderV1> movementOrders)
+    private static List<KeyValuePair<UniqueOrderKey, PurchaseOrder>> IdentifyExistingUnusedOrders(
+        List<Simplified3A13> simplified3A13s, Dictionary<UniqueOrderKey, PurchaseOrder> existingClientOnlyData)
     {
-        try
-        {
-            Log.Debug($"Upserting {movementOrders.Count} orders.");
-            movementOrders.ForEach(SubmitMovementOrder);
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarTechnicalException("Failed to submit MovementOrder(s).", e);
-        }
+        //Turn our simplified list into a dictionary so we can reference it more quickly
+        var movementOrderDictionary = simplified3A13s
+            .ToDictionary(simplified3A13 => new UniqueOrderKey(simplified3A13));
+
+        //We want to cancel any orders that were previously active (i.e. in existingClientOnlyData)
+        //but are not included on the most recent payload (i.e. not in simplified3A13s)
+        var ordersToCancel = existingClientOnlyData
+            .Where(headerEntry => !movementOrderDictionary.ContainsKey(headerEntry.Key) &&
+                                  headerEntry.Value.Status != "Canceled")
+            .ToList();
+        return ordersToCancel;
     }
 
-    public void SubmitMovementOrder(MovementOrderV1 order)
+    private void CancelExistingUnusedOrders(List<KeyValuePair<UniqueOrderKey, PurchaseOrder>> ordersToCancel)
     {
-        try
+        foreach (var orderToCancelEntry in ordersToCancel)
         {
-            Log.Debug($"Upserting order {order.ReferenceId}.");
-            var result = _movementController.UpsertMovementOrderV1(order);
-            Log.Debug($"Order {order.ReferenceId} received response {result.Serialize()}");
-            if (!result.IsSuccessful)
-                _emailController.SendDataSupportEmail(
-                    $"Order {order.ReferenceId} received status {result.Status}.\n\nStatus:{result.Status}\nStatus Details:{result.StatusDetails}\nPayload:{order.SerializePretty()}",
-                    $"Order {order.ReferenceId} Failed");
+            Log.Information($"Cancelling order {orderToCancelEntry.Key.Serialize()}");
+            //TODO: Send cancellation request to EasyLink
+
+            //Update the status of each order to "Canceled" in the client only database
+            var orderToCancel = orderToCancelEntry.Value;
+            orderToCancel.Status = "Canceled";
+            orderToCancel.NumberOfTimesCancelled++;
         }
-        catch (Exception ex)
-        {
-            var message = $"Failed to submit order {order.ReferenceId}";
-            Log.Error(ex, message);
-            _emailController.TrySendExceptionEmail(ex, message, order.SerializePretty());
-        }
+
+        _purchaseOrderDbContext.SaveChanges();
     }
 }
