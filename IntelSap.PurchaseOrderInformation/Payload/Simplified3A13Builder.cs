@@ -1,0 +1,40 @@
+﻿using IntelSap.PurchaseOrderInformation._3A13.Models;
+using IntelSap.PurchaseOrderInformation.Payload;
+
+namespace IntelSap.PurchaseOrderInformation._3A13.Builder;
+
+public class Simplified3A13Builder
+{
+    public static List<Simplified3A13> Build(PurchaseOrderInformationNotification payload)
+    {
+        var flattenedItems = BuildSimplified3A13LineItems(payload);
+
+        var itemGroups = flattenedItems.GroupBy(line => new Simplified3A13Header(
+            line.PurchaseOrderNumber,
+            line.DeliveryDate,
+            line.PlantCode
+        ));
+
+        return itemGroups
+            .Select(group =>
+                new Simplified3A13(group.Key, group.ToList())
+            )
+            .ToList();
+    }
+
+    private static IEnumerable<Simplified3A13LineItem> BuildSimplified3A13LineItems(
+        PurchaseOrderInformationNotification payload)
+    {
+        var result = payload
+            .PurchaseOrderInformation
+            .ProductLineItem
+            .SelectMany(
+                lineItem => lineItem
+                    .ProductSubLineItem
+                    .Select(
+                        subLineItem => new Simplified3A13LineItem(payload, lineItem, subLineItem)
+                    )
+            );
+        return result;
+    }
+}

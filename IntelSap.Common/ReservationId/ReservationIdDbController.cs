@@ -1,0 +1,132 @@
+﻿using ChemStarCommon.Exceptions;
+using IntelSap.Common.ReservationId.Models;
+using Serilog;
+
+namespace IntelSap.Common.ReservationId;
+
+public class ReservationIdDbController : IReservationIdDbController
+{
+    private readonly string _dbConnectionString;
+
+    public ReservationIdDbController(string dbConnectionString)
+    {
+        _dbConnectionString = dbConnectionString;
+    }
+
+    /// <summary>
+    /// When 3B12R runs, it will store reservation id onto records with a matching order #.
+    /// </summary>>
+    public void StoreReservationId(string orderNumber, string reservationNumber)
+    {
+        try
+        {
+            Log.Debug("Storing reservation #.");
+            // Grab records.
+            var matchingRecords = FindMatchingRecord(orderNumber);
+            // No orders exist -> throw exception and notify.
+            if (!matchingRecords.Any())
+            {
+                throw new ChemStarTechnicalException(
+                    "Error. Order number does not exist in ReservationIdStorage database.");
+            }
+
+            switch (matchingRecords.Count)
+            {
+                // Multiple Orders exist -> throw exception and notify.
+                case > 2:
+                    throw new ChemStarTechnicalException(
+                        "Error. Order number found on multiple records in ReservationIdStorage database.");
+                // Single order exists -> Update to add ReservationId.
+                case 1:
+                    {
+                        // reservationId already exists -> throw exception and notify, don't overwrite.
+                        if (!string.IsNullOrEmpty(matchingRecords.First().ReservationNumber))
+                            throw new ChemStarTechnicalException(
+                                "Error. ReservationId already exists for this record.");
+
+                        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+                        matchingRecords.First().ReservationNumber = reservationNumber;
+                        dbContext.Update(matchingRecords.First());
+                        dbContext.SaveChanges();
+                        break;
+                    }
+            }
+        }
+        catch (ChemStarTechnicalException)
+        {
+            throw;
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed to save ReservationId into the ReservationIdStorage database.", e);
+        }
+    }
+
+    /// <summary>
+    /// Used by the first-run 3B2 process to store the OrderNumber into the ReservationIdStorage DB.
+    /// </summary>
+    public void StoreOrderNumber(string orderNumber)
+    {
+        // Order already exists -> crash.
+        if (FindMatchingRecord(orderNumber).Any())
+        {
+            throw new ChemStarTechnicalException("Error. Order number already exists in ReservationIdStorage database.");
+        }
+
+        // No order found -> create new record.
+        var record = CreateRecordWithoutReservation(orderNumber);
+        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+        dbContext.ReservationIdStorages.Add(record);
+        dbContext.SaveChanges();
+    }
+
+    private List<ReservationIdStorage> FindMatchingRecord(string orderNumber)
+    {
+        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+
+        var existingOrders = dbContext.ReservationIdStorages
+            .Where(record => record.OrderNumber.Equals(orderNumber))
+            .ToList();
+
+        return existingOrders;
+    }
+
+    /// <summary>
+    ///  Build a record entry to store into the local db.
+    /// </summary>
+    /// <returns></returns>
+    private ReservationIdStorage CreateRecordWithoutReservation(string orderNumber)
+    {
+        return new ReservationIdStorage
+        {
+            OrderNumber = orderNumber,
+            ReservationNumber = "",
+            CreatedAtUtc = DateTime.Now
+        };
+    }
+
+    /// <summary>
+    /// Used in the last 3B2 run, records will be retrieved to send a 3B2 with an attached Reservation number.
+    /// </summary>
+    /// <param name="orderNumber"></param>
+    /// <returns></returns>
+    public string RetrieveReservationNumber(string orderNumber)
+    {
+        try
+        {
+            using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+
+            // Find record with matching Order and Reservation otherwise throw an exception.
+            var record = dbContext.ReservationIdStorages
+                .Where(record => record.OrderNumber.Equals(orderNumber) &&
+                                 !string.IsNullOrEmpty(record.ReservationNumber))
+                .ToList().First();
+
+            return record.ReservationNumber;
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationIdStorage database.", e);
+        }
+    }
+}
