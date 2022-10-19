@@ -1,5 +1,4 @@
 ﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
-using IntelSap.AdvanceShipmentNotification;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
@@ -16,10 +15,10 @@ public class ToRoleBuilder
                     {
                         FreeFormText = "Intel"
                     },
-                    EmailAddress = "IntelEmailAddress",
+                    EmailAddress = "b2b.tech.support@intel.com",
                     TelephoneNumber =
                     {
-                        CommunicationsNumber = 123 //TODO Intel Telephone Number
+                        CommunicationsNumber = "1-877-811-2574"
                     }
                 },
                 GlobalPartnerRoleClassificationCode = "Shipment Requester",

@@ -1,7 +1,6 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using IntelSap.Common.ReservationId;
-using IntelSap.ShippingOrderRequest.Request;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -16,37 +15,37 @@ public class ShippingOrderRequestController : ControllerBase
     [HttpPost]
     public void Post()
     {
-        Log.Information("Client connected. Receiving 3B12 Shipping Order Request.");
+        Log.Information("Client connected. Receiving 3B12R Shipping Order Request.");
 
         // Setup the email handler.
-        IEmailController emailController = new EmailController(Configuration.EmailOptions);
+        IEmailController emailer = new EmailController(Configuration.EmailOptions);
 
         try
         {
             // Setup connection to ActivityBoard database.
-            var activityBoardDbController = SetupActivityBoardDbController();
+            var activityBoardDb = SetupActivityBoardDb();
             // Setup connection to ReservationId database.
-            IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
+            IReservationIdDb reservationIdDb = new ReservationIdDb(Configuration.ReservationIdDbConnection);
 
-            Request3B12RServer server = new(HttpContext, emailController, activityBoardDbController, reservationDbController);
+            Request3B12RServer server = new(HttpContext, emailer, activityBoardDb, reservationIdDb);
             server.ProcessRequest();
         }
         catch (Exception ex)
         {
             const string msg = "Unhandled exception encountered while processing 3B12R request.";
             Log.Error(ex, msg);
-            emailController.TrySendExceptionEmail(ex, msg);
+            emailer.TrySendExceptionEmail(ex, msg);
         }
     }
 
-    private static DbController SetupActivityBoardDbController()
+    private static DbController SetupActivityBoardDb()
     {
         var optionsBuilder = new DbContextOptionsBuilder();
-        optionsBuilder.UseSqlite(Configuration.ActivityBoardConnection);
-        var activityBoardDbController = new DbController(optionsBuilder.Options);
-        activityBoardDbController.MigrateDatabase();
-        Log.Debug($"Connected to SQLite DB at: {Configuration.ActivityBoardConnection}");
+        optionsBuilder.UseSqlite(Configuration.ActivityBoardDbConnection);
+        var activityBoardDb = new DbController(optionsBuilder.Options);
+        activityBoardDb.MigrateDatabase();
+        Log.Debug($"Connected to SQLite DB at: {Configuration.ActivityBoardDbConnection}");
 
-        return activityBoardDbController;
+        return activityBoardDb;
     }
 }

@@ -1,7 +1,7 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using IntelSap.AdvanceShipmentNotification.DataAccessor.Wms;
+using IntelSap.AdvanceShipmentNotification.WmsDataAccess;
 using IntelSap.Common.ReservationId;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -47,10 +47,10 @@ internal class Program
             var activityBoardDbController = SetupActivityBoardDbController();
 
             // Configure connection to ReservationId database.
-            IReservationIdDbController reservationDbController = new ReservationIdDbController(Configuration.ReservationIdStorageConnection);
+            IReservationIdDb reservationDb = new ReservationIdDb(Configuration.ReservationIdStorageConnection);
 
             // Configure connection to Wms database.
-            IWmsOrdersAccessor wmsDbController = new WmsOrdersAccessor(Configuration.WmsConnection);
+            IWmsOrdersAccessor wmsDbController = new WmsOrdersAccessor(Configuration.WmsConnection, Configuration.IsFinal3B2);
 
             // Log ProgramStatus entry.
             activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Advance Shipment Notification Processing."));
@@ -60,7 +60,7 @@ internal class Program
                 wmsDbController,
                 activityBoardDbController,
                 Configuration.IsFinal3B2,
-                reservationDbController,
+                reservationDb,
                 Configuration.OrderLimit);
 
             shipmentNotificationController.Start();

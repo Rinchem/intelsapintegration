@@ -11,11 +11,14 @@ public class ToRoleBuilder
             {
                 ContactInformation =
                 {
-                    // To Role Contact Info.
-                    EmailAddress = "Intel Email Address",
+                    ContactName = new ContactName
+                    {
+                        FreeFormText = "Intel"
+                    },
+                    EmailAddress = "b2b.tech.support@intel.com",
                     TelephoneNumber =
                     {
-                        CommunicationsNumber = "123" // Todo Intel Phone #
+                        CommunicationsNumber = "1-877-811-2574"
                     }
                 },
                 GlobalPartnerRoleClassificationCode = "Shipment Information User",
@@ -23,8 +26,8 @@ public class ToRoleBuilder
                 {
                     BusinessDescription =
                     {
-                        GlobalBusinessIdentifier = 123,
-                        GlobalSupplyChainCode = "Electronic Components" // TODO Intel DUNS #
+                        GlobalBusinessIdentifier = Configuration.IntelDuns,
+                        GlobalSupplyChainCode = "Electronic Components"
                     },
                     GlobalPartnerClassificationCode = "Manufacturer"
                 }

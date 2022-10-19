@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using ChemStarWmsDataHelper.Models;
+﻿using ChemStarWmsDataHelper.Models;
 using IntelSap.PurchaseOrderConfirmation._4B2.Models;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
@@ -15,22 +14,22 @@ public class ShipmentReceiptInformationResourceBuilder
             },
             FreightReference =
             {
-                ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber
+                ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name
             },
             ReceiptDate =
             {
-                DateTimeStamp = wmsOrder.ActualDeliverDate.ToString() ?? ""
+                DateTimeStamp = wmsOrder.ActualDeliverDate?.ToString(Configuration.DateTimeStringFormat) ?? ""
             },
             ShipmentReceiptReportDateTime =
             {
-                DateTimeStamp = DateTime.Now.ToString(CultureInfo.InvariantCulture) //TODO needs formatting.
+                DateTimeStamp = DateTime.Now.ToString(Configuration.DateTimeStringFormat)
             },
             ShipmentIdentifier =
             {
-                ProprietaryReferenceIdentifier = "TBD" //TODO get shipment from client only db
+                ProprietaryReferenceIdentifier = "CLIENTONLYDB" //TODO get shipment from client only db
             },
             ReceivedBy = ReceivedByBuilder.Build(wmsOrder),
-            ReceivedFrom = ReceivedFromBuilder.Build(),
+            ReceivedFrom = ReceivedFromBuilder.Build(wmsOrder),
             TransportedBy = TransportedByBuilder.Build(wmsOrder),
             ShipmentReceiptNotificationLineItem =
                 ShipmentReceiptNotificationLineItemBuilder.Build(wmsOrder)

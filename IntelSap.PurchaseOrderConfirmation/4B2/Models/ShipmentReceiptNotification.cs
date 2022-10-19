@@ -78,21 +78,19 @@ public class BusinessDescription
 {
     public BusinessDescription()
     {
-        GlobalSupplyChainCode = "";
-        BusinessName = new BusinessName();
         PartnerBusinessIdentification = new List<PartnerBusinessIdentification>();
     }
 
     [XmlElement(ElementName = "GlobalBusinessIdentifier")]
-	public int GlobalBusinessIdentifier { get; set; }
+    public string? GlobalBusinessIdentifier { get; set; }
 
-	[XmlElement(ElementName = "GlobalSupplyChainCode")]
-	public string GlobalSupplyChainCode { get; set; }
+    [XmlElement(ElementName = "GlobalSupplyChainCode")]
+    public string? GlobalSupplyChainCode { get; set; }
 
-	[XmlElement(ElementName = "businessName")]
-	public BusinessName BusinessName { get; set; }
+    [XmlElement(ElementName = "businessName")]
+    public BusinessName? BusinessName { get; set; }
 
-	[XmlElement(ElementName = "PartnerBusinessIdentification")]
+    [XmlElement(ElementName = "PartnerBusinessIdentification")]
 	public List<PartnerBusinessIdentification> PartnerBusinessIdentification { get; set; }
 }
 
@@ -103,7 +101,6 @@ public class PartnerDescription
     {
         BusinessDescription = new BusinessDescription();
         GlobalPartnerClassificationCode = "";
-        PhysicalLocation = new PhysicalLocation();
     }
 
     [XmlElement(ElementName = "BusinessDescription")]
@@ -112,8 +109,8 @@ public class PartnerDescription
 	[XmlElement(ElementName = "GlobalPartnerClassificationCode")]
 	public string GlobalPartnerClassificationCode { get; set; }
 
-	[XmlElement(ElementName = "PhysicalLocation")]
-	public PhysicalLocation PhysicalLocation { get; set; }
+    [XmlElement(ElementName = "PhysicalLocation")]
+    public PhysicalLocation? PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]
@@ -226,7 +223,7 @@ public class ReceivedBy
 public class BusinessName
 {
     [XmlElement(ElementName = "FreeFormText")]
-	public int FreeFormText { get; set; }
+    public string? FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "receivedFrom")]
@@ -264,11 +261,11 @@ public class DocumentSubLineReference
     [XmlElement(ElementName = "GlobalDocumentReferenceTypeCode")]
 	public string GlobalDocumentReferenceTypeCode { get; set; }
 
-	[XmlElement(ElementName = "LineNumber")]
-	public int LineNumber { get; set; }
+    [XmlElement(ElementName = "LineNumber")]
+    public string? LineNumber { get; set; }
 
-	[XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-	public double ProprietaryDocumentIdentifier { get; set; }
+    [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
+    public string? ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "expiryDate")]
@@ -280,7 +277,7 @@ public class ExpiryDate
     }
 
     [XmlElement(ElementName = "DateStamp")]
-	public string DateStamp { get; set; }
+    public string? DateStamp { get; set; }
 }
 
 [XmlRoot(ElementName = "receivedLot")]
@@ -292,7 +289,7 @@ public class ReceivedLot
     }
 
     [XmlElement(ElementName = "ProprietaryLotIdentifier")]
-	public string ProprietaryLotIdentifier { get; set; }
+    public string? ProprietaryLotIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "receivedLotQuantity")]
@@ -443,7 +440,7 @@ public class ShipmentReceiptNotificationLineItem
     {
         DocumentSubLineReference = new DocumentSubLineReference();
         GlobalProductUnitOfMeasureCode = "";
-        LotReference = new LotReference();
+        LotReference = new List<LotReference>();
         ManufacturerProfile = new ManufacturerProfile();
         ProductIdentification = new ProductIdentification();
         QuantityInformation = new QuantityInformation();
@@ -452,13 +449,13 @@ public class ShipmentReceiptNotificationLineItem
     [XmlElement(ElementName = "DocumentSubLineReference")]
 	public DocumentSubLineReference DocumentSubLineReference { get; set; }
 
-	[XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
-	public string GlobalProductUnitOfMeasureCode { get; set; }
+    [XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
+    public string? GlobalProductUnitOfMeasureCode { get; set; }
 
-	[XmlElement(ElementName = "LotReference")]
-	public LotReference LotReference { get; set; }
+    [XmlElement(ElementName = "LotReference")]
+    public List<LotReference> LotReference { get; set; }
 
-	[XmlElement(ElementName = "ManufacturerProfile")]
+    [XmlElement(ElementName = "ManufacturerProfile")]
 	public ManufacturerProfile ManufacturerProfile { get; set; }
 
 	[XmlElement(ElementName = "ProductIdentification")]

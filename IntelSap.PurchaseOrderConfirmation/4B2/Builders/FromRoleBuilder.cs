@@ -17,7 +17,7 @@ public class FromRoleBuilder
                     },
                     TelephoneNumber =
                     {
-                        CommunicationsNumber = ""
+                        CommunicationsNumber = "TE Phone"
                     },
                     EmailAddress = "TE Contact Email"
                 },
@@ -26,7 +26,7 @@ public class FromRoleBuilder
                 {
                     BusinessDescription =
                     {
-                        GlobalBusinessIdentifier = 123, // TE DUNS # TODO
+                        GlobalBusinessIdentifier = "TE DUNS Number",
                         GlobalSupplyChainCode = "Electronic Components"
                     },
                     GlobalPartnerClassificationCode = "Distributor"

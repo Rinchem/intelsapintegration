@@ -2,19 +2,19 @@
 
 namespace IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
 
-public class MockReservationIdDbController : IReservationIdDbController
+public class MockReservationIdDb : IReservationIdDb
 {
     public void StoreOrderNumber(string orderNumber)
     {
         throw new NotImplementedException();
     }
 
-    public string RetrieveReservationNumber(string orderNumber)
+    public string RetrieveReservationId(string orderNumber)
     {
         throw new NotImplementedException();
     }
 
-    public void StoreReservationId(string orderNumber, string reservationNumber)
+    public void StoreReservationId(string orderNumber, string reservationId)
     {
         throw new NotImplementedException();
     }

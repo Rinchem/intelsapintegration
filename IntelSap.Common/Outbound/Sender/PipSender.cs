@@ -37,7 +37,7 @@ public class PipSender : IPipSender
             }
             catch (Exception ex)
             {
-                UpdateSendingPipActionStatusAsUnuccessful(action, ex);
+                UpdateSendingPipActionStatusAsUnsuccessful(action, ex);
                 throw;
             }
         }
@@ -51,6 +51,9 @@ public class PipSender : IPipSender
     {
         Log.Debug($"Posting RNIF message to CustomerURL: {rnifSender.URL}");
         rnifSender.Post();
+
+        Log.Debug("RequestHeaders: \n" + rnifSender.Config("RequestHeaders") + "\n");
+        Log.Debug("RequestBody: \n" + rnifSender.Config("RequestBody") + "\n");
     }
 
     private ActionStatus? CreateSendingPipActionStatus(Rnifsender rnifSender)
@@ -84,7 +87,7 @@ public class PipSender : IPipSender
         }
     }
 
-    private void UpdateSendingPipActionStatusAsUnuccessful(ActionStatus? action, Exception ex)
+    private void UpdateSendingPipActionStatusAsUnsuccessful(ActionStatus? action, Exception ex)
     {
         if (action == null) return;
         try

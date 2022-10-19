@@ -24,6 +24,13 @@ internal class Configuration
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
 
+    // Mapping
+    public static readonly string IntelDuns = Root["Pip4B2:RinchemDuns"];
+    public static readonly string RinchemDuns = Root["Pip4B2:RinchemDuns"];
+
+    public static readonly string DateTimeStringFormat = "yyyyMMddThhmmss.fffZ";
+
+
     private static IConfigurationRoot Initialize()
     {
         var devEnvironment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");

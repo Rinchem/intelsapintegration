@@ -12,11 +12,11 @@ public class Pip4B2Builder
             ThisDocumentGenerationDateTime =
             {
                 // This Document Info.
-                DateTimeStamp = DateTime.Now.ToString() //TODO needs formatting.
+                DateTimeStamp = DateTime.Now.ToString(Configuration.DateTimeStringFormat) //TODO needs formatting.
             },
             ThisDocumentIdentifier =
             {
-                ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber
+                ProprietaryDocumentIdentifier = wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name
             },
             FromRole = FromRoleBuilder.Build(),
             ToRole = ToRoleBuilder.Build(),

@@ -1,5 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
-using IntelSap.ShippingOrderRequest._3B12R;
+using IntelSap.Common;
 using System.Xml.Serialization;
 
 namespace IntelSap.ShippingOrderRequest.Tests;
@@ -13,7 +13,7 @@ public class Pip3B12RConverterTests
         var testString = "NotAPip";
 
         // Act / Assert
-        Assert.Throws<ChemStarTechnicalException>(() => Pip3B12RConverter.DeserializeIntoPip(testString));
+        Assert.Throws<ChemStarTechnicalException>(() => PipConverter.DeserializeIntoPip<_3B12R.Models.ShippingOrderRequest>(testString));
     }
 
     [Fact]

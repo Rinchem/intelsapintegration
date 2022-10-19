@@ -13,12 +13,12 @@ public class FromRoleBuilder
                 {
                     ContactName =
                     {
-                        FreeFormText = "3PL Contact Name"
+                        FreeFormText = "Rinchem"
                     },
-                    EmailAddress = "3PL Email Address",
+                    EmailAddress = "chem-star_team@rinchem.com",
                     TelephoneNumber =
                     {
-                        CommunicationsNumber = 12345 //TODO 3PL Tele #
+                        CommunicationsNumber = "1-480-785-0232"
                     }
                 },
                 GlobalPartnerRoleClassificationCode = "Shipper",

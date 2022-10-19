@@ -1,6 +1,6 @@
 ﻿using ChemStarWmsDataHelper.Models;
 
-namespace IntelSap.AdvanceShipmentNotification.DataAccessor.Wms;
+namespace IntelSap.AdvanceShipmentNotification.WmsDataAccess;
 
 public interface IWmsOrdersAccessor
 {
