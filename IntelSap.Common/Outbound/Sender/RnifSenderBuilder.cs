@@ -17,7 +17,6 @@ public class RnifSenderBuilder
         var now = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
         var rnifSender = new Rnifsender
         {
-            ResponseType = RnifsenderResponseTypes.rtAsync,
             // Preamble Header
             StandardName = _config["Headers:Preamble:StandardName"],
             StandardVersion = _config["Headers:Preamble:StandardVersion"],
@@ -42,7 +41,8 @@ public class RnifSenderBuilder
             PIPVersion = _config["Headers:ServiceHeader:PipVersion"],
             PartnerKnown = true,
             PartnerId = _config["Headers:ServiceHeader:PartnerId"],
-            GlobalUsageCode = RnifsenderGlobalUsageCodes.gucProduction,
+            GlobalUsageCode = RnifsenderGlobalUsageCodes.gucTest,
+            ResponseType = RnifsenderResponseTypes.rtAsync,
             // Sign the data.
             SignerCert = new Certificate(CertStoreTypes.cstPFXFile,
                 _config["IntelConnection:SigningCertificate"],

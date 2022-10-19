@@ -36,13 +36,14 @@ public class PipConverter
     /// <summary>
     /// Convert PIP object into string in order to attach to RnifSender.ServiceContent.
     /// </summary>
-    public static string SerializeIntoString<T>()
+    /// <param name="pipToBeSent"></param>
+    public static string SerializeIntoString<T>(T pipToBeSent)
     {
         // Create an instance of the XmlSerializer, to serialize the object into a string.
         var serializer = new XmlSerializer(typeof(T));
         using StringWriter textWriter = new();
         // Serialize and load textWriter with data.
-        serializer.Serialize(textWriter, typeof(T));
+        serializer.Serialize(textWriter, pipToBeSent);
 
         return textWriter.ToString();
     }

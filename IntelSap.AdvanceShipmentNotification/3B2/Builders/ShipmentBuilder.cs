@@ -5,7 +5,7 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ShipmentBuilder
 {
-    public static Shipment Build(WmsOrderV1 order) =>
+    public static Shipment Build(WmsOrderV1 order, List<WmsOrderInventoryTransactionV1> groupedLines) =>
         new()
         {
             GlobalCarrierCode = "RCHM", //TODO Might need to bring new field in to the WmsOrders object.
@@ -41,10 +41,9 @@ public class ShipmentBuilder
             ShippingContainer =
             {
                 // LineItems
-                ShippingContainerItem =
-                {
-                    ShippingContainerBuilder.Build(order)
-                }
+                ShippingContainerItem = groupedLines
+                    .Select(line => ShippingContainerBuilder.Build(order, line))
+                    .ToList()
             }
         };
 }

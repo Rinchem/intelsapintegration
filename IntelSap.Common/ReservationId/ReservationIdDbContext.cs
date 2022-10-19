@@ -16,7 +16,7 @@ public sealed class ReservationIdDbContext : DbContext
     public ReservationIdDbContext()
     {
         //TODO TEMP
-        //_dbConnection = "DataSource=C:\\Users\\eschweitzer\\OneDrive - Rinchem\\Documents\\repos\\Databases\\IntelSap.3B12R.ReservationIdStorage.sqlite";
+        _dbConnection = "DataSource=C:\\Users\\eschweitzer\\OneDrive - Rinchem\\Documents\\repos\\Databases\\IntelSap.3B12R.ReservationIdStorage.sqlite";
     }
 
 #pragma warning disable CS8618

@@ -3,7 +3,7 @@ using ChemStarWmsDataHelper.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-namespace IntelSap.AdvanceShipmentNotification.WmsDataAccess;
+namespace IntelSap.AdvanceShipmentNotification.Wms;
 
 /// <summary>
 /// Handles the interactions between the WMS database and the program.

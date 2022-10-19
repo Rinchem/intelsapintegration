@@ -23,10 +23,13 @@ namespace IntelSap.Common.ReservationId.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CostCode")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("CreatedAtUtc")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("OrderNumber")
+                    b.Property<string>("OrderName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

@@ -2,7 +2,7 @@
 
 public interface IReservationIdDb
 {
-    void StoreOrderNumber(string orderNumber);
+    void StoreOrderInfo(string orderName, string? groupCostCode);
     string RetrieveReservationId(string orderNumber);
     void StoreReservationId(string orderNumber, string reservationId);
 }
