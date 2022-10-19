@@ -1,11 +1,10 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.PurchaseOrderConfirmation._4B2.Models;
+﻿using IntelSap.PurchaseOrderConfirmation._4B2.Models;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
 
 public class ReceivedByBuilder
 {
-    public static ReceivedBy Build(WmsOrderV1 wmsOrder) =>
+    public static ReceivedBy Build(Simple4B2 simple4B2) =>
         new()
         {
             PartnerDescription =
@@ -17,22 +16,20 @@ public class ReceivedByBuilder
                 GlobalPartnerClassificationCode = "Distributor",
                 PhysicalLocation = new PhysicalLocation
                 {
-                    GlobalLocationIdentifier =
-                        Configuration.RinchemDuns + wmsOrder
-                            .ShipToWarehouseCode, //TODO 3PL Corp Duns# + Alias Tables on ShipToWarehouseCode.
+                    GlobalLocationIdentifier = simple4B2.Header.ReceivedByLocationIdentifier,
                     PartnerLocationIdentification = new List<PartnerLocationIdentification>
                     {
                         new()
                         {
                             ProprietaryDomainIdentifier = "Plant",
                             ProprietaryIdentifierAuthority = "Intel",
-                            ProprietaryLocationIdentifier = "CLIENTONLYDB" //TODO pull from client only DB
+                            ProprietaryLocationIdentifier = simple4B2.Header.PlantCode
                         },
                         new()
                         {
                             ProprietaryDomainIdentifier = "Storage Location",
                             ProprietaryIdentifierAuthority = "Intel",
-                            ProprietaryLocationIdentifier = "RM01" //TODO lookup based on IPN sent on 3A13
+                            ProprietaryLocationIdentifier = simple4B2.Header.StorageLocation
                         }
                     }
                 }

@@ -1,11 +1,10 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.PurchaseOrderConfirmation._4B2.Models;
+﻿using IntelSap.PurchaseOrderConfirmation._4B2.Models;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
 
 public class ReceivedFromBuilder
 {
-    public static ReceivedFrom Build(WmsOrderV1 wmsOrder) =>
+    public static ReceivedFrom Build(Simple4B2 simple4B2) =>
         new()
         {
             PartnerDescription =
@@ -14,7 +13,7 @@ public class ReceivedFromBuilder
                 {
                     BusinessName = new BusinessName
                     {
-                        FreeFormText = wmsOrder.SupplierCode //TODO ALIAS table
+                        FreeFormText = simple4B2.Header.SupplierCode //TODO ALIAS table
                     }
                 },
                 GlobalPartnerClassificationCode = "Original Equipment Manufacturer" //,

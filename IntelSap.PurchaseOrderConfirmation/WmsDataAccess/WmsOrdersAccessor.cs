@@ -10,12 +10,11 @@ namespace IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 /// </summary>
 internal class WmsOrdersAccessor : IWmsOrdersAccessor
 {
-    private readonly DbContextOptionsBuilder<WmsDbContext> _optionsBuilder;
+    private readonly WmsDbContext _wmsDbContext;
 
-    public WmsOrdersAccessor(string wmsConnection)
+    public WmsOrdersAccessor(WmsDbContext wmsDbContext)
     {
-        _optionsBuilder = new DbContextOptionsBuilder<WmsDbContext>();
-        _optionsBuilder.UseSqlServer(wmsConnection);
+        _wmsDbContext = wmsDbContext;
     }
 
     /// <summary>
@@ -27,10 +26,8 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
     {
         Log.Debug("Pulling new orders from WMS.");
 
-        using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
-
         // TODO - Still need to clarify scope of search.
-        var orders = wmsDbContext.WmsOrders
+        var orders = _wmsDbContext.WmsOrders
             .Where(order => order.ShipToWarehouseCode != null &&
                             order.IsOpen == 0 &&
                             order.OwnerCode == "INTEL" &&
@@ -46,7 +43,7 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
         //Load extra data
         orders.ForEach(order =>
         {
-            wmsDbContext.Entry(order)
+            _wmsDbContext.Entry(order)
                 .Collection(o => o.InventoryTransactions)
                 .Query()
                 .Where(t => t.Type == "RCPT")

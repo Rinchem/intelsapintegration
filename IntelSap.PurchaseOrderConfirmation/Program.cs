@@ -1,21 +1,46 @@
 ﻿using ChemStarDatabaseHelper.Database;
-using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
+using ChemStarWmsDataHelper;
+using IntelSap.Common.Outbound.Sender;
+using IntelSap.Common.PurchaseOrderDatabase;
 using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
 
 namespace IntelSap.PurchaseOrderConfirmation;
 
 /// <summary>
-/// Intel acquires PO information from vendor and alerts Rinchem.
-/// Then, when shipments and product is received at Rinchem,
-/// a Goods Receipt (4B2) notice as a confirmation is issued.
+///     Intel acquires PO information from vendor and alerts Rinchem.
+///     Then, when shipments and product is received at Rinchem,
+///     a Goods Receipt (4B2) notice as a confirmation is issued.
 /// </summary>
 internal class Program
 {
     private static void Main(string[] args)
+    {
+        SetUpLogger();
+        Log.Information($"Environment detected: {Configuration.Environment}");
+        var emailController = SetUpEmailController();
+        var serviceProvider = SetUpServiceProvider(args, emailController);
+
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+            scope.ServiceProvider.GetRequiredService<PurchaseOrderConfirmationService>().Start();
+        }
+        catch (Exception e)
+        {
+            var msg = "Unhandled exception encountered while attempting to start the service.";
+            Log.Error(e, msg);
+            emailController.TrySendExceptionEmail(e, msg);
+            throw;
+        }
+    }
+
+    private static void SetUpLogger()
     {
         try
         {
@@ -32,41 +57,64 @@ internal class Program
         catch (Exception e)
         {
             Console.WriteLine($"Logger initialization failed. Program stopped. \n {e.StackTrace} {e.InnerException}");
-            return;
+            throw;
         }
+    }
 
-        // Configure our email controller.
-        var emailOptions = Configuration.EmailOptions;
-        IEmailController emailController = new EmailController(emailOptions);
-
+    private static EmailController SetUpEmailController()
+    {
         try
         {
-            // Dev-Environment detected.
-            Log.Information($"Environment detected: {Configuration.Environment}");
-
-            // Setup connection to ActivityBoard database.
-            var activityBoardDbController = SetupActivityBoardDbController();
-
-            // Configure connection to Wms database.
-            IWmsOrdersAccessor wmsDbController = new WmsOrdersAccessor(Configuration.WmsConnection);
-
-            // Log ProgramStatus entry.
-            activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Shipment Receipt Processing."));
-
-            ShipmentReceiptProcessor shipmentReceiptProcessor = new(
-                emailController,
-                wmsDbController,
-                activityBoardDbController,
-                Configuration.OrderLimit);
-
-            shipmentReceiptProcessor.Start();
+            // Configure our email controller.
+            var emailOptions = Configuration.EmailOptions;
+            var emailController = new EmailController(emailOptions);
+            return emailController;
         }
         catch (Exception e)
         {
-            var msg = "Unhandled exception encountered while attempting to generate 4B2.";
+            Log.Error(e, "Failed to set up email controller");
+            throw;
+        }
+    }
+
+    private static IServiceProvider SetUpServiceProvider(string[] args, EmailController emailController)
+    {
+        IServiceProvider serviceProvider;
+        try
+        {
+            // Setup connection to ActivityBoard database.
+            var activityBoardDbController = SetupActivityBoardDbController();
+
+            //Register all of our services
+            serviceProvider = Host.CreateDefaultBuilder(args)
+                .ConfigureServices((_, services) =>
+                    services
+                        .AddSingleton<IEmailController>(_ => emailController)
+                        .AddSingleton<IDbController>(_ => activityBoardDbController)
+                        .AddDbContext<WmsDbContext>(o => { o.UseSqlServer(Configuration.WmsConnection); })
+                        .AddDbContext<PurchaseOrderDbContext>(o =>
+                        {
+                            o.UseSqlite(Configuration.PurchaseOrderDatabaseConnectionString);
+                        })
+                        .AddSingleton(_ => Configuration.PipOptions)
+                        .AddScoped<IWmsOrdersAccessor, WmsOrdersAccessor>()
+                        .AddScoped<IPipSender, PipSender>()
+                        .AddScoped<WmsOrderProcessor>()
+                        .AddScoped(_ => new PurchaseOrderConfirmationService.Options(Configuration.OrderLimit))
+                        .AddScoped<PurchaseOrderConfirmationService>()
+                )
+                .Build()
+                .Services;
+        }
+        catch (Exception e)
+        {
+            var msg = "Unhandled exception encountered while attempting initialize services.";
             Log.Error(e, msg);
             emailController.TrySendExceptionEmail(e, msg);
+            throw;
         }
+
+        return serviceProvider;
     }
 
     private static DbController SetupActivityBoardDbController()
