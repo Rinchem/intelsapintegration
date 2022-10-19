@@ -1,5 +1,5 @@
-﻿using System.Xml.Serialization;
-using ChemStarCommon.Exceptions;
+﻿using ChemStarCommon.Exceptions;
+using IntelSap.Common;
 using IntelSap.Common.Inbound;
 using IntelSap.PurchaseOrderInformation._3A13.Models;
 using Serilog;
@@ -13,12 +13,8 @@ public class Pip3A13PayloadConverter : IPayloadConverter<PurchaseOrderInformatio
         Log.Debug("Deserializing request into 3A13.");
         try
         {
-            var serializer = new XmlSerializer(typeof(PurchaseOrderInformationNotification));
-            using var reader = new StringReader(requestContents);
-            var payload = (PurchaseOrderInformationNotification?) serializer.Deserialize(reader);
-            if (payload == null)
-                throw new ChemStarTechnicalException("Deserialized 3A13 payload was null.");
-            return payload;
+            return PipConverter.DeserializeIntoPip<PurchaseOrderInformationNotification>(
+                requestContents);
         }
         catch (Exception e)
         {
