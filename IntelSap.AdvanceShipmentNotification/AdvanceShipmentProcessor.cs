@@ -1,5 +1,4 @@
-﻿using ChemStarCommon.Exceptions;
-using ChemStarDatabaseHelper.Database;
+﻿using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
@@ -51,7 +50,7 @@ public class AdvanceShipmentProcessor
     /// </summary>
     public void Start()
     {
-        var which3B2 = Configuration.IsFinal3B2 ? "Final" : "Initial";
+        var which3B2 = Configuration.IsFinal3B2 ? "Goods Issued (Final)" : "Goods Picked (Initial)";
         Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
         // Pull Quickshipper orders from WMS database.
@@ -66,7 +65,7 @@ public class AdvanceShipmentProcessor
             const string msg = "Failure to return Quickshipper orders from WMS.";
             Log.Error(e, msg);
             _emailer.SendExceptionEmail(e, msg);
-            _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
+            _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Failed", msg + " " + e.Message));
             return;
         }
 
@@ -79,13 +78,14 @@ public class AdvanceShipmentProcessor
             }
             catch (Exception ex)
             {
+                var msg = $"Order {order.Name} did not complete and was skipped due to " +
+                          ex.Message + "\n" + ex.InnerException?.StackTrace;
                 _didFailuresOccur = true;
-                Log.Error(ex, ex.Message + "\n" + ex.InnerException?.StackTrace);
-                _emailer.SendExceptionEmail(ex, ex.Message);
-                _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message)); // TODO don't update this status until end with Complete / Complete with Fails?
+                Log.Error(ex, msg);
+                _emailer.SendExceptionEmail(ex, msg);
             }
         }
-        
+
         // Program finished, log final entry.
         var failureOccurenceMessage = _didFailuresOccur ? "3B2 run complete, with failures." : "Successful 3B2 run complete. No failures.";
         _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Completed.", failureOccurenceMessage));
@@ -98,46 +98,47 @@ public class AdvanceShipmentProcessor
     /// <param name="order"></param>
     private void ProcessOrder(WmsOrderV1 order)
     {
-        Log.Debug($"Processing Order: {order.Name}");
+        Log.Debug($"Processing Order {order.Name}");
         // Group order line items/transactions based on cost code.
         var lineItemsByCostCode = order.InventoryTransactions.GroupBy(transaction => transaction.Lot); //Todo: change to costcode
         // Process each order line group.
-        foreach (var lineItemGroup in lineItemsByCostCode)
-        {
-            // The cost code for this group.
-            var groupCostCode = lineItemGroup.Key;
-            // All the lines for this specific order and cost code.
-            var groupedLines = lineItemGroup.ToList();
-            ProcessOrderGroup(order, groupCostCode, groupedLines);
-        }
-        // ProcessOrderGroup(order, null, null);
+        // foreach (var lineItemGroup in lineItemsByCostCode)
+        // {
+        //     // The cost code for this group.
+        //     var groupCostCode = lineItemGroup.Key;
+        //     // All the lines for this specific order and cost code.
+        //     var groupedLines = lineItemGroup.ToList();
+        //     ProcessOrderGroup(order, groupCostCode, groupedLines);
+        // }
+
+        ProcessOrderGroup(order, null, null);
     }
 
     private void ProcessOrderGroup(WmsOrderV1 order, string? groupCostCode, List<WmsOrderInventoryTransactionV1>? groupedLines)
     {
-        Log.Debug($"Processing OrderGroup: {groupCostCode}");
-
-        // Create 3B2.
-        var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
+        Log.Debug($"Processing OrderGroup {groupCostCode}");
 
         // Initial 3B2 stores OrderInfo.
+        var reservationId = "";
         if (!_isFinal3B2)
         {
-            Log.Debug($"Preparing to store OrderName {order.Name} and " +
+            Log.Debug($"Storing Order {order.Name} and " +
                       $"GroupCostCode: {groupCostCode} into ReservationId database.");
             _reservationDb.StoreOrderInfo(order.Name, groupCostCode);
         }
         else
         {
             // Final 3B2 assigns ReservationId
-            Log.Debug($"Preparing to retrieve ReservationId from database for OrderName {order.Name}.");
-            var reservationId = _reservationDb.RetrieveReservationId(order.Name);
-            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationId; // TODO Add res# to PIP. Not sure this field is correct.
+            reservationId = _reservationDb.RetrieveReservationId(order.Name);
+            Log.Debug($"Retrieved ReservationId {reservationId} from database for Order {order.Name}.");
         }
 
+        // Create 3B2.
+        var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
+        pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationId; // TODO Add res# to PIP. Not sure this field is correct location.
+
+
         var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
-        Log.Information("Created PIP for order.");
-        Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
         IPipSender pipSender = new PipSender(Configuration.PipOptions, _activityBoardDb);
