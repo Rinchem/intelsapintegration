@@ -22,8 +22,7 @@ public class Pip4C1PayloadConverter : IPayloadConverter<WasteUpdateEntity>
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException(
-                "Failed to deserialize 4C1 to Waste Update data.", e);
+            throw new ChemStarDataException("Failed to deserialize 4C1 to Waste Update data.", e);
         }
     }
 }
