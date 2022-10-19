@@ -36,9 +36,9 @@ internal static class Pip4C1PayloadBuilder
         {
             ContactInformation =
             {
-                ContactName = {FreeFormText = ""}, // TODO: Rinchem constant
-                EmailAddress = "", // TODO: Rinchem constant
-                TelephoneNumber = {CommunicationsNumber = ""} // TODO: Rinchem constant
+                ContactName = {FreeFormText = Configuration.RinchemContactName},
+                EmailAddress = Configuration.RinchemEmailAddress,
+                TelephoneNumber = {CommunicationsNumber = Configuration.RinchemTelephoneNumber}
             },
             GlobalPartnerRoleClassificationCode =
                 Configuration.FromGlobalPartnerRoleClassificationCode,
@@ -71,7 +71,7 @@ internal static class Pip4C1PayloadBuilder
                     {
                         LineItemBusinessDescription =
                         {
-                            BusinessName = {FreeFormText = ""}, // TODO: Rinchem constant
+                            BusinessName = {FreeFormText = Configuration.RinchemBusinessName},
                             PartnerBusinessIdentification = new List<PartnerBusinessIdentification>
                             {
                                 new()
@@ -155,8 +155,8 @@ internal static class Pip4C1PayloadBuilder
             ContactInformation =
             {
                 ContactName = {FreeFormText = Configuration.ToContactName},
-                EmailAddress = "", // TODO: Intel constant
-                TelephoneNumber = {CommunicationsNumber = ""} // TODO: Intel constant
+                EmailAddress = Configuration.IntelEmailAddress,
+                TelephoneNumber = {CommunicationsNumber = Configuration.IntelTelephoneNumber}
             },
             GlobalPartnerRoleClassificationCode =
                 Configuration.ToGlobalPartnerRoleClassificationCode,

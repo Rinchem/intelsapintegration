@@ -18,15 +18,17 @@ public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
         {
             Log.Debug("Fetching inventory from WMS");
 
-            // return new List<WmsInventoryV1>();
             var inventories = (from inventory in WmsDbContext.WmsInventory
                     where inventory.OwnerCode == "INTEL"
-                    // where Configuration.SkuList.Exists(sku => i.Sku == sku)
+                    // where Configuration.SkuList.Exists(sku => inventory.Sku == sku)
+                    // where Configuration.WarehouseList.Exists(
+                    //     warehouse => inventory.WarehouseCode == warehouse)
                     select inventory)
-                .ToList()
-                .Take(Configuration.OrderLimit).ToList();
+                .Take(Configuration.InventoryLimit).ToList();
 
-            return inventories;
+            return inventories.Any()
+                ? inventories
+                : throw new ChemStarTechnicalException("No inventory data found in WMS.");
         }
         catch (Exception e)
         {

@@ -49,7 +49,7 @@ public class BusinessName
     public BusinessName() => FreeFormText = "";
 
     [XmlElement(ElementName = "FreeFormText")]
-    public string FreeFormText { get; set; }
+    public string? FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "telephoneNumber")]
@@ -58,7 +58,7 @@ public class TelephoneNumber
     public TelephoneNumber() => CommunicationsNumber = "";
 
     [XmlElement(ElementName = "CommunicationsNumber")]
-    public string CommunicationsNumber { get; set; }
+    public string? CommunicationsNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ContactInformation")]
@@ -75,7 +75,7 @@ public class ContactInformation
     public ContactName ContactName { get; set; }
 
     [XmlElement(ElementName = "EmailAddress")]
-    public string EmailAddress { get; set; }
+    public string? EmailAddress { get; set; }
 
     [XmlElement(ElementName = "telephoneNumber")]
     public TelephoneNumber TelephoneNumber { get; set; }

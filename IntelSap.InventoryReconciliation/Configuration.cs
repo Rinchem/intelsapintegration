@@ -34,8 +34,13 @@ internal class Configuration
         Root["SkuList"]?.Split(',')
         ?? throw new Exception("List of SKUs is null in Configuration file.");
 
+    public static readonly string[] WarehouseList =
+        Root["WarehouseList"]?.Split(',')
+        ?? throw new Exception("List of warehouse codes is null in Configuration file.");
+
     // For use while the WMS query is incomplete
-    public static readonly int OrderLimit = Convert.ToInt32(Root["Configuration:InventoryLimit"]);
+    public static readonly int InventoryLimit =
+        Convert.ToInt32(Root["Configuration:InventoryLimit"]);
 
     // Constants
     public static readonly string? FromGlobalPartnerRoleClassificationCode =
@@ -75,7 +80,14 @@ internal class Configuration
         Root["Pip4C1:ToGlobalPartnerClassificationCode"];
 
     public static readonly string? RinchemDuns = Root["Pip4C1:RinchemDuns"];
+    public static readonly string? RinchemContactName = Root["Pip4C1:RinchemContactName"];
+    public static readonly string? RinchemEmailAddress = Root["Pip4C1:RinchemEmailAddress"];
+    public static readonly string? RinchemTelephoneNumber = Root["Pip4C1:RinchemTelephoneNumber"];
+    public static readonly string? RinchemBusinessName = Root["Pip4C1:RinchemBusinessName"];
+
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
+    public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelDuns"];
+    public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelDuns"];
 
     private static IConfigurationRoot Initialize()
     {
