@@ -35,15 +35,15 @@ public class ShipmentBuilder
             },
             ShipmentTransportationEvent =
             {
-                DateStamp = DateTime.Now.ToString("yyyymmdd"), //TODO Shipment Date. Needs formatting.
-                GlobalShipDateCode = "Shipped on This Date." // TODO - Do they want actual date?
+                DateStamp = DateTime.Now.ToString("yyyymmddz"),
+                GlobalShipDateCode = "Shipped on This Date."
             },
             ShippingContainer =
             {
                 // LineItems
-                ShippingContainerItem = groupedLines
-                    .Select(line => ShippingContainerBuilder.Build(order, line))
-                    .ToList()
+                // ShippingContainerItem = groupedLines
+                //     .Select(line => ShippingContainerBuilder.Build(order, line))
+                //     .ToList()
             }
         };
 }

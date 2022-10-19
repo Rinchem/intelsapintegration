@@ -137,7 +137,7 @@ public class PartnerLocationIdentification
 	public string ProprietaryIdentifierAuthority { get; set; }
 
 	[XmlElement(ElementName = "ProprietaryLocationIdentifier")]
-	public string ProprietaryLocationIdentifier { get; set; }
+	public string? ProprietaryLocationIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "PhysicalLocation")]
