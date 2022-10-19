@@ -1,7 +1,7 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using IntelSap.AdvanceShipmentNotification.WmsDataAccess;
+using IntelSap.AdvanceShipmentNotification.Wms;
 using IntelSap.Common.ReservationId;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -36,7 +36,7 @@ internal class Program
 
         // Configure our email controller.
         var emailOptions = Configuration.EmailOptions;
-        IEmailController emailController = new EmailController(emailOptions);
+        IEmailController emailer = new EmailController(emailOptions);
 
         try
         {
@@ -44,43 +44,43 @@ internal class Program
             Log.Information($"Environment detected: {Configuration.Environment}");
 
             // Setup connection to ActivityBoard database.
-            var activityBoardDbController = SetupActivityBoardDbController();
+            var activityBoardDb = SetupActivityBoardDb();
 
             // Configure connection to ReservationId database.
-            IReservationIdDb reservationDb = new ReservationIdDb(Configuration.ReservationIdStorageConnection);
+            IReservationIdDb reservationDb = new ReservationIdDb(Configuration.ReservationIdDbConnection);
 
             // Configure connection to Wms database.
-            IWmsOrdersAccessor wmsDbController = new WmsOrdersAccessor(Configuration.WmsConnection, Configuration.IsFinal3B2);
+            IWmsOrdersAccessor wmsDb = new WmsOrdersAccessor(Configuration.WmsDbConnection, Configuration.IsFinal3B2);
 
             // Log ProgramStatus entry.
-            activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Advance Shipment Notification Processing."));
+            activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Launching", "Beginning Advance Shipment Notification Processing."));
 
-            AdvanceShipmentProcessor shipmentNotificationController = new(
-                emailController,
-                wmsDbController,
-                activityBoardDbController,
+            AdvanceShipmentProcessor advanceShipmentProcessor = new(
+                emailer,
+                wmsDb,
+                activityBoardDb,
                 Configuration.IsFinal3B2,
                 reservationDb,
-                Configuration.OrderLimit);
+                Configuration.WmsOrderLimit);
 
-            shipmentNotificationController.Start();
+            advanceShipmentProcessor.Start();
         }
         catch (Exception e)
         {
             const string msg = "Unhandled exception encountered while attempting to generate 3B2.";
             Log.Error(e, msg);
-            emailController.TrySendTechnicalSupportEmail(msg);
+            emailer.TrySendTechnicalSupportEmail(msg);
         }
     }
 
-    private static DbController SetupActivityBoardDbController()
+    private static DbController SetupActivityBoardDb()
     {
         var optionsBuilder = new DbContextOptionsBuilder();
-        optionsBuilder.UseSqlite(Configuration.ActivityBoardConnection);
-        var activityBoardDbController = new DbController(optionsBuilder.Options);
-        activityBoardDbController.MigrateDatabase();
-        Log.Debug($"Connected to SQLite DB at: {Configuration.ActivityBoardConnection}");
+        optionsBuilder.UseSqlite(Configuration.ActivityBoardDbConnection);
+        var activityBoardDb = new DbController(optionsBuilder.Options);
+        activityBoardDb.MigrateDatabase();
+        Log.Debug($"Connected to SQLite DB at: {Configuration.ActivityBoardDbConnection}");
 
-        return activityBoardDbController;
+        return activityBoardDb;
     }
 }

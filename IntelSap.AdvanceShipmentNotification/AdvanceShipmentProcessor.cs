@@ -1,11 +1,11 @@
-﻿using System.Text;
-using ChemStarCommon.Exceptions;
+﻿using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.AdvanceShipmentNotification._3B2;
-using IntelSap.AdvanceShipmentNotification.WmsDataAccess;
+using IntelSap.AdvanceShipmentNotification.Wms;
+using IntelSap.Common;
 using IntelSap.Common.Outbound.Sender;
 using IntelSap.Common.ReservationId;
 using Serilog;
@@ -17,33 +17,33 @@ namespace IntelSap.AdvanceShipmentNotification;
 /// </summary>
 public class AdvanceShipmentProcessor
 {
-    private readonly IEmailController _emailController;
-    private readonly IWmsOrdersAccessor _wmsOrdersController;
-    private readonly IDbController _activityBoardDbController;
+    private readonly IEmailController _emailer;
+    private readonly IWmsOrdersAccessor _wmsDb;
+    private readonly IDbController _activityBoardDb;
     private readonly bool _isFinal3B2;
     private readonly IReservationIdDb _reservationDb;
-    private readonly int _orderLimit;
+    private readonly int _wmsOrderLimit;
     private bool _didFailuresOccur;
 
-    /// <param name="emailController">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
-    /// <param name="wmsOrdersController">Used for handling the functionality in communicating with the WmsDbController.</param>
-    /// <param name="activityBoardDbController">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
+    /// <param name="emailer">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
+    /// <param name="wmsDb">Used for handling the functionality in communicating with the WmsDbController.</param>
+    /// <param name="activityBoardDb">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
     /// <param name="isFinal3B2">Boolean detailing whether this program is being run as an Initial or Final run of a 3B2 processing.</param>
     /// <param name="reservationDb">Used for handling access to the SQLite database containing access to the ReservationIdStorage table.</param>
-    /// <param name="orderLimit"></param>
-    public AdvanceShipmentProcessor(IEmailController emailController,
-        IWmsOrdersAccessor wmsOrdersController,
-        IDbController activityBoardDbController,
+    /// <param name="wmsOrderLimit"></param>
+    public AdvanceShipmentProcessor(IEmailController emailer,
+        IWmsOrdersAccessor wmsDb,
+        IDbController activityBoardDb,
         bool isFinal3B2,
         IReservationIdDb reservationDb,
-        int orderLimit)
+        int wmsOrderLimit)
     {
-        _emailController = emailController;
-        _wmsOrdersController = wmsOrdersController;
-        _activityBoardDbController = activityBoardDbController;
+        _emailer = emailer;
+        _wmsDb = wmsDb;
+        _activityBoardDb = activityBoardDb;
         _isFinal3B2 = isFinal3B2;
         _reservationDb = reservationDb;
-        _orderLimit = orderLimit;
+        _wmsOrderLimit = wmsOrderLimit;
     }
 
     /// <summary>
@@ -54,19 +54,19 @@ public class AdvanceShipmentProcessor
         var which3B2 = Configuration.IsFinal3B2 ? "Final" : "Initial";
         Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
-        // Pulls Quickshipper orders from WMS db.
+        // Pull Quickshipper orders from WMS database.
         List<WmsOrderV1> ordersToBeShipped;
         try
         {
-            ordersToBeShipped = _wmsOrdersController.PullNewOrders(_orderLimit);
-            Log.Debug($"Total orders found: {ordersToBeShipped.Count} out of order limit {_orderLimit}");
+            ordersToBeShipped = _wmsDb.PullNewOrders(_wmsOrderLimit);
+            Log.Debug($"Total orders found: {ordersToBeShipped.Count} out of order limit {_wmsOrderLimit}");
         }
         catch (Exception e)
         {
             const string msg = "Failure to return Quickshipper orders from WMS.";
             Log.Error(e, msg);
-            _emailController.SendExceptionEmail(e, msg);
-            _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
+            _emailer.SendExceptionEmail(e, msg);
+            _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Failed", msg));
             return;
         }
 
@@ -77,66 +77,70 @@ public class AdvanceShipmentProcessor
             {
                 ProcessOrder(order);
             }
-            catch (ChemStarTechnicalException ex)
+            catch (Exception ex)
             {
                 _didFailuresOccur = true;
                 Log.Error(ex, ex.Message + "\n" + ex.InnerException?.StackTrace);
-                _emailController.SendExceptionEmail(ex, ex.Message);
-                _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message));
+                _emailer.SendExceptionEmail(ex, ex.Message);
+                _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Failed", ex.Message)); // TODO don't update this status until end with Complete / Complete with Fails?
             }
         }
+        
+        // Program finished, log final entry.
+        var failureOccurenceMessage = _didFailuresOccur ? "3B2 run complete, with failures." : "Successful 3B2 run complete. No failures.";
+        _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Completed.", failureOccurenceMessage));
     }
 
+    /// <summary>
+    /// Break order apart amongst line items and group them base on CostCode.
+    /// PIPs are then created based upon those groups within a Wms Order.
+    /// </summary>
+    /// <param name="order"></param>
     private void ProcessOrder(WmsOrderV1 order)
     {
+        Log.Debug($"Processing Order: {order.Name}");
+        // Group order line items/transactions based on cost code.
+        var lineItemsByCostCode = order.InventoryTransactions.GroupBy(transaction => transaction.Lot); //Todo: change to costcode
+        // Process each order line group.
+        foreach (var lineItemGroup in lineItemsByCostCode)
+        {
+            // The cost code for this group.
+            var groupCostCode = lineItemGroup.Key;
+            // All the lines for this specific order and cost code.
+            var groupedLines = lineItemGroup.ToList();
+            ProcessOrderGroup(order, groupCostCode, groupedLines);
+        }
+        // ProcessOrderGroup(order, null, null);
+    }
+
+    private void ProcessOrderGroup(WmsOrderV1 order, string? groupCostCode, List<WmsOrderInventoryTransactionV1>? groupedLines)
+    {
+        Log.Debug($"Processing OrderGroup: {groupCostCode}");
+
         // Create 3B2.
-        var pipToBeSent = Pip3B2Converter.CreatePipFromOrder(order);
+        var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
 
-        // TestEnvironmentOverride lets you override your current ENV settings to manually test 
-        // order #'s going into local DB.
-        string orderNumber;
-        if (Configuration.TestEnvironmentOverride)
-        {
-            Log.Debug("Overriding OrderNumber with TestEnvironmentOverride settings.");
-            orderNumber = Configuration.TestOrderNumber;
-        }
-        else
-        {
-            orderNumber = pipToBeSent.AdvancedShipmentNotification.Shipment.ShipmentIdentifier
-                .ProprietaryReferenceIdentifier;
-        }
-
+        // Initial 3B2 stores OrderInfo.
         if (!_isFinal3B2)
         {
-            Log.Debug($"Preparing to store OrderNumber {orderNumber} into ReservationIdStorage database.");
-            _reservationDb.StoreOrderNumber(orderNumber);
+            Log.Debug($"Preparing to store OrderName {order.Name} and " +
+                      $"GroupCostCode: {groupCostCode} into ReservationId database.");
+            _reservationDb.StoreOrderInfo(order.Name, groupCostCode);
         }
         else
         {
-            Log.Debug($"Preparing to retrieve ReservationId from ReservationIdStorage database for OrderNumber {orderNumber}.");
-            var reservationNumber = _reservationDb.RetrieveReservationId(orderNumber);
-            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationNumber; // TODO Add res# to PIP. Not sure this field is correct.
+            // Final 3B2 assigns ReservationId
+            Log.Debug($"Preparing to retrieve ReservationId from database for OrderName {order.Name}.");
+            var reservationId = _reservationDb.RetrieveReservationId(order.Name);
+            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationId; // TODO Add res# to PIP. Not sure this field is correct.
         }
+
+        var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
+        Log.Information("Created PIP for order.");
+        Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
-        IPipSender rnifSenderController = new PipSender(Configuration.PipOptions, _activityBoardDbController);
-
-        string serializedShipmentReceipt;
-        if (Configuration.ServiceContentOverride)
-        {
-            Log.Debug("Overriding Service Content.");
-            serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
-        }
-        else
-        {
-            Log.Debug("Normal Service Content.");
-            serializedShipmentReceipt = Pip3B2Converter.ConvertPipToString(pipToBeSent);
-        }
-
-        rnifSenderController.Send(serializedShipmentReceipt);
-
-        // Program finished, log final entry.
-        var msg = _didFailuresOccur ? "3B2 run complete, with failures." : "Successful 3B2 run complete. No failures.";
-        _activityBoardDbController.CreateProgramStatusEntry(new ProgramStatus("Completed.", msg));
+        IPipSender pipSender = new PipSender(Configuration.PipOptions, _activityBoardDb);
+        pipSender.Send(serializedShipmentReceipt);
     }
 }

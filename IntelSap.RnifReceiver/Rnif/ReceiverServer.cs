@@ -86,29 +86,47 @@ public class ReceiverServer
         {
             case RnifreceiverResponseTypes.rtAsync:
             {
+                var now = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
                 var rnifSender = new Rnifsender
                 {
                     // preamble header
                     StandardName = _rnifReceiver.StandardName,
                     StandardVersion = _rnifReceiver.StandardVersion, 
                     // delivery header
-                    SecureTransportRequired = Configuration.SecureTransport,
-                    MessageDateTime = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ"),
+                    SecureTransportRequired = _rnifReceiver.SecureTransportRequired,
+                    MessageDateTime = now,
                     MessageReceiverId = _rnifReceiver.MessageReceiverId,
                     MessageSenderId = _rnifReceiver.MessageSenderId,
-                    MessageTrackingId = _rnifReceiver.MessageTrackingId,
+                    MessageTrackingId = _rnifReceiver.MessageTrackingId + now,
                     // service header
-                    ResponseType = RnifsenderResponseTypes.rtAsync,
-                    ReplyMessage = true,
+                    // ActionMessage = false,
                     SignalMessage = true,
+                    ReplyMessage = true,
+                    BusinessActivity = _rnifReceiver.BusinessActivity,
+                    FromRole = _rnifReceiver.FromRole,
+                    FromService = _rnifReceiver.FromService,
+                    ActionCode = _rnifReceiver.ActionCode,
+                    ToRole = _rnifReceiver.ToRole,
+                    ToService = _rnifReceiver.ToService,
+                    ResponseType = RnifsenderResponseTypes.rtAsync,
+                    PIPCode = _rnifReceiver.PIPCode,
+                    PIPInstanceId = _rnifReceiver.PIPInstanceId + "1", // TODO? needs to be unique running but maybe not for ack?
+                    PIPVersion = _rnifReceiver.PIPVersion,
+                    PartnerKnown = true,
+                    PartnerId = "002208627",
                     SignalCode = signalCode,
-                    ServiceContent = serviceContent,
-                    URL = Configuration.CustomerEndpoint,
+                    // Testing these 2 below.
+                    // OriginalActionCode = _rnifReceiver.ActionCode,
+                    // OriginalMessageTrackingId = _rnifReceiver.MessageTrackingId,
+                    // Sign the data.
                     SignerCert = new Certificate(
                         CertStoreTypes.cstPFXFile,
                         Configuration.RinchemCertificateWithKey,
                         Configuration.PrivateKeyPassword,
-                        "*")
+                        "*"),
+                    // Assign customer endpoint.
+                    URL = Configuration.CustomerEndpoint,
+                    ServiceContent = serviceContent
                 };
 
                 Log.Debug($"Sending Async Ack to: {Configuration.CustomerEndpoint}");
