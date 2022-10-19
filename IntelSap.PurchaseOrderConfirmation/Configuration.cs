@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using IntelSap.Common;
+using Microsoft.Extensions.Configuration;
 
 namespace IntelSap.PurchaseOrderConfirmation;
 
@@ -8,9 +9,13 @@ internal class Configuration
 
     public static readonly string? Environment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
 
-    // Logging.
+    // General Configuration
     public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+
+    public static string PurchaseOrderDatabaseConnectionString =
+        Root["Configuration:PurchaseOrderConnectionString"];
+
     // Email Options
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
 
@@ -28,6 +33,18 @@ internal class Configuration
     public static readonly string IntelDuns = Root["Pip4B2:RinchemDuns"];
     public static readonly string RinchemDuns = Root["Pip4B2:RinchemDuns"];
 
+    // Alias tables
+    public static readonly AliasTable WarehouseAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("WarehouseAliases"));
+
+    public static readonly AliasTable SupplierAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("SupplierAliases"));
+
+    public static readonly AliasTable CarrierAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
+
+
+    // Constants
     public static readonly string DateTimeStringFormat = "yyyyMMddThhmmss.fffZ";
 
 

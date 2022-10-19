@@ -9,5 +9,6 @@ public class PurchaseOrder : TimeStampedEntity
     public int NumberOfTimesCancelled { get; set; }
     public string PurchaseOrderNumber { get; set; }
     public string DesiredDeliveryDate { get; set; }
+    public bool HasShipConfirmationBeenSent { get; set; }
     public virtual ICollection<PurchaseOrderLineItem> LineItems { get; set; }
 }

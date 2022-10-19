@@ -1,11 +1,10 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.PurchaseOrderConfirmation._4B2.Models;
+﻿using IntelSap.PurchaseOrderConfirmation._4B2.Models;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
 
 public class TransportedByBuilder
 {
-    public static TransportedBy Build(WmsOrderV1 wmsOrder) =>
+    public static TransportedBy Build(Simple4B2Header simple4B2Header) =>
         new()
         {
             PartnerCompanyDescription =
@@ -19,7 +18,7 @@ public class TransportedByBuilder
                     {
                         new()
                         {
-                            ProprietaryBusinessIdentifier = wmsOrder.CarrierService, //TODO ALIAS table
+                            ProprietaryBusinessIdentifier = simple4B2Header.TransportedByBusinessIdentifier,
                             ProprietaryDomainIdentifier = "SCAC"
                         },
                         new()

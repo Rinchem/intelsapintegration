@@ -3,9 +3,9 @@
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Models;
 
 [XmlRoot(ElementName = "Pip4B2ShipmentReceiptNotification")]
-public class ShipmentReceiptNotification
+public class Pip4B2
 {
-    public ShipmentReceiptNotification()
+    public Pip4B2()
     {
         FromRole = new FromRole();
         GlobalDocumentFunctionCode = "";
@@ -261,7 +261,7 @@ public class DocumentSubLineReference
     [XmlElement(ElementName = "GlobalDocumentReferenceTypeCode")]
 	public string GlobalDocumentReferenceTypeCode { get; set; }
 
-    [XmlElement(ElementName = "LineNumber")]
+    [XmlElement(ElementName = "PurchaseOrderLineNumber")]
     public string? LineNumber { get; set; }
 
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]

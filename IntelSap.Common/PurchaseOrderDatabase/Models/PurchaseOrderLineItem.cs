@@ -12,6 +12,7 @@ namespace IntelSap.Common.PurchaseOrderDatabase.Models
         public string PurchaseOrderLineNumber { get; set; }
         public string EndUserPartNumber { get; set; }
         public string StorageLocation { get; set; }
+        public string PlantCode { get; }
 
         public PurchaseOrder Header { get; set; }
     }
