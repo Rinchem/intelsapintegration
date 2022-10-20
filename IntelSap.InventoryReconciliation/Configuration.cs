@@ -88,6 +88,9 @@ internal class Configuration
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
     public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelDuns"];
     public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelDuns"];
+    // Test Env
+    public static readonly bool ServiceContentOverride = Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
+    public static readonly string PathToOverrideFile = Root["TestEnvSettings:PathToOverrideFile"];
 
     private static IConfigurationRoot Initialize()
     {
