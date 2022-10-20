@@ -61,7 +61,7 @@ public class ReceiverServer
 
     private bool IsMessageAcknowledgement()
     {
-        if (!_rnifReceiver.SignalCode.Contains("Acknowledgement")) 
+        if (!_rnifReceiver.SignalCode.Contains("Acknowledgment")) 
             return false;
 
         Log.Debug("Acknowledgment received.");
@@ -79,8 +79,8 @@ public class ReceiverServer
         }
 
         Log.Debug("Response Type: " + _rnifReceiver.ResponseType);
-        const string serviceContent = "<ReceiptAcknowledgement/>";
-        const string signalCode = "Acknowledgement.";
+        const string serviceContent = "<ReceiptAcknowledgment/>";
+        const string signalCode = "Receipt Acknowledgment";
 
         switch (_rnifReceiver.ResponseType)
         {
@@ -94,20 +94,20 @@ public class ReceiverServer
                     StandardVersion = _rnifReceiver.StandardVersion, 
                     // delivery header
                     SecureTransportRequired = _rnifReceiver.SecureTransportRequired,
-                    MessageDateTime = now,
-                    MessageReceiverId = _rnifReceiver.MessageReceiverId,
-                    MessageSenderId = _rnifReceiver.MessageSenderId,
+                    MessageDateTime = _rnifReceiver.MessageDateTime, //TODO need our own timestamp but .sssZ needs forceful printing.
+                    MessageReceiverId = _rnifReceiver.MessageSenderId,
+                    MessageSenderId = _rnifReceiver.MessageReceiverId,
                     MessageTrackingId = _rnifReceiver.MessageTrackingId + now,
                     // service header
                     // ActionMessage = false,
                     SignalMessage = true,
                     ReplyMessage = true,
                     BusinessActivity = _rnifReceiver.BusinessActivity,
-                    FromRole = _rnifReceiver.FromRole,
-                    FromService = _rnifReceiver.FromService,
+                    FromRole = _rnifReceiver.ToRole,
+                    FromService = _rnifReceiver.ToService,
                     ActionCode = _rnifReceiver.ActionCode,
-                    ToRole = _rnifReceiver.ToRole,
-                    ToService = _rnifReceiver.ToService,
+                    ToRole = _rnifReceiver.FromRole,
+                    ToService = _rnifReceiver.FromService,
                     ResponseType = RnifsenderResponseTypes.rtAsync,
                     PIPCode = _rnifReceiver.PIPCode,
                     PIPInstanceId = _rnifReceiver.PIPInstanceId + "1", // TODO? needs to be unique running but maybe not for ack?
@@ -115,9 +115,10 @@ public class ReceiverServer
                     PartnerKnown = true,
                     PartnerId = "002208627",
                     SignalCode = signalCode,
+                    SignalVersion = "V02.00",
                     // Testing these 2 below.
-                    // OriginalActionCode = _rnifReceiver.ActionCode,
-                    // OriginalMessageTrackingId = _rnifReceiver.MessageTrackingId,
+                    OriginalActionCode = _rnifReceiver.ActionCode,
+                    OriginalMessageTrackingId = _rnifReceiver.MessageTrackingId,
                     // Sign the data.
                     SignerCert = new Certificate(
                         CertStoreTypes.cstPFXFile,
