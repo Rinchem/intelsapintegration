@@ -14,7 +14,7 @@ public class RnifSenderBuilder
     {
         Log.Information("Configuring RnifSender to send PIP.");
 
-        var now = DateTime.Now.ToString("yyyyMMddThhmmss.sssZ");
+        var now = DateTime.Now.ToString("yyyyMMddThhmmss.000Z"); // TODO 000 forcing 3 sig digits after decimal
         var rnifSender = new Rnifsender
         {
             // Preamble Header
@@ -53,7 +53,7 @@ public class RnifSenderBuilder
             // Attach 4B2 as payload.
             ServiceContent = serviceContent
         };
-        Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
+        // Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
 
         rnifSender.OnSSLServerAuthentication += BlindlyAcceptCertificate;
         return rnifSender;

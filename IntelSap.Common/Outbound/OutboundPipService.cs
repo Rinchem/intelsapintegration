@@ -1,4 +1,5 @@
-﻿using ChemStarCommon.Exceptions;
+﻿using System.Text;
+using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
 using IntelSap.Common.Outbound.Sender;
 using Serilog;
@@ -32,7 +33,7 @@ public class OutboundPipService<TDb, TSender>
         _activityBoard = activityBoard;
     }
 
-    public string ProcessPayload()
+    public string ProcessPayload(bool serviceContentOverride, string pathToOverridenFile)
     {
         _activityBoard.LogLaunchStatus("Server beginning to process request.");
         Log.Information($"Starting process for {_pipName}.");
@@ -40,6 +41,14 @@ public class OutboundPipService<TDb, TSender>
         {
             var snapshot = _dataAccessor.FetchData();
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
+
+            // TODO Temp injection for Connection Testing 
+            if (serviceContentOverride)
+            {
+                Log.Debug("Overriding Service Content.");
+                payload = File.ReadAllText(pathToOverridenFile, Encoding.UTF8);
+            }
+
             _sender.Send(payload);
             _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");

@@ -1,4 +1,5 @@
-﻿using ChemStarDatabaseHelper.Database;
+﻿using System.Text;
+using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
@@ -135,10 +136,20 @@ public class AdvanceShipmentProcessor
 
         // Create 3B2.
         var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
-        pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = reservationId; // TODO Add res# to PIP. Not sure this field is correct location.
 
+        if (_isFinal3B2)
+        {
+            pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier += reservationId; // TODO Add res# to PIP. Not sure this field is correct location.
+        }
 
+        Log.Debug("Normal Service Content.");
         var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
+
+        if (Configuration.ServiceContentOverride)
+        {
+            Log.Debug("Overriding Service Content.");
+            serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
+        }
 
         // Send to Intel.
         IPipSender pipSender = new PipSender(Configuration.PipOptions, _activityBoardDb);
