@@ -35,8 +35,8 @@ public class ShipmentBuilder
             },
             ShipmentTransportationEvent =
             {
-                DateStamp = DateTime.Now.ToString("yyyymmddz"),
-                GlobalShipDateCode = "Shipped on This Date."
+                DateStamp = DateTime.Now.ToString("yyyymmddZ"),
+                GlobalShipDateCode = "Shipped on This Date"
             },
             ShippingContainer =
             {

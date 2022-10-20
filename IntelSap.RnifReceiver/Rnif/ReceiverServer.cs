@@ -131,7 +131,7 @@ public class ReceiverServer
                 };
 
                 Log.Debug($"Sending Async Ack to: {Configuration.CustomerEndpoint}");
-                Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
+                // Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
                 rnifSender.OnSSLServerAuthentication += AcceptCertificate;
                 rnifSender.Post();
 
