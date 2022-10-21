@@ -43,12 +43,12 @@ public class WasteUpdateEntity
                 var productId = i.ProductIdentification.PartnerProductIdentification
                     .ProprietaryProductIdentifier;
 
-                if (lotId.IsNullOrEmpty())
-                    throw new ChemStarDataException("Null or empty ProprietaryLotIdentifier.");
-                if (quantityString.IsNullOrEmpty())
-                    throw new ChemStarDataException("Null or empty ProductQuantity.");
-                if (productId.IsNullOrEmpty())
-                    throw new ChemStarDataException("Null or empty ProprietaryProductIdentifier.");
+                var emptyFields = "";
+                emptyFields += lotId.IsNullOrEmpty() ? " ProprietaryLotIdentifier" : "";
+                emptyFields += quantityString.IsNullOrEmpty() ? " ProductQuantity" : "";
+                emptyFields += productId.IsNullOrEmpty() ? " ProprietaryProductIdentifier" : "";
+                if (!emptyFields.IsNullOrEmpty())
+                    throw new ChemStarDataException("Null or empty fields:" + emptyFields);
 
                 var numericQuantity = Convert.ToDecimal(quantityString);
 
@@ -57,11 +57,10 @@ public class WasteUpdateEntity
 
             return verifiedLineItems;
         }
-        catch (FormatException e)
+        catch (Exception e) when (e is FormatException or OverflowException)
         {
             throw new ChemStarDataException(
-                "There is a formatting issue in the received data. " +
-                "(This is likely due to the ProductQuantity).", e);
+                "A given ProductQuantity was not a valid decimal number.", e);
         }
         catch (Exception e)
         {

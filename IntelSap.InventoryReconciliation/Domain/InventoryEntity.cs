@@ -1,4 +1,6 @@
-﻿using ChemStarWmsDataHelper.Models;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarWmsDataHelper.Models;
+using IntelSap.Common;
 using Serilog;
 
 namespace IntelSap.InventoryReconciliation.Domain;
@@ -23,36 +25,50 @@ internal class InventoryEntity
 
     private static InventoryEntity Create(WmsInventoryV1 inventoryItem)
     {
+        var proprietaryBusinessIdentifier =
+        (
+            AliasMapping.CheckTable(inventoryItem.WarehouseCode,
+                Configuration.WarehouseAliases, true, "RM01")!,
+            AliasMapping.CheckTable(inventoryItem.WarehouseCode,
+                Configuration.WarehouseAliases, true, "EM01")!
+        );
+
+        var globalInventoryCode = // TODO: HoldCode
+            AliasMapping.CheckTable("", Configuration.HoldCodeAliases, false)
+            ?? throw new ChemStarTechnicalException("Invalid GlobalInventoryCode.");
+
         return new InventoryEntity(
             inventoryItem.UnitOfMeasure,
+            proprietaryBusinessIdentifier,
+            globalInventoryCode,
+            "Project", // TODO: SerialId
             inventoryItem.Lot,
             inventoryItem.Quantity,
-            inventoryItem.EndUserPartNumber ?? "" // TODO: Find default value
+            inventoryItem.EndUserPartNumber ?? throw new ChemStarTechnicalException(
+                "EndUserPartNumber is null."),
+            "Project" // TODO: RevisionId
         );
     }
 
     private InventoryEntity
     (
         string unitOfMeasure,
+        (string, string) businessId,
+        string globalInventoryCode,
+        string serialId,
         string lot,
         decimal quantity,
-        string endUserPartNumber
+        string endUserPartNumber,
+        string revisionId
     )
     {
         GlobalProductionUnitOfMeasureCode = unitOfMeasure;
-        ProprietaryBusinessIdentifier =
-            ("", ""); // TODO: Alias From WarehouseCode (Attributes) or RM01 / EM01"
-        GlobalInventoryCode =
-            ""; /* TODO: Alias from WmsInventory.HoldCode (QA could come from Attributes)
-                 * Blank/Ok = "Available", OH = "On Hold", QA = "Quality Assurance" */
-        ProprietarySerialIdentifier =
-            ""; // TODO: Hard coded to "Project" or "Consignment" OR from Attributes
+        ProprietaryBusinessIdentifier = businessId;
+        GlobalInventoryCode = globalInventoryCode;
+        ProprietarySerialIdentifier = serialId;
         ProprietaryLotIdentifier = lot;
         ProductQuantity = quantity;
         ProprietaryProductIdentifier = endUserPartNumber;
-        RevisionIdentifier =
-            ""; /* TODO: From specs file: 'Special stock indicator e.g. "Consignment",
-                 * (Source from Item category 3A13)'
-                 * INC Attribute? */
+        RevisionIdentifier = revisionId;
     }
 }
