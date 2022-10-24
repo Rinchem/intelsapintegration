@@ -33,8 +33,13 @@ namespace IntelSap.Common.ReservationId.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OrderStatus")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ReservationNumber")
-                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

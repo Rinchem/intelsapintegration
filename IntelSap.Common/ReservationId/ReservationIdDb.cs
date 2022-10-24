@@ -19,13 +19,13 @@ public class ReservationIdDb : IReservationIdDb
     /// An exception notification will be thrown when an attempt to add a reservationId
     /// to a record with an already existing Id is encountered.
     /// </summary>>
-    public void StoreReservationId(string orderNumber, string reservationId)
+    public void StoreReservationId(string orderName, string reservationId)
     {
         try
         {
             Log.Debug("Storing reservation #.");
-            // Grab records.
-            var matchingRecords = FindMatchingRecord(orderNumber);
+            // Grab record.
+            var matchingRecords = FindMatchingRecord(orderName);
             // No orders exist -> throw exception and notify.
             if (!matchingRecords.Any())
             {
@@ -70,12 +70,6 @@ public class ReservationIdDb : IReservationIdDb
     /// </summary>
     public void StoreOrderInfo(string orderName, string? groupCostCode)
     {
-        // Order already exists -> crash.
-        if (FindMatchingRecord(orderName).Any())
-        {
-            throw new ChemStarTechnicalException("Error. Order name already exists in ReservationId database.");
-        }
-
         try
         {
             // No order found -> create new record.
@@ -88,15 +82,14 @@ public class ReservationIdDb : IReservationIdDb
         {
             throw new ChemStarTechnicalException("Error. Failed to store order info into ReservationId database.", e);
         }
-
     }
 
-    private List<ReservationIdStorage> FindMatchingRecord(string orderNumber)
+    public List<ReservationIdStorage> FindMatchingRecord(string orderName)
     {
         using var dbContext = new ReservationIdDbContext(_dbConnectionString);
 
         var existingOrders = dbContext.ReservationIdStorages
-            .Where(record => record.OrderName.Equals(orderNumber))
+            .Where(record => record.OrderName.Equals(orderName))
             .ToList();
 
         return existingOrders;
@@ -120,9 +113,9 @@ public class ReservationIdDb : IReservationIdDb
     /// <summary>
     /// Used in the last 3B2 run, records will be retrieved to send a 3B2 with an attached Reservation number.
     /// </summary>
-    /// <param name="orderNumber"></param>
+    /// <param name="orderName"></param>
     /// <returns></returns>
-    public string RetrieveReservationId(string orderNumber)
+    public string? RetrieveReservationId(string orderName)
     {
         try
         {
@@ -130,7 +123,7 @@ public class ReservationIdDb : IReservationIdDb
 
             // Find record with matching Order and Reservation otherwise throw an exception.
             var record = dbContext.ReservationIdStorages
-                .Where(record => record.OrderName.Equals(orderNumber) &&
+                .Where(record => record.OrderName.Equals(orderName) &&
                                  !string.IsNullOrEmpty(record.ReservationNumber))
                 .ToList().First();
 
@@ -140,5 +133,28 @@ public class ReservationIdDb : IReservationIdDb
         {
             throw new ChemStarTechnicalException("Error. Order number with matching ReservationId does not exist in ReservationId database.", e);
         }
+    }
+
+    public void MarkOrderAsProcessed(string orderName, string processed)
+    {
+        // Grab record.
+        var matchingRecord = FindMatchingRecord(orderName).First();
+        matchingRecord.OrderStatus = "Processed";
+        matchingRecord.UpdatedAtUtc = DateTime.Now;
+
+        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+        dbContext.ReservationIdStorages.Update(matchingRecord);
+        dbContext.SaveChanges();
+    }
+
+    public bool HasOrderBeenProcessed(string orderName)
+    {
+        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+        var matchingRecord = dbContext.ReservationIdStorages
+            .Where(record => orderName == record.OrderName)
+            .ToList()
+            .First();
+
+        return matchingRecord.OrderStatus == "Processed";
     }
 }
