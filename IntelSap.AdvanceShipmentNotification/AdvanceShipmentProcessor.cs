@@ -85,6 +85,9 @@ public class AdvanceShipmentProcessor
                 Log.Error(ex, msg);
                 _emailer.SendExceptionEmail(ex, msg);
             }
+
+            if (_isFinal3B2)
+                _reservationDb.MarkOrderAsProcessed(order.Name, "Processed");
         }
 
         // Program finished, log final entry.
@@ -100,6 +103,26 @@ public class AdvanceShipmentProcessor
     private void ProcessOrder(WmsOrderV1 order)
     {
         Log.Debug($"Processing Order {order.Name}");
+
+        if (!_isFinal3B2)
+        {
+            // Check if initial order has been created.
+            if (_reservationDb.FindMatchingRecord(order.Name).Any())
+            {
+                Log.Information($"Skipping order {order.Name} - already exists");
+                return;
+            }
+        }
+        else
+        {
+            // Check if this final order has already been processed.
+            if (_reservationDb.HasOrderBeenProcessed(order.Name))
+            {
+                Log.Information($"Skipping order {order.Name} - already processed");
+                return;
+            }
+        }
+
         // Group order line items/transactions based on cost code.
         var lineItemsByCostCode = order.InventoryTransactions.GroupBy(transaction => transaction.Lot); //Todo: change to costcode
         // Process each order line group.
@@ -138,14 +161,12 @@ public class AdvanceShipmentProcessor
         var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
 
         if (_isFinal3B2)
-        {
             pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier += reservationId; // TODO Add res# to PIP. Not sure this field is correct location.
-        }
 
         Log.Debug("Normal Service Content.");
         var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
 
-        if (Configuration.ServiceContentOverride)
+        if (Configuration.ServiceContentOverride) 
         {
             Log.Debug("Overriding Service Content.");
             serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
