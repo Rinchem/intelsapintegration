@@ -87,7 +87,6 @@ internal class Configuration
     public static readonly string? RinchemEmailAddress = Root["Pip4C1:RinchemEmailAddress"];
     public static readonly string? RinchemTelephoneNumber = Root["Pip4C1:RinchemTelephoneNumber"];
     public static readonly string? RinchemBusinessName = Root["Pip4C1:RinchemBusinessName"];
-
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
     public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelDuns"];
     public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelDuns"];
@@ -96,7 +95,9 @@ internal class Configuration
     public static readonly bool ServiceContentOverride =
         Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
 
-    public static readonly string PathToOverrideFile = Root["TestEnvSettings:PathToOverrideFile"];
+    public static readonly string PathToOverrideFile =
+        Root["TestEnvSettings:PathToOverrideFile"]
+        ?? throw new Exception("PathToOverrideFile is null in Configuration.");
 
     private static IConfigurationRoot Initialize()
     {

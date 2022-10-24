@@ -14,7 +14,9 @@ try
     Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
     Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
     var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(emailController);
-    inventoryReconciliationService.ProcessPayload(Configuration.ServiceContentOverride, Configuration.PathToOverrideFile);
+    inventoryReconciliationService.ProcessPayload(
+        Configuration.ServiceContentOverride,
+        Configuration.PathToOverrideFile);
 }
 catch (ChemStarTechnicalException e)
 {
