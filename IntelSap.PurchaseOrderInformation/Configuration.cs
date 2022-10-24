@@ -1,4 +1,6 @@
-﻿namespace IntelSap.PurchaseOrderInformation;
+﻿using IntelSap.Common;
+
+namespace IntelSap.PurchaseOrderInformation;
 
 internal class Configuration
 {
@@ -40,6 +42,11 @@ internal class Configuration
     public static readonly string PurchaseOrderDatabaseConnectionString =
         Root["Configuration:PurchaseOrderConnectionString"] ??
         throw new Exception("Purchase Order Connection String is null in Configuration.");
+
+
+    public static readonly AliasTable SupplierAliasTable =
+        new(Root.GetSection("Pip3A13:SupplierAliases") ??
+            throw new Exception("SupplierAliases is null in Configuration."));
 
     // Api
     public static readonly string? RnifEndpoint = Root["Api:RnifEndpoint"];

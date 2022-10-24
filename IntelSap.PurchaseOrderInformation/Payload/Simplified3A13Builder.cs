@@ -9,11 +9,7 @@ public class Simplified3A13Builder
     {
         var flattenedItems = BuildSimplified3A13LineItems(payload);
 
-        var itemGroups = flattenedItems.GroupBy(line => new Simplified3A13Header(
-            line.PurchaseOrderNumber,
-            line.DeliveryDate,
-            line.PlantCode
-        ));
+        var itemGroups = flattenedItems.GroupBy(line => line.Header);
 
         return itemGroups
             .Select(group =>
@@ -32,8 +28,11 @@ public class Simplified3A13Builder
                 lineItem => lineItem
                     .ProductSubLineItem
                     .Select(
-                        subLineItem => new Simplified3A13LineItem(payload, lineItem, subLineItem)
-                    )
+                        subLineItem =>
+                        {
+                            var header = Simplified3A13Header.New(payload, lineItem, subLineItem);
+                            return Simplified3A13LineItem.CreateInstance(header, payload, lineItem, subLineItem);
+                        })
             );
         return result;
     }
