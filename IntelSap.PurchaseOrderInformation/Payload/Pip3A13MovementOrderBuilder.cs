@@ -1,6 +1,5 @@
 ﻿using ChemStarCoreApiHelper.Payloads.MovementOrders.v1;
 using IntelSap.Common.PurchaseOrderDatabase.Models;
-using IntelSap.PurchaseOrderInformation._3A13.Builder;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
@@ -70,7 +69,8 @@ public class Pip3A13MovementOrderBuilder
                 SupplierCode = simplified3A13LineItem.SupplierCode,
                 LotNumber = null,
                 UnitOfMeasure = simplified3A13LineItem.UnitOfMeasure,
-                ProductNumber = simplified3A13LineItem.ProductNumber,
+                ProductNumber =
+                    Configuration.SupplierAliasTable.GetAliasValueOrRawValue(simplified3A13LineItem.ProductNumber),
                 ProductNumberType = StringReferencesV1.OwnerPartNumber,
                 Quantity = simplified3A13LineItem.Quantity,
                 FreightComments = null,

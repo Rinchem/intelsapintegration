@@ -1,5 +1,4 @@
 ﻿using IntelSap.Common.PurchaseOrderDatabase.Models;
-using IntelSap.PurchaseOrderInformation._3A13.Builder;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
@@ -24,6 +23,7 @@ public class ClientOnlyDataBuilder
             DeliveryLineNumber = line.LineNumber,
             PurchaseOrderLineNumber = line.LineNumber,
             EndUserPartNumber = line.ProductNumber,
-            StorageLocation = line.StorageLocation
+            StorageLocation = line.StorageLocation,
+            PlantCode = line.PlantCode
         };
 }

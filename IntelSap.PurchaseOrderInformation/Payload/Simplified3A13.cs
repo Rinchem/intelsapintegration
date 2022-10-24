@@ -5,73 +5,100 @@ namespace IntelSap.PurchaseOrderInformation.Payload;
 public record Simplified3A13(Simplified3A13Header Header,
     List<Simplified3A13LineItem> Items);
 
-public record Simplified3A13Header(string PurchaseOrderNumber, DateOnly ShipDate, string WarehouseCode);
-
-public class Simplified3A13LineItem
+public record Simplified3A13Header(string PurchaseOrderNumber, DateOnly ShipDate, string WarehouseCode)
 {
-    public string PurchaseOrderNumber { get; set; }
-    public DateOnly DeliveryDate { get; set; }
-    public string PlantCode { get; set; }
-    public string SupplierCode { get; set; }
-    public string LineNumber { get; set; }
-    public string LineComments { get; set; }
-    public string SubLineNumber { get; set; }
-    public string UnitOfMeasure { get; set; }
-    public string ProductNumber { get; set; }
-    public int Quantity { get; set; }
-    public string StorageLocation { get; set; }
-
-
-    public Simplified3A13LineItem(PurchaseOrderInformationNotification payload, ProductLineItem lineItem,
+    internal static Simplified3A13Header New(PurchaseOrderInformationNotification payload, ProductLineItem lineItem,
         ProductSubLineItem subLineItem)
     {
-        SupplierCode = payload
-            .PurchaseOrderInformation
-            .SoldBy
-            .PartnerRoleDescription
-            .BusinessDescription
-            .PartnerBusinessIdentification
-            .First(x => x.ProprietaryDomainIdentifier == "Supplier ID")
-            .ProprietaryBusinessIdentifier;
-        PurchaseOrderNumber = lineItem
+        var purchaseOrderNumber = lineItem
             .DocumentReference
             .ProprietaryDocumentIdentifier;
-        DeliveryDate = DateOnly.ParseExact(
+        var shipDate = DateOnly.ParseExact(
             subLineItem
                 .CurrentDeliveryDate
                 .DateStamp,
             "yyyyMMdd'Z'"
         );
-        PlantCode = lineItem
+        var warehouseCode = lineItem
             .ShipTo
             .PartnerDescription
             .BusinessDescription
             .PartnerBusinessIdentification
             .First(x => x.ProprietaryDomainIdentifier == "Plant")
             .ProprietaryBusinessIdentifier;
-        StorageLocation = lineItem
+        return new Simplified3A13Header(purchaseOrderNumber, shipDate, warehouseCode);
+    }
+}
+
+public record Simplified3A13LineItem(
+    Simplified3A13Header Header,
+    string PurchaseOrderNumber,
+    DateOnly DeliveryDate,
+    string PlantCode,
+    string SupplierCode,
+    string LineNumber,
+    string LineComments,
+    string SubLineNumber,
+    string UnitOfMeasure,
+    string ProductNumber,
+    int Quantity,
+    string StorageLocation
+)
+{
+    public static Simplified3A13LineItem CreateInstance(Simplified3A13Header header,
+        PurchaseOrderInformationNotification payload, ProductLineItem lineItem, ProductSubLineItem subLineItem)
+    {
+        var supplierCode = Configuration.SupplierAliasTable.GetAliasValueOrRawValue(
+            payload
+                .PurchaseOrderInformation
+                .SoldBy
+                .PartnerRoleDescription
+                .BusinessDescription
+                .PartnerBusinessIdentification
+                .First(x => x.ProprietaryDomainIdentifier == "Supplier ID")
+                .ProprietaryBusinessIdentifier
+        ) ?? "";
+        var purchaseOrderNumber = lineItem
+            .DocumentReference
+            .ProprietaryDocumentIdentifier;
+        var deliveryDate = DateOnly.ParseExact(
+            subLineItem
+                .CurrentDeliveryDate
+                .DateStamp,
+            "yyyyMMdd'Z'"
+        );
+        var plantCode = lineItem
+            .ShipTo
+            .PartnerDescription
+            .BusinessDescription
+            .PartnerBusinessIdentification
+            .First(x => x.ProprietaryDomainIdentifier == "Plant")
+            .ProprietaryBusinessIdentifier;
+        var storageLocation = lineItem
             .ShipTo
             .PartnerDescription
             .BusinessDescription
             .PartnerBusinessIdentification
             .First(x => x.ProprietaryDomainIdentifier == "Storage Location")
             .ProprietaryBusinessIdentifier;
-        LineNumber = lineItem
+        var lineNumber = lineItem
             .ProductLineItemNumber
             .LineNumber;
-        LineComments = lineItem
+        var lineComments = lineItem
             .PurchaseOrderReference
             .SpecialHandlingInstruction
             .GlobalSpecialHandlingCode;
-        SubLineNumber = subLineItem
+        var subLineNumber = subLineItem
             .ProductSubLineItemNumber
             .LineNumber;
-        UnitOfMeasure = lineItem
-            .GlobalProductUnitOfMeasureCode;
-        ProductNumber = lineItem
+        var unitOfMeasure = "UOM1"; //lineItem.GlobalProductUnitOfMeasureCode;
+        var productNumber = lineItem
             .ProductIdentification
             .PartnerProductIdentification
             .ProprietaryProductIdentifier;
-        Quantity = (int)subLineItem.OrderQuantity.RemainingQuantity.ProductQuantity;
+        var quantity = (int)subLineItem.OrderQuantity.RemainingQuantity.ProductQuantity;
+
+        return new Simplified3A13LineItem(header, purchaseOrderNumber, deliveryDate, plantCode, supplierCode,
+            lineNumber, lineComments, subLineNumber, unitOfMeasure, productNumber, quantity, storageLocation);
     }
 }
