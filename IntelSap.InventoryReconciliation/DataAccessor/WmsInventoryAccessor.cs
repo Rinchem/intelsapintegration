@@ -18,13 +18,14 @@ public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
         {
             Log.Debug("Fetching inventory from WMS");
 
-            var inventories = (from inventory in WmsDbContext.WmsInventory
-                    where inventory.OwnerCode == "INTEL"
-                    // where Configuration.SkuList.Exists(sku => inventory.Sku == sku)
-                    // where Configuration.WarehouseList.Exists(
-                    //     warehouse => inventory.WarehouseCode == warehouse)
-                    select inventory)
-                .Take(Configuration.InventoryLimit).ToList();
+            var inventories =
+            (
+                from inventory in WmsDbContext.WmsInventory
+                where inventory.OwnerCode == "INTEL"
+                where Configuration.WarehouseList.Contains(inventory.WarehouseCode)
+                where Configuration.SkuList.Contains(inventory.Sku)
+                select inventory
+            ).ToList();
 
             return inventories.Any()
                 ? inventories

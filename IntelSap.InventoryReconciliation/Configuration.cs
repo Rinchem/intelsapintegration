@@ -45,10 +45,6 @@ internal class Configuration
         Root["WarehouseList"]?.Split(',')
         ?? throw new Exception("List of warehouse codes is null in Configuration file.");
 
-    // For use while the WMS query is incomplete
-    public static readonly int InventoryLimit =
-        Convert.ToInt32(Root["Configuration:InventoryLimit"]);
-
     // Constants
     public static readonly string? FromGlobalPartnerRoleClassificationCode =
         Root["Pip4C1:FromGlobalPartnerRoleClassificationCode"];
