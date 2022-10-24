@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using ChemStarCommon.Exceptions;
 using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
@@ -23,20 +24,32 @@ public class AdvanceShipmentProcessor
     private readonly bool _isFinal3B2;
     private readonly IReservationIdDb _reservationDb;
     private readonly int _wmsOrderLimit;
+    private readonly int _wmsHoursToLookBack;
     private bool _didFailuresOccur;
 
     /// <param name="emailer">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
     /// <param name="wmsDb">Used for handling the functionality in communicating with the WmsDbController.</param>
-    /// <param name="activityBoardDb">Used for handling access to the SQLite database containing monitoring logs of program execution.</param>
-    /// <param name="isFinal3B2">Boolean detailing whether this program is being run as an Initial or Final run of a 3B2 processing.</param>
-    /// <param name="reservationDb">Used for handling access to the SQLite database containing access to the ReservationIdStorage table.</param>
+    /// <param name="activityBoardDb">
+    ///     Used for handling access to the SQLite database containing monitoring logs of program
+    ///     execution.
+    /// </param>
+    /// <param name="isFinal3B2">
+    ///     Boolean detailing whether this program is being run as an Initial or Final run of a 3B2
+    ///     processing.
+    /// </param>
+    /// <param name="reservationDb">
+    ///     Used for handling access to the SQLite database containing access to the
+    ///     ReservationIdStorage table.
+    /// </param>
     /// <param name="wmsOrderLimit"></param>
+    /// <param name="wmsHoursToLookBack"></param>
     public AdvanceShipmentProcessor(IEmailController emailer,
         IWmsOrdersAccessor wmsDb,
         IDbController activityBoardDb,
         bool isFinal3B2,
         IReservationIdDb reservationDb,
-        int wmsOrderLimit)
+        int wmsOrderLimit,
+        int wmsHoursToLookBack)
     {
         _emailer = emailer;
         _wmsDb = wmsDb;
@@ -44,6 +57,7 @@ public class AdvanceShipmentProcessor
         _isFinal3B2 = isFinal3B2;
         _reservationDb = reservationDb;
         _wmsOrderLimit = wmsOrderLimit;
+        _wmsHoursToLookBack = wmsHoursToLookBack;
     }
 
     /// <summary>
@@ -55,11 +69,11 @@ public class AdvanceShipmentProcessor
         Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
         // Pull Quickshipper orders from WMS database.
-        List<WmsOrderV1> ordersToBeShipped;
+        HashSet<string> orderNamesToBeShipped;
         try
         {
-            ordersToBeShipped = _wmsDb.PullNewOrders(_wmsOrderLimit);
-            Log.Debug($"Total orders found: {ordersToBeShipped.Count} out of order limit {_wmsOrderLimit}");
+            orderNamesToBeShipped = _wmsDb.PullNewOrderNames(_wmsOrderLimit, _wmsHoursToLookBack);
+            Log.Debug($"Total orders found: {orderNamesToBeShipped.Count} out of order limit {_wmsOrderLimit}");
         }
         catch (Exception e)
         {
@@ -71,15 +85,15 @@ public class AdvanceShipmentProcessor
         }
 
         // Don't end program if one order fails, continue on to the next.
-        foreach (var order in ordersToBeShipped)
+        foreach (var orderName in orderNamesToBeShipped)
         {
             try
             {
-                ProcessOrder(order);
+                ProcessOrder(orderName);
             }
             catch (Exception ex)
             {
-                var msg = $"Order {order.Name} did not complete and was skipped due to " +
+                var msg = $"Order {orderName} did not complete and was skipped due to " +
                           ex.Message + "\n" + ex.InnerException?.StackTrace;
                 _didFailuresOccur = true;
                 Log.Error(ex, msg);
@@ -87,7 +101,7 @@ public class AdvanceShipmentProcessor
             }
 
             if (_isFinal3B2)
-                _reservationDb.MarkOrderAsProcessed(order.Name, "Processed");
+                _reservationDb.MarkOrderAsProcessed(orderName, "Processed");
         }
 
         // Program finished, log final entry.
@@ -96,46 +110,48 @@ public class AdvanceShipmentProcessor
     }
 
     /// <summary>
-    /// Break order apart amongst line items and group them base on CostCode.
-    /// PIPs are then created based upon those groups within a Wms Order.
+    ///     Break order apart amongst line items and group them base on CostCode.
+    ///     PIPs are then created based upon those groups within a Wms Order.
     /// </summary>
-    /// <param name="order"></param>
-    private void ProcessOrder(WmsOrderV1 order)
+    /// <param name="orderName"></param>
+    private void ProcessOrder(string orderName)
     {
-        Log.Debug($"Processing Order {order.Name}");
-
+        Log.Debug($"Processing Order {orderName}");
+        // Filter orders that have already been processed
         if (!_isFinal3B2)
         {
             // Check if initial order has been created.
-            if (_reservationDb.FindMatchingRecord(order.Name).Any())
+            if (_reservationDb.FindMatchingRecord(orderName).Any())
             {
-                Log.Information($"Skipping order {order.Name} - already exists");
+                Log.Information($"Skipping order {orderName} - already exists");
                 return;
             }
         }
         else
         {
             // Check if this final order has already been processed.
-            if (_reservationDb.HasOrderBeenProcessed(order.Name))
+            if (_reservationDb.HasOrderBeenProcessed(orderName))
             {
-                Log.Information($"Skipping order {order.Name} - already processed");
+                Log.Information($"Skipping order {orderName} - already processed");
                 return;
             }
         }
 
+
+        var order = _wmsDb.PullOrderDetails(orderName);
+        if (order == null) throw new ChemStarTechnicalException($"Couldn't find details for order {orderName}");
+
         // Group order line items/transactions based on cost code.
         var lineItemsByCostCode = order.InventoryTransactions.GroupBy(transaction => transaction.Lot); //Todo: change to costcode
         // Process each order line group.
-        // foreach (var lineItemGroup in lineItemsByCostCode)
-        // {
-        //     // The cost code for this group.
-        //     var groupCostCode = lineItemGroup.Key;
-        //     // All the lines for this specific order and cost code.
-        //     var groupedLines = lineItemGroup.ToList();
-        //     ProcessOrderGroup(order, groupCostCode, groupedLines);
-        // }
-
-        ProcessOrderGroup(order, null, null);
+        foreach (var lineItemGroup in lineItemsByCostCode)
+        {
+            // The cost code for this group.
+            var groupCostCode = lineItemGroup.Key;
+            // All the lines for this specific order and cost code.
+            var groupedLines = lineItemGroup.ToList();
+            ProcessOrderGroup(order, groupCostCode, groupedLines);
+        }
     }
 
     private void ProcessOrderGroup(WmsOrderV1 order, string? groupCostCode, List<WmsOrderInventoryTransactionV1>? groupedLines)
@@ -171,6 +187,8 @@ public class AdvanceShipmentProcessor
             Log.Debug("Overriding Service Content.");
             serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
         }
+
+        Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
         IPipSender pipSender = new PipSender(Configuration.PipOptions, _activityBoardDb);

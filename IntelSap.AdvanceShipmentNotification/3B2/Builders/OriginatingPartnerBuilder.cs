@@ -40,7 +40,7 @@ public class OriginatingPartnerBuilder
                         GlobalLocationIdentifier = Configuration.RinchemDunsNumber + intelPlantCode,
                         PartnerLocationIdentification =
                         {
-                            GetPartnerLocationIdentificationForPlant(proprietaryLocationId),//TODO placeholder table
+                            GetPartnerLocationIdentificationForPlant(proprietaryLocationId),
                             //TODO This might change, scope still under discussion.
                             GetPartnerLocationIdentificationForStorageLocation("RM01")
                         }

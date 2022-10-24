@@ -8,7 +8,9 @@ public class ShipmentBuilder
     public static Shipment Build(WmsOrderV1 order, List<WmsOrderInventoryTransactionV1> groupedLines) =>
         new()
         {
-            GlobalCarrierCode = "RCHM", //TODO Might need to bring new field in to the WmsOrders object.
+            GlobalCarrierCode = Configuration
+                .CarrierServiceTable
+                .GetAliasValueOrRawValue(order.CarrierService)!,
             GlobalShippingServiceLevelCode = "Scheduled",
             NumberOfShippingContainers =
             {
@@ -31,19 +33,20 @@ public class ShipmentBuilder
             ShipmentIdentifier =
             {
                 //TODO - Cannot find Shipment.ShipmentChangeReason?
+                // might need to store from 3B12R
                 ProprietaryReferenceIdentifier = order.Name //TODO On Second 3B2 - This is Intel Reservation#.
             },
             ShipmentTransportationEvent =
             {
-                DateStamp = DateTime.Now.ToString("yyyymmddZ"),
+                DateStamp = DateTime.Now.ToString("yyyyMMddZ"),
                 GlobalShipDateCode = "Shipped on This Date"
             },
             ShippingContainer =
             {
                 // LineItems
-                // ShippingContainerItem = groupedLines
-                //     .Select(line => ShippingContainerBuilder.Build(order, line))
-                //     .ToList()
+                ShippingContainerItem = groupedLines
+                    .Select(line => ShippingContainerBuilder.Build(order, line))
+                    .ToList()
             }
         };
 }

@@ -61,7 +61,9 @@ internal class Program
                 activityBoardDb,
                 Configuration.IsFinal3B2,
                 reservationDb,
-                Configuration.WmsOrderLimit);
+                Configuration.WmsOrderLimit,
+                Configuration.WmsLookBackInHours
+            );
 
             advanceShipmentProcessor.Start();
         }

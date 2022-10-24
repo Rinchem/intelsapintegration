@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using IntelSap.Common;
+using Microsoft.Extensions.Configuration;
 
 namespace IntelSap.AdvanceShipmentNotification;
 
@@ -18,6 +19,12 @@ internal class Configuration
     // WMS
     public static readonly string WmsDbConnection = Root["WmsServerOptions:ConnectionString"];
     public static readonly int WmsOrderLimit = Convert.ToInt32(Root["WmsServerOptions:WmsOrderLimit"]);
+    public static readonly int WmsLookBackInHours = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
+
+    public static readonly HashSet<string> InScopePartNumbers = Root["WmsServerOptions:InScopePartNumbers"]
+        .Split(";")
+        .ToHashSet();
+
     // SQLite
     public static readonly string ActivityBoardDbConnection = Root["Sqlite:ActivityBoardConnectionString"];
     public static readonly string ReservationIdDbConnection = Root["Sqlite:ReservationIdConnectionString"];
@@ -27,6 +34,9 @@ internal class Configuration
     public static readonly string IntelDunsNumber = Root["3B2Info:IntelDunsNumber"];
     public static readonly IConfigurationSection IntelPlantCodeTable = Root.GetSection("IntelPlantCodeTable");
     public static readonly IConfigurationSection ProprietaryLocationIdTable = Root.GetSection("ProprietaryLocationIdTable");
+
+    public static readonly AliasTable CarrierServiceTable = new(Root.GetSection("CarrierServicesTable"));
+
     // Test Env
     public static readonly bool TestEnvironmentOverride = Convert.ToBoolean(Root["TestEnvSettings:TestEnvOverrideFlag"]);
     public static readonly string TestOrderNumber = Root["TestEnvSettings:OrderNumber"];
