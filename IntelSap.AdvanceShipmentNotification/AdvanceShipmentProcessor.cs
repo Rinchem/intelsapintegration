@@ -21,11 +21,14 @@ public class AdvanceShipmentProcessor
     private readonly IEmailController _emailer;
     private readonly IWmsOrdersAccessor _wmsDb;
     private readonly IDbController _activityBoardDb;
-    private readonly bool _isFinal3B2;
     private readonly IReservationIdDb _reservationDb;
+    private readonly IPipSender _pipSender;
+    private readonly bool _isFinal3B2;
     private readonly int _wmsOrderLimit;
     private readonly int _wmsHoursToLookBack;
     private bool _didFailuresOccur;
+    private readonly bool _serviceContentOverride;
+    private readonly string _pathToOverrideFile;
 
     /// <param name="emailer">Used for handling email functionality with the EmailOptions section in AppSettings.</param>
     /// <param name="wmsDb">Used for handling the functionality in communicating with the WmsDbController.</param>
@@ -33,31 +36,30 @@ public class AdvanceShipmentProcessor
     ///     Used for handling access to the SQLite database containing monitoring logs of program
     ///     execution.
     /// </param>
-    /// <param name="isFinal3B2">
-    ///     Boolean detailing whether this program is being run as an Initial or Final run of a 3B2
-    ///     processing.
-    /// </param>
     /// <param name="reservationDb">
     ///     Used for handling access to the SQLite database containing access to the
     ///     ReservationIdStorage table.
     /// </param>
-    /// <param name="wmsOrderLimit"></param>
-    /// <param name="wmsHoursToLookBack"></param>
+    /// <param name="pipSender"></param>
+    /// <param name="configuration"></param>
     public AdvanceShipmentProcessor(IEmailController emailer,
         IWmsOrdersAccessor wmsDb,
         IDbController activityBoardDb,
-        bool isFinal3B2,
         IReservationIdDb reservationDb,
-        int wmsOrderLimit,
-        int wmsHoursToLookBack)
+        IPipSender pipSender,
+        Configuration configuration
+    )
     {
         _emailer = emailer;
         _wmsDb = wmsDb;
         _activityBoardDb = activityBoardDb;
-        _isFinal3B2 = isFinal3B2;
         _reservationDb = reservationDb;
-        _wmsOrderLimit = wmsOrderLimit;
-        _wmsHoursToLookBack = wmsHoursToLookBack;
+        _pipSender = pipSender;
+        _isFinal3B2 = configuration.IsFinal3B2;
+        _wmsOrderLimit = configuration.WmsOrderLimit;
+        _wmsHoursToLookBack = configuration.WmsLookBackInHours;
+        _serviceContentOverride = configuration.ServiceContentOverride;
+        _pathToOverrideFile = configuration.PathToOverrideFile;
     }
 
     /// <summary>
@@ -65,7 +67,7 @@ public class AdvanceShipmentProcessor
     /// </summary>
     public void Start()
     {
-        var which3B2 = Configuration.IsFinal3B2 ? "Goods Issued (Final)" : "Goods Picked (Initial)";
+        var which3B2 = _isFinal3B2 ? "Goods Issued (Final)" : "Goods Picked (Initial)";
         Log.Information($"Beginning processing {which3B2} 3B2 Advance Shipment Notifications for open Quickshipper orders.");
 
         // Pull Quickshipper orders from WMS database.
@@ -174,7 +176,7 @@ public class AdvanceShipmentProcessor
         }
 
         // Create 3B2.
-        var pipToBeSent = Pip3B2Builder.Build(order, groupCostCode, groupedLines);
+        var pipToBeSent = Pip3B2Builder.Build(_isFinal3B2, order, groupCostCode, groupedLines);
 
         if (_isFinal3B2)
             pipToBeSent.ThisDocumentIdentifier.ProprietaryDocumentIdentifier += reservationId; // TODO Add res# to PIP. Not sure this field is correct location.
@@ -182,16 +184,15 @@ public class AdvanceShipmentProcessor
         Log.Debug("Normal Service Content.");
         var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
 
-        if (Configuration.ServiceContentOverride) 
+        if (_serviceContentOverride)
         {
             Log.Debug("Overriding Service Content.");
-            serializedShipmentReceipt = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
+            serializedShipmentReceipt = File.ReadAllText(_pathToOverrideFile, Encoding.UTF8);
         }
 
         Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
-        IPipSender pipSender = new PipSender(Configuration.PipOptions, _activityBoardDb);
-        pipSender.Send(serializedShipmentReceipt);
+        _pipSender.Send(serializedShipmentReceipt);
     }
 }

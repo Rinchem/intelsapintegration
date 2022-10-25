@@ -6,13 +6,15 @@ namespace IntelSap.AdvanceShipmentNotification._3B2;
 
 public class Pip3B2Builder
 {
-    public static Models.AdvanceShipmentNotification Build(WmsOrderV1 order, string? groupCostCode, List<WmsOrderInventoryTransactionV1> groupedLines)
+    public static Models.AdvanceShipmentNotification Build(bool isFinal3B2, WmsOrderV1 order, string? groupCostCode,
+        List<WmsOrderInventoryTransactionV1> groupedLines)
     {
         try
         {
             Models.AdvanceShipmentNotification pip3B2 = new()
             {
-                AdvancedShipmentNotification = AdvancedShipmentNotificationBuilder.Build(order, groupedLines),
+                AdvancedShipmentNotification =
+                    AdvancedShipmentNotificationBuilder.Build(isFinal3B2, order, groupedLines),
                 FromRole = FromRoleBuilder.Build(),
                 ToRole = ToRoleBuilder.Build(),
                 GlobalDocumentFunctionCode = "Request",
