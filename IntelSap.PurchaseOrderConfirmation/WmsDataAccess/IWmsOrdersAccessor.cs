@@ -9,5 +9,7 @@ public interface IWmsOrdersAccessor
     /// </summary>
     /// <param name="orderLimit"></param>
     /// <returns>List of Wms Orders, or upon failure will return null.</returns>
-    List<WmsOrderV1> PullNewOrders(int orderLimit);
+    HashSet<string> PullNewOrderNames();
+
+    WmsOrderV1? PullOrderDetails(string orderName);
 }

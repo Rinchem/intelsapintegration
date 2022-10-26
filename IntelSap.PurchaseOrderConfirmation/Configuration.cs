@@ -25,6 +25,11 @@ internal class Configuration
     // WMS Options
     public static readonly string WmsConnection = Root["WmsServerOptions:ConnectionString"];
     public static readonly int OrderLimit = Convert.ToInt32(Root["WmsServerOptions:OrderLimit"]);
+    public static int HoursToLookBack = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
+
+    public static readonly HashSet<string> InScopePartNumbers = Root["WmsServerOptions:InScopePartNumbers"]
+        .Split(";")
+        .ToHashSet();
 
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
