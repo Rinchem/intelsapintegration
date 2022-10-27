@@ -71,7 +71,6 @@ internal static class Pip4C1PayloadBuilder
                     {
                         LineItemBusinessDescription =
                         {
-                            BusinessName = {FreeFormText = Configuration.RinchemBusinessName},
                             PartnerBusinessIdentification = new List<PartnerBusinessIdentification>
                             {
                                 new()
@@ -92,6 +91,16 @@ internal static class Pip4C1PayloadBuilder
                                     ProprietaryIdentifierAuthority = Configuration
                                         .InventoryProprietaryIdentifierAuthority,
                                 }
+                            }
+                        },
+                        GlobalPartnerClassificationCode =
+                            Configuration.FromGlobalPartnerClassificationCode,
+                        PhysicalLocation =
+                        {
+                            PartnerLocationIdentification =
+                            {
+                                ProprietaryDomainIdentifier = "",
+                                ProprietaryLocationIdentifier = ""
                             }
                         }
                     }
@@ -127,7 +136,7 @@ internal static class Pip4C1PayloadBuilder
             InventoryReportDateTime = new InventoryReportDateTime
             {
                 DateTimeStamp =
-                    DateTime.Now.ToString("yyyyMMddThhmmss.sssZ", CultureInfo.InvariantCulture)
+                    DateTime.Now.ToString("yyyyMMddThhmmss.fffZ", CultureInfo.InvariantCulture)
             },
             InventoryReportLineItem = lineItems
         };
@@ -142,7 +151,7 @@ internal static class Pip4C1PayloadBuilder
         pip.ThisDocumentGenerationDateTime = new ThisDocumentGenerationDateTime()
         {
             DateTimeStamp =
-                DateTime.Now.ToString("yyyyMMddThhmmss.sssZ", CultureInfo.InvariantCulture)
+                DateTime.Now.ToString("yyyyMMddThhmmss.fffZ", CultureInfo.InvariantCulture)
         };
 
         pip.ThisDocumentIdentifier = new ThisDocumentIdentifier()

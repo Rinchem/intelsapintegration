@@ -21,11 +21,17 @@ internal class Configuration
         Root.GetSection("RosettaNetOptions");
 
     // Alias Tables
+    public static readonly IConfigurationSection UnitOfMeasureAliases =
+        Root.GetSection("Aliases:UnitOfMeasure");
+
     public static readonly IConfigurationSection WarehouseAliases =
         Root.GetSection("Aliases:Warehouse");
 
     public static readonly IConfigurationSection HoldCodeAliases =
         Root.GetSection("Aliases:HoldCode");
+
+    public static readonly IConfigurationSection StorageLocationAliases =
+        Root.GetSection("Aliases:StorageLocation");
 
     // Database
     public static readonly string WmsConnectionString =
@@ -86,10 +92,9 @@ internal class Configuration
     public static readonly string? RinchemContactName = Root["Pip4C1:RinchemContactName"];
     public static readonly string? RinchemEmailAddress = Root["Pip4C1:RinchemEmailAddress"];
     public static readonly string? RinchemTelephoneNumber = Root["Pip4C1:RinchemTelephoneNumber"];
-    public static readonly string? RinchemBusinessName = Root["Pip4C1:RinchemBusinessName"];
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
-    public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelDuns"];
-    public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelDuns"];
+    public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelEmailAddress"];
+    public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelTelephoneNumber"];
 
     // Test Env
     public static readonly bool ServiceContentOverride =

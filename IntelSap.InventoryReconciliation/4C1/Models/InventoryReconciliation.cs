@@ -43,15 +43,6 @@ public class ContactName
     public string? FreeFormText { get; set; }
 }
 
-[XmlRoot(ElementName = "businessName")]
-public class BusinessName
-{
-    public BusinessName() => FreeFormText = "";
-
-    [XmlElement(ElementName = "FreeFormText")]
-    public string? FreeFormText { get; set; }
-}
-
 [XmlRoot(ElementName = "telephoneNumber")]
 public class TelephoneNumber
 {
@@ -100,14 +91,8 @@ public class BusinessDescription
 [XmlRoot(ElementName = "BusinessDescription")]
 public class LineItemBusinessDescription
 {
-    public LineItemBusinessDescription()
-    {
-        BusinessName = new BusinessName();
+    public LineItemBusinessDescription() =>
         PartnerBusinessIdentification = new List<PartnerBusinessIdentification>();
-    }
-
-    [XmlElement(ElementName = "businessName")]
-    public BusinessName BusinessName { get; set; }
 
     [XmlElement(ElementName = "PartnerBusinessIdentification")]
     public List<PartnerBusinessIdentification> PartnerBusinessIdentification { get; set; }
