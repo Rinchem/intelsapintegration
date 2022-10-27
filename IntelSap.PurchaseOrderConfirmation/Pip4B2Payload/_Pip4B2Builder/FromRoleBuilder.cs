@@ -13,20 +13,20 @@ public class FromRoleBuilder
                 {
                     ContactName =
                     {
-                        FreeFormText = "TE Contact Name"
+                        FreeFormText = "Rinchem"
                     },
                     TelephoneNumber =
                     {
-                        CommunicationsNumber = "TE Phone"
+                        CommunicationsNumber = "1-480-785-0232"
                     },
-                    EmailAddress = "TE Contact Email"
+                    EmailAddress = "chem-star_team@rinchem.com"
                 },
                 GlobalPartnerRoleClassificationCode = "Consignee",
                 PartnerDescription =
                 {
                     BusinessDescription =
                     {
-                        GlobalBusinessIdentifier = "TE DUNS Number",
+                        GlobalBusinessIdentifier = Configuration.RinchemDuns,
                         GlobalSupplyChainCode = "Electronic Components"
                     },
                     GlobalPartnerClassificationCode = "Distributor"

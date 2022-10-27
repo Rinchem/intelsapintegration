@@ -35,7 +35,7 @@ internal class Configuration
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
 
     // Mapping
-    public static readonly string IntelDuns = Root["Pip4B2:RinchemDuns"];
+    public static readonly string IntelDuns = Root["Pip4B2:IntelDuns"];
     public static readonly string RinchemDuns = Root["Pip4B2:RinchemDuns"];
 
     // Alias tables

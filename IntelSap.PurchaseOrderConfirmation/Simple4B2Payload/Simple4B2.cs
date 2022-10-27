@@ -22,8 +22,8 @@ public class Simple4B2Header
 
     public Simple4B2Header(WmsOrderV1 wmsOrder, PurchaseOrderLineItem? purchaseOrderLineItem)
     {
-        ProprietaryDocumentIdentifier =
-            wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name ?? "";
+        ProprietaryDocumentIdentifier = "3PL_DM_" +
+            (wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name);
         ReceiptDate =
             wmsOrder.ActualDeliverDate?.ToString(Configuration.DateTimeStringFormat) ?? "";
         Shipment =
@@ -33,7 +33,7 @@ public class Simple4B2Header
             Configuration.RinchemDuns +
             Configuration.WarehouseAliasTable.GetAliasValueOrRawValue(wmsOrder.ShipToWarehouseCode);
         PlantCode =
-            purchaseOrderLineItem?.PlantCode ?? "";
+            Configuration.WarehouseAliasTable.GetAliasValueOrRawValue(wmsOrder.ShipToWarehouseCode) ?? "";
         StorageLocation =
             purchaseOrderLineItem?.StorageLocation ?? "RM01";
         SupplierCode =
