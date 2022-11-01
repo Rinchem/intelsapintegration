@@ -82,7 +82,7 @@ public class BuyingPartner
 public class BusinessName
 {
     [XmlElement(ElementName = "FreeFormText")]
-    public string FreeFormText { get; set; }
+    public string? FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerBusinessIdentification")]
@@ -101,11 +101,6 @@ public class PartnerBusinessIdentification
 [XmlRoot(ElementName = "BusinessDescription")]
 public class BusinessDescription
 {
-    public BusinessDescription()
-    {
-        BusinessName = new BusinessName();
-        PartnerBusinessIdentification = new PartnerBusinessIdentification();
-    }
 
     [XmlElement(ElementName = "businessName")]
     public BusinessName? BusinessName { get; set; }
@@ -348,10 +343,10 @@ public class DocumentSubLineLotShipReference
 	[XmlElement(ElementName = "LotShipReference")]
 	public LotShipReference LotShipReference { get; set; }
 
-	[XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-	public int ProprietaryDocumentIdentifier { get; set; }
+    [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
+    public string ProprietaryDocumentIdentifier { get; set; }
 
-	[XmlElement(ElementName = "shippedLotQuantity")]
+    [XmlElement(ElementName = "shippedLotQuantity")]
 	public ShippedLotQuantity ShippedLotQuantity { get; set; }
 }
 
@@ -408,7 +403,7 @@ public class ShippingContainerItem
 {
     public ShippingContainerItem()
     {
-        DocumentSubLineLotShipReference = new DocumentSubLineLotShipReference();
+        DocumentSubLineLotShipReference = new List<DocumentSubLineLotShipReference>();
         GlobalProductUnitOfMeasureCode = "";
         IsContainsHazardousMaterial = new IsContainsHazardousMaterial();
         ProductIdentification = new ProductIdentification();
@@ -416,9 +411,9 @@ public class ShippingContainerItem
     }
 
     [XmlElement(ElementName = "DocumentSubLineLotShipReference")]
-	public DocumentSubLineLotShipReference DocumentSubLineLotShipReference { get; set; }
+    public List<DocumentSubLineLotShipReference> DocumentSubLineLotShipReference { get; set; }
 
-	[XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
+    [XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
 	public string GlobalProductUnitOfMeasureCode { get; set; }
 
 	[XmlElement(ElementName = "isContainsHazardousMaterial")]

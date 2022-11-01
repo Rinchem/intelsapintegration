@@ -39,18 +39,10 @@ public class Configuration
     public static readonly string RinchemDunsNumber = Root["3B2Info:RinchemDunsNumber"];
     public static readonly string IntelDunsNumber = Root["3B2Info:IntelDunsNumber"];
     public static readonly IConfigurationSection IntelPlantCodeTable = Root.GetSection("IntelPlantCodeTable");
-
-    public static readonly IConfigurationSection ProprietaryLocationIdTable =
-        Root.GetSection("ProprietaryLocationIdTable");
-
     public static readonly AliasTable CarrierServiceTable = new(Root.GetSection("CarrierServicesTable"));
+    public static readonly IConfigurationSection StorageLocationTable = Root.GetSection("StorageLocationTable");
 
     // Test Env
-    public readonly bool TestEnvironmentOverride =
-        Convert.ToBoolean(Root["TestEnvSettings:TestEnvOverrideFlag"]);
-
-    public readonly string TestOrderNumber = Root["TestEnvSettings:OrderNumber"];
-
     public readonly bool ServiceContentOverride =
         Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
 

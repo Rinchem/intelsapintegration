@@ -1,5 +1,6 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 using IntelSap.AdvanceShipmentNotification.Wms;
 using IntelSap.Common.Outbound.Sender;
 using IntelSap.Common.PurchaseOrderDatabase;
@@ -105,9 +106,10 @@ internal class Program
                         .AddSingleton<IDbController>(_ => activityBoardDbController)
                         .AddSingleton(_ => reservationDb)
                         .AddDbContext<PurchaseOrderDbContext>(o => { o.UseSqlite(config.PurchaseOrderDbConnection); })
-                        //.AddSingleton(_ => config.PipOptions)
                         .AddScoped<IPipSender>(x => ActivatorUtilities.CreateInstance<PipSender>(x, config.PipOptions))
                         .AddScoped(_ => wmsDb)
+                        .AddScoped<WmsOrderProcessor>()
+                        .AddScoped<Simple3B2Builder>()
                         .AddScoped<AdvanceShipmentProcessor>()
                 )
                 .Build()

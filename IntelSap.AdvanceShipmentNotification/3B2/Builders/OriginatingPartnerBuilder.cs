@@ -1,30 +1,23 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification._3B2.Models;
-using IntelSap.Common;
+﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class OriginatingPartnerBuilder
 {
-    public static OriginatingPartner Build(WmsOrderV1 order)
-    {
+    public static OriginatingPartner Build(Simple3B2Info simple3B2Info) =>
         // Originating Partner -> Physical Location
-        var shipToName = order.ShipToName;
-        var intelPlantCode = AliasMapping.CheckTable(shipToName, Configuration.IntelPlantCodeTable, true);
-        var shipFromWarehouseCode = order.ShipFromWarehouseCode;
-        var proprietaryLocationId = AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable, true);
-
-        return new OriginatingPartner
+        new()
         {
             ShipFrom = new ShipFrom
             {
                 PartnerDescription =
                 {
-                    BusinessDescription =
+                    BusinessDescription = new BusinessDescription
                     {
                         BusinessName = new BusinessName
                         {
-                            FreeFormText = ""
+                            FreeFormText = "Rinchem"
                         },
                         GlobalBusinessIdentifier = Configuration.RinchemDunsNumber,
                         PartnerBusinessIdentification = new PartnerBusinessIdentification
@@ -37,18 +30,16 @@ public class OriginatingPartnerBuilder
                     GlobalPartnerClassificationCode = "Warehouser",
                     PhysicalLocation = new PhysicalLocation
                     {
-                        GlobalLocationIdentifier = Configuration.RinchemDunsNumber + intelPlantCode,
+                        GlobalLocationIdentifier = Configuration.RinchemDunsNumber + simple3B2Info.IntelPlantCode,
                         PartnerLocationIdentification =
                         {
-                            GetPartnerLocationIdentificationForPlant(proprietaryLocationId),
-                            //TODO This might change, scope still under discussion.
-                            GetPartnerLocationIdentificationForStorageLocation("RM01")
+                            GetPartnerLocationIdentificationForPlant(simple3B2Info.IntelPlantCode),
+                            GetPartnerLocationIdentificationForStorageLocation(simple3B2Info.StorageLocation)
                         }
                     }
                 }
             }
         };
-    }
 
     private static PartnerLocationIdentification GetPartnerLocationIdentificationForStorageLocation(
         string? storageLocation)

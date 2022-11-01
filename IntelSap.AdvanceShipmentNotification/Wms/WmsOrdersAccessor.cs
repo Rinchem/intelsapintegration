@@ -56,6 +56,7 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
         var order = wmsDbContext.WmsOrders
             .Where(order => order.Name == orderName)
             .Include(order => order.InventoryTransactions)
+            .Include(order => order.Lines)
             .FirstOrDefault();
         return order;
     }

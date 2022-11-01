@@ -1,30 +1,28 @@
 ﻿using ChemStarCommon.Exceptions;
-using ChemStarWmsDataHelper.Models;
 using IntelSap.AdvanceShipmentNotification._3B2.Builders;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2;
 
 public class Pip3B2Builder
 {
-    public static Models.AdvanceShipmentNotification Build(bool isFinal3B2, WmsOrderV1 order, string? groupCostCode,
-        List<WmsOrderInventoryTransactionV1> groupedLines)
+    public static Models.AdvanceShipmentNotification Build(bool isFinal3B2, Simple3B2 simple3B2)
     {
         try
         {
             Models.AdvanceShipmentNotification pip3B2 = new()
             {
-                AdvancedShipmentNotification =
-                    AdvancedShipmentNotificationBuilder.Build(isFinal3B2, order, groupedLines),
+                AdvancedShipmentNotification = AdvancedShipmentNotificationBuilder.Build(isFinal3B2, simple3B2),
                 FromRole = FromRoleBuilder.Build(),
                 ToRole = ToRoleBuilder.Build(),
                 GlobalDocumentFunctionCode = "Request",
                 ThisDocumentGenerationDateTime =
                 {
-                    DateTimeStamp = DateTime.Now.ToString("yyyyMMddThhMMss.sssZ")
+                    DateTimeStamp = DateTime.Now.ToString("yyyyMMddThhMMss.fffZ")
                 },
                 ThisDocumentIdentifier =
                 {
-                    ProprietaryDocumentIdentifier = "3PL_DM_" //TODO 3PL_DM_ + Reservation# or DeliveryNote#
+                    ProprietaryDocumentIdentifier = simple3B2.Info.ProprietaryDocumentIdentifier
                 }
             };
 

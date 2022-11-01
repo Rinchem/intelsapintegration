@@ -1,0 +1,101 @@
+﻿using ChemStarWmsDataHelper.Models;
+using IntelSap.Common;
+using IntelSap.Common.ReservationId.Models;
+
+namespace IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
+
+public record Simple3B2(Simple3B2Info Info, List<Simple3B2LineItem> LineItems)
+{
+}
+
+public record Simple3B2Info
+{
+    public string? IntelPlantCode { get; init; }
+    public string? StorageLocation { get; init; }
+    public string GlobalCarrierCode { get; init; }
+    public string ProprietaryReferenceId { get; init; }
+    public string CostCode { get; init; }
+    public string ProprietaryDocumentIdentifier { get; init; }
+    public DateOnly ShipmentDate { get; init; }
+
+    public Simple3B2Info(bool isFinalOrder,
+        WmsOrderV1 wmsOrder,
+        WmsOrderInventoryTransactionV1 wmsTransaction,
+        ReservationIdStorage reservation, 
+        WmsOrderLineV1 relevantLine)
+    {
+        IntelPlantCode =
+            AliasMapping.CheckTable(wmsOrder.ShipFromWarehouseCode, Configuration.IntelPlantCodeTable, true);
+        StorageLocation = AliasMapping.CheckTable(wmsTransaction.Sku, Configuration.StorageLocationTable, true, "RM01");
+        GlobalCarrierCode =
+            Configuration
+                .CarrierServiceTable
+                .GetAliasValueOrRawValue(wmsOrder.CarrierService) ?? "";
+        ProprietaryReferenceId =
+            isFinalOrder ? $"{reservation.ReservationNumber}" : $"QS{("" + reservation.Id).PadLeft(6, '0')}";
+        CostCode =
+            relevantLine.CostCode ?? "";
+        ProprietaryDocumentIdentifier = isFinalOrder
+            ? $"3PL_DM_IntelReservation_{reservation.ReservationNumber}" // + /{reservation.DeliveryNote}
+            : $"3PL_DM_QS_{ProprietaryReferenceId}";
+        ShipmentDate = isFinalOrder
+            ? DateOnly.FromDateTime(wmsOrder.ActualShipDate ?? DateTime.Now)
+            : DateOnly.FromDateTime(wmsTransaction.CreateStamp ?? DateTime.Now);
+    }
+}
+
+public record Simple3B2LineItem(Simple3B2LineItemInfo Info, List<Simple3B2SubLineItem> SubLineItems)
+{
+    public int Quantity => SubLineItems.Sum(t => t.Quantity);
+}
+
+public record Simple3B2LineItemInfo
+{
+    public Simple3B2Info Simple3B2Info { get; init; }
+    public string ProprietaryProductIdentifier { get; init; }
+    public string UnitOfMeasure { get; init; }
+
+    public Simple3B2LineItemInfo(Simple3B2Info simple3B2Info, WmsOrderInventoryTransactionV1 wmsTransaction)
+    {
+        Simple3B2Info =
+            simple3B2Info;
+        ProprietaryProductIdentifier =
+            wmsTransaction.EndUserPartNumber ?? "";
+        UnitOfMeasure =
+            wmsTransaction.UnitOfMeasure ?? "";
+    }
+}
+
+public record Simple3B2SubLineItem(Simple3B2SubLineItemInfo Info, List<WmsOrderInventoryTransactionV1> Transactions)
+{
+    public int Quantity => (int)Transactions.Sum(t => t.Quantity);
+}
+
+public record Simple3B2SubLineItemInfo
+{
+    public Simple3B2LineItemInfo Simple3B2LineItemInfo { get; init; }
+    public int Quantity { get; init; }
+    public string GlobalDocumentReferenceTypeCode { get; init; }
+    public int LineNumber { get; init; }
+    public string LotNumber { get; init; }
+
+    public Simple3B2SubLineItemInfo(
+        Simple3B2LineItemInfo simple3B2LineItemInfo,
+        bool isFinalOrder,
+        WmsOrderInventoryTransactionV1 wmsTransaction
+    )
+    {
+        Simple3B2LineItemInfo =
+            simple3B2LineItemInfo;
+        Quantity =
+            (int)wmsTransaction.Quantity;
+        GlobalDocumentReferenceTypeCode =
+            isFinalOrder
+                ? "Replenishment Order"
+                : "Shipping Reference Identifier";
+        LineNumber =
+            wmsTransaction.OrderLineNumber ?? 0;
+        LotNumber =
+            wmsTransaction.Lot ?? "";
+    }
+}

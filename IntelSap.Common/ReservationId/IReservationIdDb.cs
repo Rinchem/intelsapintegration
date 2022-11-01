@@ -4,10 +4,10 @@ namespace IntelSap.Common.ReservationId;
 
 public interface IReservationIdDb
 {
-    void StoreOrderInfo(string orderName, string? groupCostCode);
-    string? RetrieveReservationId(string orderName);
-    void StoreReservationId(string orderName, string reservationId);
+    ReservationIdStorage StoreOrderInfo(string orderName, string costCode);
+    void StoreReservationId(string orderName, string costCode, string reservationId);
     void MarkOrderAsProcessed(string orderName, string processed);
     bool HasOrderBeenProcessed(string orderName);
-    List<ReservationIdStorage> FindMatchingRecord(string orderName);
+    List<ReservationIdStorage> FindMatchingRecords(string orderName, string costCode);
+    List<ReservationIdStorage> FindMatchingRecords(string orderName);
 }
