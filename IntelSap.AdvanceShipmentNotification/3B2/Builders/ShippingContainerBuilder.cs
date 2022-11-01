@@ -1,16 +1,15 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification._3B2.Models;
+﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ShippingContainerBuilder
 {
-    public static ShippingContainerItem Build(WmsOrderV1 order,
-        WmsOrderInventoryTransactionV1 wmsOrderInventoryTransactionV1)
+    public static ShippingContainerItem Build(bool isFinal3B2, Simple3B2LineItem simple3B2Line)
     {
         var containerItem = new ShippingContainerItem
         {
-            GlobalProductUnitOfMeasureCode = "UOM",
+            GlobalProductUnitOfMeasureCode = simple3B2Line.Info.UnitOfMeasure,
             IsContainsHazardousMaterial =
             {
                 AffirmationIndicator = "No"
@@ -20,39 +19,15 @@ public class ShippingContainerBuilder
                 PartnerProductIdentification =
                 {
                     GlobalPartnerClassificationCode = "End User",
-                    ProprietaryProductIdentifier = "123" //TODO Intel Material #
+                    ProprietaryProductIdentifier = simple3B2Line.Info.ProprietaryProductIdentifier
                 }
             },
             ShippedQuantity =
             {
-                ProductQuantity = 1 //TODO Total ShippedQty for the Order.
+                ProductQuantity = simple3B2Line.Quantity
             },
             DocumentSubLineLotShipReference =
-            {
-                GlobalDocumentReferenceTypeCode = "", //TODO Replenishment Order, Delivery Note, or Fulfillment Order?
-                ProprietaryDocumentIdentifier = 1, //TODO Reservation# or DeliveryNote# or Fulfillment Order#
-                LineNumber = 1, //TODO line#?
-                LotShipReference =
-                {
-                    LotIdentification =
-                    {
-                        PrimaryLotIdentifier =
-                        {
-                            ProprietaryReferenceIdentifier = "123" // TODO Batch Number.
-                        }
-                    },
-                    LotQuantity =
-                    {
-                        GlobalLotQuantityClassificationCode = "Ship",
-                        GlobalProductUnitOfMeasureCode = "UOM",
-                        ProductQuantity = 1 //TODO Shipped Batch Quantity
-                    }
-                },
-                ShippedLotQuantity =
-                {
-                    ProductQuantity = 1 //TODO ShippedBatchQuantity.
-                }
-            }
+                DocumentSubLineLotShipReferenceBuilder.BuildDocumentSubLineLotShipReference(isFinal3B2, simple3B2Line)
         };
 
         return containerItem;

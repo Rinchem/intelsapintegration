@@ -21,52 +21,43 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
     }
 
     /// <summary>
-    /// Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
+    ///     Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
     /// </summary>
     /// <param name="orderLimit">Limits the amount of orders returned. i.e. set to 1 or 2 during testing.</param>
+    /// <param name="hoursToLookBack"></param>
     /// <returns>List of Wms Orders</returns>
-    public List<WmsOrderV1> PullNewOrders(int orderLimit)
+    public HashSet<string> PullNewOrderNames(int orderLimit, int hoursToLookBack)
     {
         Log.Debug("Pulling new orders from WMS.");
 
         using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
-        var orders = wmsDbContext.WmsOrders
-            .Where(order => order.ShipFromWarehouseCode != null &&
-                            order.IsOpen == 1 &&
-                            order.OwnerCode == "Intel")
-            .OrderByDescending(order => order.ModStamp)
-            .Take(orderLimit)
-            .ToList();
 
-        // TODO: Still need to clarify scope of search.
-        // TODO: filter orders that have already been processed
+        var relevantSkus = Configuration.InScopePartNumbers;
+        var relevantTransactionType = _isFinal3B2 ? "SHIP" : "RPCK";
+        var lookBackStartTime = DateTime.Now.AddHours(-1 * hoursToLookBack);
+        var relevantTransactions = wmsDbContext.WmsOrderInventoryTransactions
+            .Where(transaction =>
+                transaction.Type == relevantTransactionType &&
+                transaction.CreateStamp > lookBackStartTime &&
+                relevantSkus.Contains(transaction.Sku)
+            )
+            .Take(orderLimit);
 
-        //Load extra data
-        // Final 3B2.
-        if (_isFinal3B2)
-        {
-            orders.ForEach(order =>
-            {
-                wmsDbContext.Entry(order)
-                    .Collection(o => o.InventoryTransactions)
-                    .Query()
-                    .Where(t => t.Type == "SHIP")
-                    .Load();
-            });
+        var relevantOrderNames = relevantTransactions
+            .Select(transaction => transaction.OrderName ?? "")
+            .ToHashSet();
 
-            return orders;
-        }
+        return relevantOrderNames;
+    }
 
-        // Initial 3B2
-        orders.ForEach(order =>
-        {
-            wmsDbContext.Entry(order)
-                .Collection(o => o.InventoryTransactions)
-                .Query()
-                .Where(t => t.Type == "RPCK")
-                .Load();
-        });
-
-        return orders;
+    public WmsOrderV1? PullOrderDetails(string orderName)
+    {
+        using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
+        var order = wmsDbContext.WmsOrders
+            .Where(order => order.Name == orderName)
+            .Include(order => order.InventoryTransactions)
+            .Include(order => order.Lines)
+            .FirstOrDefault();
+        return order;
     }
 }

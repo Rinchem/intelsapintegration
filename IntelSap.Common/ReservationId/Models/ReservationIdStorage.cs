@@ -1,12 +1,12 @@
-﻿namespace IntelSap.Common.ReservationId.Models;
+﻿using ChemStarDatabaseHelper.HelperClasses;
 
-public class ReservationIdStorage
+namespace IntelSap.Common.ReservationId.Models;
+
+public class ReservationIdStorage : TimeStampedEntity
 {
     public int Id { get; set; }
     public string? ReservationNumber { get; set; }
     public string OrderName { get; set; }
     public string? CostCode { get; set; }
     public string? OrderStatus { get; set; }
-    public DateTime? CreatedAtUtc { get; internal set; }
-    public DateTime? UpdatedAtUtc { get; set; }
 }

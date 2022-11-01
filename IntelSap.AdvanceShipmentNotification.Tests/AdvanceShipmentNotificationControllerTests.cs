@@ -1,7 +1,4 @@
-using System.Xml.Serialization;
-using ChemStarCommon.Exceptions;
 using IntelSap.AdvanceShipmentNotification.Tests.MockImplementations;
-using IntelSap.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.AdvanceShipmentNotification.Tests
@@ -24,8 +21,8 @@ namespace IntelSap.AdvanceShipmentNotification.Tests
                 activityBoardDbController,
                 Configuration.IsFinal3B2,
                 reservationIdDbController,
-                10
-            );
+                10,
+                1);
 
             // Act
             advanceShipmentNotificationController.Start();

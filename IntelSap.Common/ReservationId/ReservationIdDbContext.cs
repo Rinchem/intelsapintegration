@@ -1,4 +1,5 @@
-﻿using IntelSap.Common.ReservationId.Models;
+﻿using ChemStarDatabaseHelper.HelperClasses;
+using IntelSap.Common.ReservationId.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.Common.ReservationId;
@@ -7,7 +8,7 @@ namespace IntelSap.Common.ReservationId;
 /// This database context represents a session with the ProgramStatus Database
 /// and can be used to query and save instances of your entities(database tables).
 /// </summary>
-public sealed class ReservationIdDbContext : DbContext
+public sealed class ReservationIdDbContext : FluxDbContext
 {
     public DbSet<ReservationIdStorage> ReservationIdStorages { get; set; }
 

@@ -1,25 +1,25 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification._3B2.Models;
+﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ShipmentBuilder
 {
-    public static Shipment Build(WmsOrderV1 order, List<WmsOrderInventoryTransactionV1> groupedLines) =>
+    public static Shipment Build(bool isFinal3B2, Simple3B2 simple3B2) =>
         new()
         {
-            GlobalCarrierCode = "RCHM", //TODO Might need to bring new field in to the WmsOrders object.
+            GlobalCarrierCode = simple3B2.Info.GlobalCarrierCode,
             GlobalShippingServiceLevelCode = "Scheduled",
             NumberOfShippingContainers =
             {
                 CountableAmount = 1
             },
-            ReceivingPartner = ReceivingPartnerBuilder.Build(order),
+            ReceivingPartner = ReceivingPartnerBuilder.Build(simple3B2.Info),
             TransportedBy =
             {
                 PartnerDescription =
                 {
-                    BusinessDescription =
+                    BusinessDescription = new BusinessDescription
                     {
                         BusinessName = null,
                         PartnerBusinessIdentification = null
@@ -30,20 +30,20 @@ public class ShipmentBuilder
             },
             ShipmentIdentifier =
             {
-                //TODO - Cannot find Shipment.ShipmentChangeReason?
-                ProprietaryReferenceIdentifier = order.Name //TODO On Second 3B2 - This is Intel Reservation#.
+                ProprietaryReferenceIdentifier = simple3B2.Info.ProprietaryReferenceId
             },
             ShipmentTransportationEvent =
             {
-                DateStamp = DateTime.Now.ToString("yyyymmddZ"),
+                DateStamp = simple3B2.Info.ShipmentDate.ToString("yyyyMMddZ"),
                 GlobalShipDateCode = "Shipped on This Date"
             },
             ShippingContainer =
             {
                 // LineItems
-                // ShippingContainerItem = groupedLines
-                //     .Select(line => ShippingContainerBuilder.Build(order, line))
-                //     .ToList()
+                ShippingContainerItem = simple3B2
+                    .LineItems
+                    .Select(line => ShippingContainerBuilder.Build(isFinal3B2, line))
+                    .ToList()
             }
         };
 }

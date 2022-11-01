@@ -24,7 +24,7 @@ public class FromRoleBuilder
                 GlobalPartnerRoleClassificationCode = "Shipper",
                 PartnerDescription =
                 {
-                    BusinessDescription =
+                    BusinessDescription = new BusinessDescription
                     {
                         BusinessName = null,
                         GlobalBusinessIdentifier = Configuration.RinchemDunsNumber,

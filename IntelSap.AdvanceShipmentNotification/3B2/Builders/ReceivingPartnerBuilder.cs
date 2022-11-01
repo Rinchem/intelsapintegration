@@ -1,42 +1,35 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification._3B2.Models;
-using IntelSap.Common;
+﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ReceivingPartnerBuilder
 {
-    public static ReceivingPartner Build(WmsOrderV1 order)
-    {
-        var shipFromWarehouseCode = order.ShipFromWarehouseCode;
-        var proprietaryLocationId =
-            AliasMapping.CheckTable(shipFromWarehouseCode, Configuration.ProprietaryLocationIdTable, true);
-
-        return new ReceivingPartner
+    public static ReceivingPartner Build(Simple3B2Info simple3B2Info) =>
+        new()
         {
             ShipTo =
             {
                 PartnerDescription =
                 {
-                    BusinessDescription =
+                    BusinessDescription = new BusinessDescription
                     {
                         BusinessName = null,
                         PartnerBusinessIdentification = null
                     },
                     GlobalPartnerClassificationCode = "End User",
-                    PhysicalLocation =
+                    PhysicalLocation = new PhysicalLocation
                     {
                         PartnerLocationIdentification =
                         {
-                            GetPartnerLocationIdentificationForPlant(proprietaryLocationId),
-                            //TODO This might change, scope still under discussion.
-                            GetPartnerLocationIdentificationForStorageLocation("RM01")
+                            GetPartnerLocationIdentificationForPlant(simple3B2Info.IntelPlantCode),
+                            GetPartnerLocationIdentificationForStorageLocation(simple3B2Info.StorageLocation),
+                            GetPartnerLocationIdentificationForCostCenter(simple3B2Info.CostCode)
                         }
                     }
                 }
             }
         };
-    }
 
     private static PartnerLocationIdentification GetPartnerLocationIdentificationForStorageLocation(
         string? storageLocationId) =>
@@ -54,5 +47,14 @@ public class ReceivingPartnerBuilder
             ProprietaryDomainIdentifier = "Plant",
             ProprietaryIdentifierAuthority = "Intel",
             ProprietaryLocationIdentifier = proprietaryLocationId
+        };
+
+    private static PartnerLocationIdentification
+        GetPartnerLocationIdentificationForCostCenter(string? costCode) =>
+        new()
+        {
+            ProprietaryDomainIdentifier = "Cost Center",
+            ProprietaryIdentifierAuthority = "Intel",
+            ProprietaryLocationIdentifier = costCode
         };
 }

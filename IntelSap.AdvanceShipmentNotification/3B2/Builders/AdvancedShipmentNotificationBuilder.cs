@@ -1,23 +1,21 @@
-﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.AdvanceShipmentNotification._3B2.Models;
+﻿using IntelSap.AdvanceShipmentNotification._3B2.Models;
+using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 
 namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 /// <summary>
-///     Header Info including shipping container data.
+///     Info Info including shipping container data.
 /// </summary>
 public class AdvancedShipmentNotificationBuilder
 {
-    public static AdvancedShipmentNotification Build(
-        WmsOrderV1 order, 
-        List<WmsOrderInventoryTransactionV1> groupedLines)
+    public static AdvancedShipmentNotification Build(bool isFinal3B2, Simple3B2 simple3B2)
     {
         var advancedShipmentNotification = new AdvancedShipmentNotification
         {
-            BuyingPartner = BuyingPartnerBuilder.Build(),
-            OriginatingPartner = OriginatingPartnerBuilder.Build(order),
-            Shipment = ShipmentBuilder.Build(order, groupedLines),
-            SellingPartner = SellingPartnerBuilder.Build()
+            BuyingPartner = BuyingPartnerBuilder.Build(isFinal3B2),
+            OriginatingPartner = OriginatingPartnerBuilder.Build(simple3B2.Info),
+            Shipment = ShipmentBuilder.Build(isFinal3B2, simple3B2),
+            SellingPartner = SellingPartnerBuilder.Build(isFinal3B2)
         };
 
         return advancedShipmentNotification;
