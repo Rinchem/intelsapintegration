@@ -9,33 +9,32 @@ public record Simple4B2Line(Simple4B2ProductInfo ProductInfo, List<Simple4B2SubL
 
 public record Simple4B2SubLine(Simple4B2LotInfo Info, int Quantity);
 
-public class Simple4B2Header
+public record Simple4B2Header
 {
-    public string ProprietaryDocumentIdentifier { get; }
-    public string ReceiptDate { get; }
-    public string Shipment { get; }
-    public string ReceivedByLocationIdentifier { get; }
-    public string PlantCode { get; }
-    public string StorageLocation { get; }
-    public string? SupplierCode { get; }
-    public string? TransportedByBusinessIdentifier { get; }
+    public string ProprietaryDocumentIdentifier { get; init; }
+    public string ReceiptDate { get; init; }
+    public string Shipment { get; init; }
+    public string ReceivedByLocationIdentifier { get; init; }
+    public string PlantCode { get; init; }
+    public string StorageLocation { get; init; }
+    public string? SupplierCode { get; init; }
+    public string? TransportedByBusinessIdentifier { get; init; }
 
-    public Simple4B2Header(WmsOrderV1 wmsOrder, PurchaseOrderLineItem? purchaseOrderLineItem)
+    public Simple4B2Header(WmsOrderV1 wmsOrder, WmsOrderInventoryTransactionV1 transaction, PurchaseOrderLineItem? purchaseOrderLineItem)
     {
         ProprietaryDocumentIdentifier = "3PL_DM_" +
             (wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name);
         ReceiptDate =
             wmsOrder.ActualDeliverDate?.ToString(Configuration.DateTimeStringFormat) ?? "";
         Shipment =
-            wmsOrder.Shipment ??
-            ""; //This may need to change, most likely want the customer shipment number but I don't think we currently have any way of collecting that
+            wmsOrder.InventoryTransactions.Sum(t => /* multiply quantity by weight */ t.Quantity) + "_Gram"; 
         ReceivedByLocationIdentifier =
             Configuration.RinchemDuns +
             Configuration.WarehouseAliasTable.GetAliasValueOrRawValue(wmsOrder.ShipToWarehouseCode);
         PlantCode =
             Configuration.WarehouseAliasTable.GetAliasValueOrRawValue(wmsOrder.ShipToWarehouseCode) ?? "";
         StorageLocation =
-            purchaseOrderLineItem?.StorageLocation ?? "RM01";
+            Configuration.StorageAliasTable.GetAliasValueOrRawValue(transaction.Sku) ?? "";
         SupplierCode =
             Configuration.SupplierAliasTable.GetAliasValueOrRawValue(wmsOrder.SupplierCode);
         TransportedByBusinessIdentifier =
@@ -43,13 +42,13 @@ public class Simple4B2Header
     }
 }
 
-public class Simple4B2ProductInfo
+public record Simple4B2ProductInfo
 {
-    public Simple4B2Header Header { get; }
-    public string? PurchaseOrderNumber { get; }
-    public string? PurchaseOrderLineNumber { get; }
-    public string? UnitOfMeasure { get; }
-    public string? ProprietaryProductIdentifier { get; set; }
+    public Simple4B2Header Header { get; init; }
+    public string? PurchaseOrderNumber { get; init; }
+    public string? PurchaseOrderLineNumber { get; init; }
+    public string? UnitOfMeasure { get; init; }
+    public string? ProprietaryProductIdentifier { get; init; }
 
     public Simple4B2ProductInfo(
         Simple4B2Header simple4B2Header,
@@ -66,7 +65,7 @@ public class Simple4B2ProductInfo
     }
 }
 
-public class Simple4B2LotInfo
+public record Simple4B2LotInfo
 {
     public Simple4B2ProductInfo Simple4B2ProductInfo { get; init; }
     public string? LotNumber { get; init; }
@@ -79,7 +78,7 @@ public class Simple4B2LotInfo
     {
         Simple4B2ProductInfo = simple4B2ProductInfo;
         LotNumber = transaction.Lot;
-        ExpirationDate = ""; //TODO: transaction.ExpirationDate?.ToString("yyyy-MM-dd");
+        ExpirationDate = transaction.ManufacturerExpirationDate?.ToString("yyyyMMddZ");
     }
 }
 

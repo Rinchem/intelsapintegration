@@ -74,7 +74,7 @@ public class WmsOrderProcessor
     private PurchaseOrder? GetRelevantPurchaseOrder(WmsOrderV1 order)
     {
         var purchaseOrderNumber = order.PurchaseOrderNumber;
-        var desiredDeliveryDate = order.RequestedShipDate?.ToString("yyyy-MM-dd") ?? "";
+        var desiredDeliveryDate = order.RequestedDeliverDate?.ToString("yyyy-MM-dd") ?? "";
         var relevantPurchaseOrders = _purchaseOrderContext.PurchaseOrderHeaders
             .Where(poHeader =>
                 poHeader.PurchaseOrderNumber == purchaseOrderNumber &&
