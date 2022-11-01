@@ -26,7 +26,7 @@ public record Simple3B2Info
     {
         IntelPlantCode =
             AliasMapping.CheckTable(wmsOrder.ShipFromWarehouseCode, Configuration.IntelPlantCodeTable, true);
-        StorageLocation = AliasMapping.CheckTable(wmsTransaction.Sku, Configuration.StorageLocationTable, true, "RM01");
+        StorageLocation = AliasMapping.CheckTable(wmsTransaction.Sku, Configuration.StorageLocationTable, false);
         GlobalCarrierCode =
             Configuration
                 .CarrierServiceTable
