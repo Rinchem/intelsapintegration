@@ -27,7 +27,6 @@ public class ShipmentReceiptInformationResourceBuilder
             },
             ShipmentIdentifier =
             {
-                //This may need to change, most likely want the customer shipment number but I don't think we have any way of collecting that
                 ProprietaryReferenceIdentifier = simple4B2.Header.Shipment
             },
             ReceivedBy = ReceivedByBuilder.Build(simple4B2),

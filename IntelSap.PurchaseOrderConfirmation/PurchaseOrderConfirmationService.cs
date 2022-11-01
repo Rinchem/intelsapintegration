@@ -1,7 +1,6 @@
 ﻿using ChemStarDatabaseHelper.Database;
 using ChemStarDatabaseHelper.Database.Models.ProgramStatus;
 using ChemStarEmailHelper;
-using ChemStarWmsDataHelper.Models;
 using IntelSap.PurchaseOrderConfirmation.WmsDataAccess;
 using Serilog;
 
@@ -53,11 +52,11 @@ public class PurchaseOrderConfirmationService
         );
 
         // Pull orders from WMS.
-        List<WmsOrderV1> purchaseOrders;
+        HashSet<string> wmsOrderNames;
         try
         {
-            purchaseOrders = _wmsOrdersController.PullNewOrders(_options.OrderLimit);
-            Log.Debug($"Total orders found: {purchaseOrders.Count} out of order limit {_options.OrderLimit}");
+            wmsOrderNames = _wmsOrdersController.PullNewOrderNames();
+            Log.Debug($"Total orders found: {wmsOrderNames.Count} out of order limit {_options.OrderLimit}");
         }
         catch (Exception e)
         {
@@ -68,14 +67,14 @@ public class PurchaseOrderConfirmationService
             return;
         }
 
-        foreach (var order in purchaseOrders)
+        foreach (var wmsOrderName in wmsOrderNames)
             try
             {
-                _wmsOrderProcessor.ProcessOrder(order);
+                _wmsOrderProcessor.ProcessOrder(wmsOrderName);
             }
             catch (Exception ex)
             {
-                var message = $"Failed to process order {order.Name}";
+                var message = $"Failed to process order {wmsOrderName}";
                 Log.Error(ex, message);
                 _emailController.TrySendExceptionEmail(ex, message);
                 _activityBoardDbController.CreateProgramStatusEntry(

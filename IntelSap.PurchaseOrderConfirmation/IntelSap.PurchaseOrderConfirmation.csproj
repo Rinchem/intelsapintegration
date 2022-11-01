@@ -16,7 +16,6 @@
   <ItemGroup>
     <PackageReference Include="ChemStarDatabaseHelper" Version="1.2.0" />
     <PackageReference Include="ChemStarEmailHelper" Version="1.2.0" />
-    <PackageReference Include="ChemStarWmsDataHelper" Version="1.2.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="6.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="6.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="6.0.1" />
@@ -44,6 +43,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IntelSap.Common\IntelSap.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ChemStarWmsDataHelper">
+      <HintPath>..\..\IntegrationUtilities\IntegrationUtilities\WmsDataHelper\bin\Release\net6.0\ChemStarWmsDataHelper.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

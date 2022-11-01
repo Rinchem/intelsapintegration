@@ -18,39 +18,41 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
     }
 
     /// <summary>
-    ///     Pulls new orders from the WMS database that contain a ShipFromWarehouseCode.
+    ///     Pulls a list of order names from the WMS that have had a RCPT transaction created for them recently.
     /// </summary>
-    /// <param name="orderLimit">Limits the amount of orders returned. i.e. set to 1 or 2 during testing.</param>
     /// <returns>List of Wms Orders</returns>
-    public List<WmsOrderV1> PullNewOrders(int orderLimit)
+    public HashSet<string> PullNewOrderNames()
     {
         Log.Debug("Pulling new orders from WMS.");
 
         // TODO - Still need to clarify scope of search.
-        var orders = _wmsDbContext.WmsOrders
-            .Where(order => order.ShipToWarehouseCode != null &&
-                            order.IsOpen == 0 &&
-                            order.OwnerCode == "INTEL" &&
-                            order.ShipToWarehouseCode == "11")
-            .OrderByDescending(order => order.CreateStamp)
-            .Take(orderLimit)
-            .ToList();
+        var relevantSkus = Configuration.InScopePartNumbers;
+        var relevantTransactionType = "RCPT";
+        var lookBackStartTime = DateTime.Now.AddHours(-1 * Configuration.HoursToLookBack);
+        var relevantTransactions = _wmsDbContext.WmsOrderInventoryTransactions
+            .Where(t =>
+                t.Type == relevantTransactionType &&
+                t.CreateStamp > lookBackStartTime &&
+                relevantSkus.Contains(t.Sku!) &&
+                t.Order != null &&
+                t.Order.IsOpen == 0
+            )
+            .OrderBy(t => t.CreateStamp)
+            .Take(Configuration.OrderLimit);
 
-        Log.Debug($"Found {orders.Count} orders.");
+        var relevantOrderNames = relevantTransactions
+            .Select(transaction => transaction.OrderName ?? "")
+            .ToHashSet();
 
-        //TODO: filter orders that have already been processed
+        return relevantOrderNames;
+    }
 
-        //Load extra data
-        orders.ForEach(order =>
-        {
-            _wmsDbContext.Entry(order)
-                .Collection(o => o.InventoryTransactions)
-                .Query()
-                .Where(t => t.Type == "RCPT")
-                .Load();
-        });
-
-
-        return orders;
+    public WmsOrderV1? PullOrderDetails(string orderName)
+    {
+        var order = _wmsDbContext.WmsOrders
+            .Where(order => order.Name == orderName)
+            .Include(order => order.InventoryTransactions)
+            .FirstOrDefault();
+        return order;
     }
 }

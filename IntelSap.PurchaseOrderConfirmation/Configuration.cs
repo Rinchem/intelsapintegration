@@ -25,12 +25,17 @@ internal class Configuration
     // WMS Options
     public static readonly string WmsConnection = Root["WmsServerOptions:ConnectionString"];
     public static readonly int OrderLimit = Convert.ToInt32(Root["WmsServerOptions:OrderLimit"]);
+    public static int HoursToLookBack = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
+
+    public static readonly HashSet<string> InScopePartNumbers = Root["WmsServerOptions:InScopePartNumbers"]
+        .Split(";")
+        .ToHashSet();
 
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
 
     // Mapping
-    public static readonly string IntelDuns = Root["Pip4B2:RinchemDuns"];
+    public static readonly string IntelDuns = Root["Pip4B2:IntelDuns"];
     public static readonly string RinchemDuns = Root["Pip4B2:RinchemDuns"];
 
     // Alias tables
@@ -42,6 +47,9 @@ internal class Configuration
 
     public static readonly AliasTable CarrierAliasTable =
         new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
+
+    public static readonly AliasTable StorageAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("StorageAliases"));
 
 
     // Constants

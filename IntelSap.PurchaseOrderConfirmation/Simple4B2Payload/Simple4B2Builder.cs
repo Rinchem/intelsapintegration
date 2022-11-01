@@ -26,7 +26,7 @@ public class Simple4B2Builder
             var purchaseOrderLine =
                 purchaseOrder.LineItems?.FirstOrDefault(line =>
                     line.EndUserPartNumber == transaction.EndUserPartNumber);
-            var simple4B2Header = new Simple4B2Header(wmsOrder, purchaseOrderLine);
+            var simple4B2Header = new Simple4B2Header(wmsOrder, transaction, purchaseOrderLine);
             var simple4B2Product =
                 new Simple4B2ProductInfo(simple4B2Header, transaction, purchaseOrder, purchaseOrderLine);
             var simple4B2Lot = new Simple4B2LotInfo(simple4B2Product, transaction);

@@ -261,7 +261,7 @@ public class DocumentSubLineReference
     [XmlElement(ElementName = "GlobalDocumentReferenceTypeCode")]
 	public string GlobalDocumentReferenceTypeCode { get; set; }
 
-    [XmlElement(ElementName = "PurchaseOrderLineNumber")]
+    [XmlElement(ElementName = "LineNumber")]
     public string? LineNumber { get; set; }
 
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
