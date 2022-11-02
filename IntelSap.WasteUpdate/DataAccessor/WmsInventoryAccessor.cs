@@ -13,40 +13,51 @@ public class WmsInventoryAccessor
 
     public IWmsDbContext WmsDbContext { get; set; }
 
-    public List<(List<WmsInventoryV1> wmsItems, WasteUpdateEntity.WasteUpdateDatum request)>
-        GetRequestedInventory
-        (
-            WasteUpdateEntity wasteUpdate
-        )
+    public record OriginalData
+    (
+        string Lot,
+        string ProductId,
+        (decimal RequestQuantity, decimal WmsQuantity) Quantities
+    );
+
+    public List<(List<WmsInventoryV1> wmsItems, OriginalData original)> GetRequestedInventory
+    (
+        WasteUpdateEntity wasteUpdate
+    )
     {
         try
         {
             Log.Debug("Updating inventory from WMS.");
 
-            List<(List<WmsInventoryV1> wmsItems, WasteUpdateEntity.WasteUpdateDatum request)>
-                itemsToWaste = wasteUpdate.LineItems.Select(item =>
-                (
-                    (from inventory in WmsDbContext.WmsInventory
-                        where inventory.OwnerCode == "INTEL"
-                        where inventory.Lot == item.ProprietaryLotId
-                        where inventory.EndUserPartNumber == item.ProprietaryProductId
-                        select inventory).ToList(),
-                    item
-                )).ToList();
+            var itemsToWaste = wasteUpdate.LineItems.Select(item =>
+                {
+                    var wmsItems = (
+                            from inventory in WmsDbContext.WmsInventory
+                            where inventory.OwnerCode == "INTEL"
+                            where inventory.Lot == item.ProprietaryLotId
+                            where inventory.EndUserPartNumber == item.ProprietaryProductId
+                            select inventory)
+                        .ToList();
+                    var original = new OriginalData(
+                        item.ProprietaryLotId,
+                        item.ProprietaryProductId,
+                        (item.ProductQuantity, wmsItems.Sum(i => i.Quantity)));
+                    return (wmsItems, original);
+                })
+                .ToList();
 
-            var empties = itemsToWaste.Filter(item => item.Item1.IsNullOrEmpty()).ToList();
+            var empties = itemsToWaste.Filter(item => item.wmsItems.IsNullOrEmpty()).ToList();
             if (!empties.Any()) return itemsToWaste;
 
             var lotsAndPartNumbers = empties.Aggregate("", (message, emptyItem) =>
                 (string) message.Concat(
-                    $" {emptyItem.request.ProprietaryLotId}" +
-                    $"/{emptyItem.request.ProprietaryProductId}"));
+                    $" {emptyItem.original.Lot}/{emptyItem.original.ProductId}"));
             throw new ChemStarTechnicalException(
                 $"No matching inventory data in WMS (Lot/EndUserPartNumber):{lotsAndPartNumbers}.");
         }
         catch (Exception e)
         {
-            throw new ChemStarTechnicalException("Failed to update Inventory data from WMS.", e);
+            throw new ChemStarTechnicalException("Failed to retrieve Inventory data from WMS.", e);
         }
     }
 }
