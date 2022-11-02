@@ -43,15 +43,15 @@ internal class Configuration
     public static readonly AliasTable SupplierAliasTable =
         new(Root.GetSection("Pip4b2").GetSection("SupplierAliases"));
 
-    public static readonly IConfigurationSection CarrierAliasTable =
-        Root.GetSection("Pip4b2").GetSection("CarrierAliases");
+    public static readonly AliasTable CarrierAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
 
     public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("ProductAliases"), c => new ProductMappingOptions
+        new(Root.GetSection("Pip4b2").GetSection("ProductAliases"), section => new ProductMappingOptions
         {
-            StorageLocation = c["StorageLocation"],
-            IntelUom = c["IntelUom"],
-            IntelUomConversionFactor = int.Parse(c["IntelUomConversionFactor"])
+            StorageLocation = section["StorageLocation"],
+            IntelUom = section["IntelUom"],
+            IntelUomConversionFactor = int.Parse(section["IntelUomConversionFactor"])
         });
 
     public static readonly HashSet<string> InScopePartNumbers = ProductAliasTable.GetKeys().ToHashSet();

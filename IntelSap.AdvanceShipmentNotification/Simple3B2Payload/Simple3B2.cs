@@ -1,5 +1,4 @@
 ﻿using ChemStarWmsDataHelper.Models;
-using IntelSap.Common;
 using IntelSap.Common.ReservationId.Models;
 
 namespace IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
@@ -25,9 +24,11 @@ public record Simple3B2Info
         WmsOrderLineV1 relevantLine)
     {
         IntelPlantCode =
-            AliasMapping.CheckTable(wmsOrder.ShipFromWarehouseCode, Configuration.IntelPlantCodeTable, true);
-        StorageLocation = AliasMapping.CheckTable(wmsTransaction.Sku, Configuration.StorageLocationTable, false);
-        GlobalCarrierCode = AliasMapping.CheckTable(wmsOrder.CarrierService, Configuration.CarrierServiceTable, true, "RCHM");
+            Configuration.IntelPlantCodeTable.GetAliasValueOrRawValue(wmsOrder.ShipFromWarehouseCode);
+        StorageLocation =
+            Configuration.ProductAliasTable.GetAliasObjectOrNull(wmsTransaction.Sku)?.StorageLocation ?? "RM01";
+        GlobalCarrierCode =
+            Configuration.CarrierServiceTable.GetAliasValueOrDefault(wmsOrder.CarrierService, "RCHM");
 
         ProprietaryReferenceId =
             isFinalOrder ? $"{reservation.ReservationNumber}" : $"QS{("" + reservation.Id).PadLeft(6, '0')}";
@@ -52,21 +53,27 @@ public record Simple3B2LineItemInfo
     public Simple3B2Info Simple3B2Info { get; init; }
     public string ProprietaryProductIdentifier { get; init; }
     public string UnitOfMeasure { get; init; }
+    public decimal UnitOfMeasureConversionFactor { get; init; }
 
     public Simple3B2LineItemInfo(Simple3B2Info simple3B2Info, WmsOrderInventoryTransactionV1 wmsTransaction)
     {
+        var productAliasInfo = Configuration.ProductAliasTable.GetAliasObjectOrNull(wmsTransaction.Sku);
         Simple3B2Info =
             simple3B2Info;
         ProprietaryProductIdentifier =
             wmsTransaction.EndUserPartNumber ?? "";
-        UnitOfMeasure = "Gram"; //TODO needs conversion table but Gram set for testing.
-        //wmsTransaction.UnitOfMeasure ?? "";
+        UnitOfMeasure = productAliasInfo?.IntelUom ?? "";
+        UnitOfMeasureConversionFactor = productAliasInfo?.IntelUomConversionFactor ?? 1;
     }
 }
 
 public record Simple3B2SubLineItem(Simple3B2SubLineItemInfo Info, List<WmsOrderInventoryTransactionV1> Transactions)
 {
-    public int Quantity => (int)Transactions.Sum(t => t.Quantity);
+    public int Quantity => Transactions.Sum(t =>
+    {
+        var conversionFactor = Info.Simple3B2LineItemInfo.UnitOfMeasureConversionFactor;
+        return (int)(t.Quantity * conversionFactor);
+    });
 }
 
 public record Simple3B2SubLineItemInfo
