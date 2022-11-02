@@ -1,4 +1,5 @@
-﻿using IntelSap.Common;
+﻿using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
+using IntelSap.Common;
 using Microsoft.Extensions.Configuration;
 
 namespace IntelSap.AdvanceShipmentNotification;
@@ -25,10 +26,6 @@ public class Configuration
     public readonly int WmsOrderLimit = Convert.ToInt32(Root["WmsServerOptions:WmsOrderLimit"]);
     public readonly int WmsLookBackInHours = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
 
-    public static readonly HashSet<string> InScopePartNumbers = Root["WmsServerOptions:InScopePartNumbers"]
-        .Split(";")
-        .ToHashSet();
-
     // SQLite
     public readonly string ActivityBoardDbConnection = Root["Sqlite:ActivityBoardConnectionString"];
     public readonly string ReservationIdDbConnection = Root["Sqlite:ReservationIdConnectionString"];
@@ -38,9 +35,19 @@ public class Configuration
     public readonly bool IsFinal3B2 = Convert.ToBoolean(Root["3B2Info:IsFinal3B2"]);
     public static readonly string RinchemDunsNumber = Root["3B2Info:RinchemDunsNumber"];
     public static readonly string IntelDunsNumber = Root["3B2Info:IntelDunsNumber"];
-    public static readonly IConfigurationSection IntelPlantCodeTable = Root.GetSection("IntelPlantCodeTable");
+    public static readonly string RinchemEmail = Root["3B2Info:RinchemEmail"];
+    public static readonly AliasTable IntelPlantCodeTable = new(Root.GetSection("IntelPlantCodeTable"));
     public static readonly AliasTable CarrierServiceTable = new(Root.GetSection("CarrierServicesTable"));
-    public static readonly IConfigurationSection StorageLocationTable = Root.GetSection("StorageLocationTable");
+
+    public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
+        new(Root.GetSection("ProductAliasesTable"), section => new ProductMappingOptions
+        {
+            StorageLocation = section["StorageLocation"],
+            IntelUom = section["IntelUom"],
+            IntelUomConversionFactor = int.Parse(section["IntelUomConversionFactor"])
+        });
+
+    public static readonly HashSet<string> InScopePartNumbers = ProductAliasTable.GetKeys().ToHashSet();
 
     // Test Env
     public readonly bool ServiceContentOverride =

@@ -27,7 +27,7 @@ public class DocumentSubLineLotShipReferenceBuilder
                 },
                 LotQuantity =
                 {
-                    GlobalLotQuantityClassificationCode = isFinal3B2 ? "Ship" : "Scheduled",
+                    GlobalLotQuantityClassificationCode = "Ship", 
                     GlobalProductUnitOfMeasureCode = simple3B2Line.Info.UnitOfMeasure,
                     ProductQuantity = simple3B2SubLine.Quantity
                 }
