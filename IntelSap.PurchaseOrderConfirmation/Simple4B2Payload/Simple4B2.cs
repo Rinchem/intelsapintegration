@@ -1,4 +1,5 @@
 ﻿using ChemStarWmsDataHelper.Models;
+using IntelSap.Common;
 using IntelSap.Common.PurchaseOrderDatabase.Models;
 
 namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
@@ -19,11 +20,13 @@ public record Simple4B2Header
     public string StorageLocation { get; init; }
     public string? SupplierCode { get; init; }
     public string? TransportedByBusinessIdentifier { get; init; }
+    public string LotNumber { get; init; }
+    public string GlobalCountryCode = "US";
 
     public Simple4B2Header(WmsOrderV1 wmsOrder, WmsOrderInventoryTransactionV1 transaction, PurchaseOrderLineItem? purchaseOrderLineItem)
     {
-        ProprietaryDocumentIdentifier = "3PL_DM_" +
-            (wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name);
+        LotNumber = transaction.Lot ?? "";
+        ProprietaryDocumentIdentifier = "3PL_DM_" + (wmsOrder.PurchaseOrderNumber ?? wmsOrder.Name);
         ReceiptDate =
             wmsOrder.ActualDeliverDate?.ToString(Configuration.DateTimeStringFormat) ?? "";
         Shipment =
@@ -38,7 +41,7 @@ public record Simple4B2Header
         SupplierCode =
             Configuration.SupplierAliasTable.GetAliasValueOrRawValue(wmsOrder.SupplierCode);
         TransportedByBusinessIdentifier =
-            Configuration.CarrierAliasTable.GetAliasValueOrRawValue(wmsOrder.CarrierService);
+            AliasMapping.CheckTable(wmsOrder.CarrierService, Configuration.CarrierAliasTable, true, "RCHM"); 
     }
 }
 
@@ -60,7 +63,7 @@ public record Simple4B2ProductInfo
         Header = simple4B2Header;
         PurchaseOrderNumber = purchaseOrder.PurchaseOrderNumber;
         PurchaseOrderLineNumber = purchaseOrderLineItem?.PurchaseOrderLineNumber ?? "";
-        UnitOfMeasure = wmsOrderTransaction.UnitOfMeasure;
+        UnitOfMeasure = "Gram"; //TODO Forced 'Gram' for now for testing purposes. //wmsOrderTransaction.UnitOfMeasure;
         ProprietaryProductIdentifier = wmsOrderTransaction.EndUserPartNumber;
     }
 }

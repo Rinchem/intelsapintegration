@@ -4,7 +4,9 @@ namespace IntelSap.PurchaseOrderConfirmation._4B2.Builders;
 
 public class ShipmentReceiptNotificationLineItemBuilder
 {
-    public static List<ShipmentReceiptNotificationLineItem> Build(List<Simple4B2Line> simple4B2Lines)
+    public static List<ShipmentReceiptNotificationLineItem> Build(
+        List<Simple4B2Line> simple4B2Lines,
+        string globalCountryCode)
     {
         return simple4B2Lines.Select(simple4B2Line =>
         {
@@ -40,11 +42,11 @@ public class ShipmentReceiptNotificationLineItemBuilder
                 {
                     ManufactureDate =
                     {
-                        DateStamp = " "
+                        DateStamp = DateTime.Now.ToString("yyyyMMddZ")
                     },
                     CountryOfOrigin =
                     {
-                        GlobalCountryCode = " "
+                        GlobalCountryCode = globalCountryCode
                     }
                 },
                 ProductIdentification = new ProductIdentification

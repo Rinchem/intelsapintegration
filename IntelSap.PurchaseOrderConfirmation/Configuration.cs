@@ -45,8 +45,8 @@ internal class Configuration
     public static readonly AliasTable SupplierAliasTable =
         new(Root.GetSection("Pip4b2").GetSection("SupplierAliases"));
 
-    public static readonly AliasTable CarrierAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
+    public static readonly IConfigurationSection CarrierAliasTable =
+        Root.GetSection("Pip4b2").GetSection("CarrierAliases");
 
     public static readonly AliasTable StorageAliasTable =
         new(Root.GetSection("Pip4b2").GetSection("StorageAliases"));
