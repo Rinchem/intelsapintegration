@@ -47,7 +47,10 @@ public class PartnerDescription
     [XmlElement(ElementName = "BusinessDescription")]
 	public BusinessDescription BusinessDescription { get; set; }
 
-	[XmlElement(ElementName = "GlobalPartnerClassificationCode")]
+    [XmlElement(ElementName = "ContactInformation")]
+    public ContactInformation ContactInformation { get; set; }
+
+    [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
 	public string GlobalPartnerClassificationCode { get; set; }
 
 	[XmlElement(ElementName = "PhysicalLocation")]
@@ -540,7 +543,6 @@ public class ContactInformation
     {
         ContactName = new ContactName();
         EmailAddress = "";
-        TelephoneNumber = new TelephoneNumber();
     }
 
     [XmlElement(ElementName = "contactName")]
@@ -550,7 +552,7 @@ public class ContactInformation
 	public string EmailAddress { get; set; }
 
 	[XmlElement(ElementName = "telephoneNumber")]
-	public TelephoneNumber TelephoneNumber { get; set; }
+	public TelephoneNumber? TelephoneNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]

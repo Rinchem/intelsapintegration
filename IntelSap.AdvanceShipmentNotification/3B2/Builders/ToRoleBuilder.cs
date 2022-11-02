@@ -16,7 +16,7 @@ public class ToRoleBuilder
                         FreeFormText = "Intel"
                     },
                     EmailAddress = "b2b.tech.support@intel.com",
-                    TelephoneNumber =
+                    TelephoneNumber = new TelephoneNumber
                     {
                         CommunicationsNumber = "1-877-811-2574"
                     }

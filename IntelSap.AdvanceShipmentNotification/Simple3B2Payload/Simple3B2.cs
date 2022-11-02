@@ -12,7 +12,7 @@ public record Simple3B2Info
 {
     public string? IntelPlantCode { get; init; }
     public string? StorageLocation { get; init; }
-    public string GlobalCarrierCode { get; init; }
+    public string? GlobalCarrierCode { get; init; }
     public string ProprietaryReferenceId { get; init; }
     public string CostCode { get; init; }
     public string ProprietaryDocumentIdentifier { get; init; }
@@ -27,10 +27,8 @@ public record Simple3B2Info
         IntelPlantCode =
             AliasMapping.CheckTable(wmsOrder.ShipFromWarehouseCode, Configuration.IntelPlantCodeTable, true);
         StorageLocation = AliasMapping.CheckTable(wmsTransaction.Sku, Configuration.StorageLocationTable, false);
-        GlobalCarrierCode =
-            Configuration
-                .CarrierServiceTable
-                .GetAliasValueOrRawValue(wmsOrder.CarrierService) ?? "";
+        GlobalCarrierCode = AliasMapping.CheckTable(wmsOrder.CarrierService, Configuration.CarrierServiceTable, true, "RCHM");
+
         ProprietaryReferenceId =
             isFinalOrder ? $"{reservation.ReservationNumber}" : $"QS{("" + reservation.Id).PadLeft(6, '0')}";
         CostCode =
@@ -61,8 +59,8 @@ public record Simple3B2LineItemInfo
             simple3B2Info;
         ProprietaryProductIdentifier =
             wmsTransaction.EndUserPartNumber ?? "";
-        UnitOfMeasure =
-            wmsTransaction.UnitOfMeasure ?? "";
+        UnitOfMeasure = "Gram"; //TODO needs conversion table but Gram set for testing.
+        //wmsTransaction.UnitOfMeasure ?? "";
     }
 }
 

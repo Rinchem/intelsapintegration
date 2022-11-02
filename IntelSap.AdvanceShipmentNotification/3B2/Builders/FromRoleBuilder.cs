@@ -15,8 +15,8 @@ public class FromRoleBuilder
                     {
                         FreeFormText = "Rinchem"
                     },
-                    EmailAddress = "chem-star_team@rinchem.com",
-                    TelephoneNumber =
+                    EmailAddress = Configuration.RinchemEmail,
+                    TelephoneNumber = new TelephoneNumber
                     {
                         CommunicationsNumber = "1-480-785-0232"
                     }

@@ -13,9 +13,17 @@ public class ReceivingPartnerBuilder
                 PartnerDescription =
                 {
                     BusinessDescription = new BusinessDescription
-                    {
+                    { 
                         BusinessName = null,
                         PartnerBusinessIdentification = null
+                    },
+                    ContactInformation = new ContactInformation
+                    {
+                        ContactName = new ContactName
+                        {
+                            FreeFormText = simple3B2Info.ProprietaryReferenceId
+                        },
+                        EmailAddress = Configuration.RinchemEmail
                     },
                     GlobalPartnerClassificationCode = "End User",
                     PhysicalLocation = new PhysicalLocation

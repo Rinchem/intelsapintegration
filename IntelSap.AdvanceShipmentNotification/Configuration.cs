@@ -38,8 +38,9 @@ public class Configuration
     public readonly bool IsFinal3B2 = Convert.ToBoolean(Root["3B2Info:IsFinal3B2"]);
     public static readonly string RinchemDunsNumber = Root["3B2Info:RinchemDunsNumber"];
     public static readonly string IntelDunsNumber = Root["3B2Info:IntelDunsNumber"];
+    public static readonly string RinchemEmail = Root["3B2Info:RinchemEmail"];
     public static readonly IConfigurationSection IntelPlantCodeTable = Root.GetSection("IntelPlantCodeTable");
-    public static readonly AliasTable CarrierServiceTable = new(Root.GetSection("CarrierServicesTable"));
+    public static readonly IConfigurationSection CarrierServiceTable = Root.GetSection("CarrierServicesTable");
     public static readonly IConfigurationSection StorageLocationTable = Root.GetSection("StorageLocationTable");
 
     // Test Env
