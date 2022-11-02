@@ -1,4 +1,5 @@
 ﻿using IntelSap.Common;
+using IntelSap.PurchaseOrderConfirmation.Simple4B2Payload;
 using Microsoft.Extensions.Configuration;
 
 namespace IntelSap.PurchaseOrderConfirmation;
@@ -27,9 +28,6 @@ internal class Configuration
     public static readonly int OrderLimit = Convert.ToInt32(Root["WmsServerOptions:OrderLimit"]);
     public static int HoursToLookBack = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
 
-    public static readonly HashSet<string> InScopePartNumbers = Root["WmsServerOptions:InScopePartNumbers"]
-        .Split(";")
-        .ToHashSet();
 
     // SQLite
     public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
@@ -45,11 +43,18 @@ internal class Configuration
     public static readonly AliasTable SupplierAliasTable =
         new(Root.GetSection("Pip4b2").GetSection("SupplierAliases"));
 
-    public static readonly IConfigurationSection CarrierAliasTable =
-        Root.GetSection("Pip4b2").GetSection("CarrierAliases");
+    public static readonly AliasTable CarrierAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
 
-    public static readonly AliasTable StorageAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("StorageAliases"));
+    public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
+        new(Root.GetSection("Pip4b2").GetSection("ProductAliases"), c => new ProductMappingOptions
+        {
+            StorageLocation = c["StorageLocation"],
+            IntelUom = c["IntelUom"],
+            IntelUomConversionFactor = int.Parse(c["IntelUomConversionFactor"])
+        });
+
+    public static readonly HashSet<string> InScopePartNumbers = ProductAliasTable.GetKeys().ToHashSet();
 
 
     // Constants

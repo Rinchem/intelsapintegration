@@ -10,7 +10,7 @@ public class ShipmentReceiptNotificationLineItemBuilder
     {
         return simple4B2Lines.Select(simple4B2Line =>
         {
-            var totalProductQuantity = simple4B2Line.SubLineItems.Sum(lot => lot.Quantity);
+            var totalProductQuantity = simple4B2Line.Quantity;
             var simple4B2ProductInfo = simple4B2Line.ProductInfo;
             return new ShipmentReceiptNotificationLineItem
             {
