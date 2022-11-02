@@ -489,7 +489,7 @@ public class TrackingReference
 	public string GlobalTrackingReferenceTypeCode { get; set; }
 
 	[XmlElement(ElementName = "ProprietaryShipmentTrackingIdentifier")]
-	public double ProprietaryShipmentTrackingIdentifier { get; set; }
+	public string ProprietaryShipmentTrackingIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerBusinessIdentification")]

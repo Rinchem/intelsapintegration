@@ -21,30 +21,35 @@ public class Simple4B2Builder
 
     public static List<Simple4B2Line> BuildSimple4B2Lines(WmsOrderV1 wmsOrder, PurchaseOrder purchaseOrder)
     {
-        var transactionsByLot = wmsOrder.InventoryTransactions.GroupBy(transaction =>
-        {
-            var purchaseOrderLine =
-                purchaseOrder.LineItems?.FirstOrDefault(line =>
-                    line.EndUserPartNumber == transaction.EndUserPartNumber);
-            var simple4B2Header = new Simple4B2Header(wmsOrder, transaction, purchaseOrderLine);
-            var simple4B2Product =
-                new Simple4B2ProductInfo(simple4B2Header, transaction, purchaseOrder, purchaseOrderLine);
-            var simple4B2Lot = new Simple4B2LotInfo(simple4B2Product, transaction);
-            return simple4B2Lot;
-        });
-        var lotsByProduct = transactionsByLot.GroupBy(lot => lot.Key.Simple4B2ProductInfo);
+        //Build our sub lines first because we may need to split or join the lines
+        var simple4B2SubLines = BuildSimple4B2SubLines(wmsOrder, purchaseOrder);
 
-
-        var simplified4B2Lines = lotsByProduct.Select(productAndLots =>
-            new Simple4B2Line(
-                productAndLots.Key,
-                productAndLots.Select(lotAndTransactions =>
-                    new Simple4B2SubLine(lotAndTransactions.Key,
-                        (int)lotAndTransactions.Sum(transaction => transaction.Quantity)
-                    )
-                ).ToList()
-            )
-        ).ToList();
+        var simplified4B2Lines = simple4B2SubLines
+            //Group our sub lines by the line level data
+            .GroupBy(simple4B2SubLine => simple4B2SubLine.Info.Simple4B2ProductInfo)
+            //Create a Simple4B2Line for each unique set of line level data
+            .Select(group => new Simple4B2Line(group.Key, group.ToList())
+            ).ToList();
         return simplified4B2Lines;
+    }
+
+    private static List<Simple4B2SubLine> BuildSimple4B2SubLines(WmsOrderV1 wmsOrder, PurchaseOrder purchaseOrder)
+    {
+        return wmsOrder.InventoryTransactions
+            //Group our transactions by the sub line level data
+            .GroupBy(transaction =>
+            {
+                var purchaseOrderLine =
+                    purchaseOrder.LineItems?.FirstOrDefault(line =>
+                        line.EndUserPartNumber == transaction.EndUserPartNumber);
+                var simple4B2Header = new Simple4B2Header(wmsOrder, transaction, purchaseOrderLine);
+                var simple4B2Product =
+                    new Simple4B2ProductInfo(simple4B2Header, transaction, purchaseOrder, purchaseOrderLine);
+                var simple4B2Lot = new Simple4B2LotInfo(simple4B2Product, transaction);
+                return simple4B2Lot;
+            })
+            //Create a Simple4B2SubLine for each unique set of sub line level data
+            .Select(group => new Simple4B2SubLine(group.Key, group.ToList()))
+            .ToList();
     }
 }

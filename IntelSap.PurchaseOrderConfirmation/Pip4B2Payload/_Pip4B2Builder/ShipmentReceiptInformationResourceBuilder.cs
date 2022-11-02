@@ -13,7 +13,7 @@ public class ShipmentReceiptInformationResourceBuilder
             },
             FreightReference =
             {
-                ProprietaryDocumentIdentifier = simple4B2.Header.ProprietaryDocumentIdentifier
+                ProprietaryDocumentIdentifier = simple4B2.Header.LotNumber
             },
             ReceiptDate =
             {
@@ -25,6 +25,25 @@ public class ShipmentReceiptInformationResourceBuilder
             {
                 DateTimeStamp = DateTime.Now.ToString(Configuration.DateTimeStringFormat)
             },
+            TrackingReference = new List<TrackingReference>
+            {
+                // We do not have TrackingReference info but necessary to keep fields populated.
+                new()
+                {
+                    GlobalTrackingReferenceTypeCode = "Packing Slip Number",
+                    ProprietaryShipmentTrackingIdentifier = "NA"
+                },
+                new()
+                {
+                    GlobalTrackingReferenceTypeCode = "House Airwaybill Number",
+                    ProprietaryShipmentTrackingIdentifier = "NA"
+                },
+                new()
+                {
+                    GlobalTrackingReferenceTypeCode = "Master Airwaybill Number",
+                    ProprietaryShipmentTrackingIdentifier = "NA"
+                }
+            },
             ShipmentIdentifier =
             {
                 ProprietaryReferenceIdentifier = simple4B2.Header.Shipment
@@ -33,6 +52,6 @@ public class ShipmentReceiptInformationResourceBuilder
             ReceivedFrom = ReceivedFromBuilder.Build(simple4B2),
             TransportedBy = TransportedByBuilder.Build(simple4B2.Header),
             ShipmentReceiptNotificationLineItem =
-                ShipmentReceiptNotificationLineItemBuilder.Build(simple4B2.LineItems)
+                ShipmentReceiptNotificationLineItemBuilder.Build(simple4B2.LineItems, simple4B2.Header.GlobalCountryCode)
         };
 }

@@ -13,11 +13,10 @@ public class ReceivedFromBuilder
                 {
                     BusinessName = new BusinessName
                     {
-                        FreeFormText = simple4B2.Header.SupplierCode //TODO ALIAS table
+                        FreeFormText = simple4B2.Header.SupplierCode
                     }
                 },
-                GlobalPartnerClassificationCode = "Original Equipment Manufacturer" //,
-                //PhysicalLocation = new PhysicalLocation()
+                GlobalPartnerClassificationCode = "Original Equipment Manufacturer" 
             }
         };
 }

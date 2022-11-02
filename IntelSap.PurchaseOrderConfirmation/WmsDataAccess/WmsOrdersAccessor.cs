@@ -37,7 +37,7 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
                 t.Order != null &&
                 t.Order.IsOpen == 0
             )
-            .OrderBy(t => t.CreateStamp)
+            .OrderByDescending(t => t.CreateStamp)
             .Take(Configuration.OrderLimit);
 
         var relevantOrderNames = relevantTransactions
