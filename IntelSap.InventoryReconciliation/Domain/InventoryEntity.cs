@@ -69,8 +69,9 @@ internal class InventoryEntity
                 group.Key.HoldCode ?? "",
                 group.Key.Lot,
                 group.Sum(wmsI => wmsI.Quantity),
-                GetFieldIfHomogenous(
-                    group.Select(i => i.EndUserPartNumber).ToList(), "EndUserPartNumber")));
+                "G64490-001" // TODO: Placeholder for testing (Use code below when data is clean)
+                /* GetFieldIfHomogenous(
+                   group.Select(i => i.EndUserPartNumber).ToList(), "EndUserPartNumber")*/));
 
     private static InventoryEntity Create(WrappedInventory inventoryItem) =>
         new(
