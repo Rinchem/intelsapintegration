@@ -131,7 +131,7 @@ public class LineItemPartnerDescription
     public string? GlobalPartnerClassificationCode { get; set; }
 
     [XmlElement(ElementName = "PhysicalLocation")]
-    public PhysicalLocation PhysicalLocation { get; set; }
+    public PhysicalLocation? PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]

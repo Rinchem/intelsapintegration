@@ -80,7 +80,7 @@ internal static class Pip4C1PayloadBuilder
                                     ProprietaryDomainIdentifier = Configuration
                                         .InventoryProprietaryDomainIdentifier1,
                                     ProprietaryIdentifierAuthority = Configuration
-                                        .InventoryProprietaryIdentifierAuthority,
+                                        .InventoryProprietaryIdentifierAuthority
                                 },
                                 new()
                                 {
@@ -89,20 +89,13 @@ internal static class Pip4C1PayloadBuilder
                                     ProprietaryDomainIdentifier = Configuration
                                         .InventoryProprietaryDomainIdentifier2,
                                     ProprietaryIdentifierAuthority = Configuration
-                                        .InventoryProprietaryIdentifierAuthority,
+                                        .InventoryProprietaryIdentifierAuthority
                                 }
                             }
                         },
                         GlobalPartnerClassificationCode =
                             Configuration.FromGlobalPartnerClassificationCode,
-                        PhysicalLocation =
-                        {
-                            PartnerLocationIdentification =
-                            {
-                                ProprietaryDomainIdentifier = "",
-                                ProprietaryLocationIdentifier = ""
-                            }
-                        }
+                        PhysicalLocation = null
                     }
                 },
                 InventoryProductQuantity =
@@ -148,13 +141,13 @@ internal static class Pip4C1PayloadBuilder
     {
         var (inventory, pip) = payloadBuildData;
 
-        pip.ThisDocumentGenerationDateTime = new ThisDocumentGenerationDateTime()
+        pip.ThisDocumentGenerationDateTime = new ThisDocumentGenerationDateTime
         {
             DateTimeStamp =
                 DateTime.Now.ToString("yyyyMMddThhmmss.fffZ", CultureInfo.InvariantCulture)
         };
 
-        pip.ThisDocumentIdentifier = new ThisDocumentIdentifier()
+        pip.ThisDocumentIdentifier = new ThisDocumentIdentifier
         {
             ProprietaryDocumentIdentifier = "3PL_DM_InvRecon_" + DateTime.Now.Ticks
         };
