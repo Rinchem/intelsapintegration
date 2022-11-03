@@ -5,7 +5,7 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ReceivingPartnerBuilder
 {
-    public static ReceivingPartner Build(Simple3B2Info simple3B2Info) =>
+    public static ReceivingPartner Build(Simple3B2Info simple3B2Info, bool isFinal3B2) =>
         new()
         {
             ShipTo =
@@ -20,8 +20,8 @@ public class ReceivingPartnerBuilder
                     ContactInformation = new ContactInformation
                     {
                         ContactName = new ContactName
-                        {
-                            FreeFormText = simple3B2Info.ProprietaryReferenceId
+                        {   // Final 3B2 set this field to OrderId.
+                            FreeFormText = isFinal3B2 ? simple3B2Info.OrderId : simple3B2Info.ProprietaryReferenceId
                         },
                         EmailAddress = Configuration.RinchemEmail
                     },

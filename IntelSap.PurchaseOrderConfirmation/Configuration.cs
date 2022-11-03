@@ -56,12 +56,8 @@ internal class Configuration
 
     public static readonly HashSet<string> InScopePartNumbers = ProductAliasTable.GetKeys().ToHashSet();
 
-
     // Constants
     public static readonly string DateTimeStringFormat = "yyyyMMddThhmmss.fffZ";
-    // Test Env
-    public static readonly bool ServiceContentOverride = Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
-    public static readonly string PathToOverrideFile = Root["TestEnvSettings:PathToOverrideFile"];
 
     private static IConfigurationRoot Initialize()
     {

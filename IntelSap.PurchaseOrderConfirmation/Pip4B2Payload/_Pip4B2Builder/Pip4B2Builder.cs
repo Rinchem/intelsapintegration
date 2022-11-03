@@ -26,7 +26,7 @@ public class Pip4B2Builder
             },
             ThisDocumentIdentifier =
             {
-                ProprietaryDocumentIdentifier = "3PL_DM_" + simple4B2.Header.ProprietaryDocumentIdentifier
+                ProprietaryDocumentIdentifier = simple4B2.Header.ProprietaryDocumentIdentifier
             },
             FromRole = FromRoleBuilder.Build(),
             ToRole = ToRoleBuilder.Build(),

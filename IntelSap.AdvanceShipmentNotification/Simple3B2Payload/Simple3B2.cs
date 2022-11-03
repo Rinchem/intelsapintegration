@@ -16,6 +16,7 @@ public record Simple3B2Info
     public string CostCode { get; init; }
     public string ProprietaryDocumentIdentifier { get; init; }
     public DateOnly ShipmentDate { get; init; }
+    public string OrderId { get; set; }
 
     public Simple3B2Info(bool isFinalOrder,
         WmsOrderV1 wmsOrder,
@@ -30,8 +31,9 @@ public record Simple3B2Info
         GlobalCarrierCode =
             Configuration.CarrierServiceTable.GetAliasValueOrDefault(wmsOrder.CarrierService, "RCHM");
 
+        OrderId = $"QS{("" + reservation.Id).PadLeft(6, '0')}";
         ProprietaryReferenceId =
-            isFinalOrder ? $"{reservation.ReservationNumber}" : $"QS{("" + reservation.Id).PadLeft(6, '0')}";
+            isFinalOrder ? $"{reservation.ReservationNumber}" : OrderId;
         CostCode =
             relevantLine.CostCode ?? "";
         ProprietaryDocumentIdentifier = isFinalOrder

@@ -49,12 +49,6 @@ public class Configuration
 
     public static readonly HashSet<string> InScopePartNumbers = ProductAliasTable.GetKeys().ToHashSet();
 
-    // Test Env
-    public readonly bool ServiceContentOverride =
-        Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
-
-    public readonly string PathToOverrideFile = Root["TestEnvSettings:PathToOverrideFile"];
-
     private static IConfigurationRoot Initialize()
     {
         var devEnvironment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");

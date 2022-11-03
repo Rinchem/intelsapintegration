@@ -1,5 +1,4 @@
-﻿using System.Text;
-using ChemStarCommon.Exceptions;
+﻿using ChemStarCommon.Exceptions;
 using IntelSap.AdvanceShipmentNotification._3B2;
 using IntelSap.AdvanceShipmentNotification.Simple3B2Payload;
 using IntelSap.AdvanceShipmentNotification.Wms;
@@ -17,8 +16,6 @@ public class WmsOrderProcessor
     private readonly IReservationIdDb _reservationDb;
     private readonly IPipSender _pipSender;
     private readonly Simple3B2Builder _simple3B2Builder;
-    private readonly bool _serviceContentOverride;
-    private readonly string _pathToOverrideFile;
     private readonly bool _isFinal3B2;
 
     public WmsOrderProcessor(
@@ -35,8 +32,6 @@ public class WmsOrderProcessor
         _simple3B2Builder = simple3B2Builder;
         _pipSender = pipSender;
         _isFinal3B2 = configuration.IsFinal3B2;
-        _serviceContentOverride = configuration.ServiceContentOverride;
-        _pathToOverrideFile = configuration.PathToOverrideFile;
     }
 
     /// <summary>
@@ -48,10 +43,8 @@ public class WmsOrderProcessor
     {
         Log.Debug($"Processing Order {orderName}");
 
-
         var order = _wmsDb.PullOrderDetails(orderName);
         if (order == null) throw new ChemStarTechnicalException($"Couldn't find details for order {orderName}");
-
 
         var simple3B2s = _simple3B2Builder.Build(_isFinal3B2, order, new ReservationIdStorage());
         Log.Information($"Built {simple3B2s.Count} simple 3B2s");
@@ -64,19 +57,11 @@ public class WmsOrderProcessor
         var costCode = simple3B2.Info.CostCode;
         Log.Debug($"Processing OrderGroup {orderName} - {costCode}");
 
-
         // Create 3B2.
         var pipToBeSent = Pip3B2Builder.Build(_isFinal3B2, simple3B2);
 
         // Serialize pip into string for the RnifSender's service content.
         var serializedShipmentReceipt = PipConverter.SerializeIntoString(pipToBeSent);
-
-        if (_serviceContentOverride)
-        {
-            Log.Debug("Overriding Service Content.");
-            serializedShipmentReceipt = File.ReadAllText(_pathToOverrideFile, Encoding.UTF8);
-        }
-
         Log.Debug(serializedShipmentReceipt);
 
         // Send to Intel.
