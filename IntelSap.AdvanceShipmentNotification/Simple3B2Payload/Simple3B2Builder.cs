@@ -106,7 +106,7 @@ namespace IntelSap.AdvanceShipmentNotification.Simple3B2Payload
             else
             {
                 // Final 3B2 assigns ReservationId
-                var reservation = _reservationDb.FindMatchingRecords(orderName, costCode).First();
+                var reservation = _reservationDb.FindMatchingRecords(orderName, costCode).FirstOrDefault();
                 Log.Debug($"Retrieved ReservationId {reservation.Id} from database for Order {orderName}.");
                 _localReservationMap.Add(key, reservation);
             }

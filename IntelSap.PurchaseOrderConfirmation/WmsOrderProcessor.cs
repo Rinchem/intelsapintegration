@@ -57,12 +57,6 @@ public class WmsOrderProcessor
         pip4B2List.ForEach(pip4B2 =>
         {
             var serialized4B2 = PipConverter.SerializeIntoString(pip4B2);
-            if (Configuration.ServiceContentOverride)
-            {
-                Log.Information("Overriding service content.");
-                serialized4B2 = File.ReadAllText(Configuration.PathToOverrideFile, Encoding.UTF8);
-            }
-
             Log.Debug(serialized4B2);
             _pipSender.Send(serialized4B2);
         });

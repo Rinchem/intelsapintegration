@@ -14,7 +14,7 @@ public class ShipmentBuilder
             {
                 CountableAmount = 1
             },
-            ReceivingPartner = ReceivingPartnerBuilder.Build(simple3B2.Info),
+            ReceivingPartner = ReceivingPartnerBuilder.Build(simple3B2.Info, isFinal3B2),
             TransportedBy =
             {
                 PartnerDescription =
