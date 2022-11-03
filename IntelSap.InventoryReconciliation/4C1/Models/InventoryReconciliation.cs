@@ -348,7 +348,7 @@ public class InventoryProductQuantity
     public InventoryItemIdentification InventoryItemIdentification { get; set; }
 
     [XmlElement(ElementName = "ProductQuantity")]
-    public decimal ProductQuantity { get; set; }
+    public int ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerProductIdentification")]

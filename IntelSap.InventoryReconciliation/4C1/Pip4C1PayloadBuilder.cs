@@ -109,7 +109,7 @@ internal static class Pip4C1PayloadBuilder
                             ProprietarySerialIdentifier = i.ProprietarySerialIdentifier
                         }
                     },
-                    ProductQuantity = i.ProductQuantity
+                    ProductQuantity = (int)i.ProductQuantity
                 },
                 ProductIdentification =
                 {
@@ -118,7 +118,7 @@ internal static class Pip4C1PayloadBuilder
                         GlobalPartnerClassificationCode =
                             Configuration.InventoryGlobalPartnerClassificationCode,
                         ProprietaryProductIdentifier = i.ProprietaryProductIdentifier,
-                        RevisionIdentifier = {FreeFormText = i.RevisionIdentifier}
+                        RevisionIdentifier = { FreeFormText = i.RevisionIdentifier }
                     }
                 }
             }

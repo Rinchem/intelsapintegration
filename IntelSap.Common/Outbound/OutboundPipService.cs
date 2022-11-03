@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using ChemStarCommon.Exceptions;
+using ChemStarCommon.ExtensionMethods;
 using ChemStarEmailHelper;
 using IntelSap.Common.Outbound.Sender;
 using Serilog;
@@ -48,6 +49,9 @@ public class OutboundPipService<TDb, TSender>
                 Log.Debug("Overriding Service Content.");
                 payload = File.ReadAllText(pathToOverridenFile, Encoding.UTF8);
             }
+
+            Log.Debug("Sending payload");
+            Log.Debug(payload.Serialize());
 
             _sender.Send(payload);
             _activityBoard.LogPayloadSent(payload);

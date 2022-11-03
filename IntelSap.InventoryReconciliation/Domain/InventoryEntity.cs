@@ -60,7 +60,7 @@ internal class InventoryEntity
         IEnumerable<WmsInventoryV1> wmsInventory
     ) =>
         wmsInventory
-            .GroupBy(i => new {i.WarehouseCode, i.Sku, i.Lot, i.HoldCode})
+            .GroupBy(i => new { i.WarehouseCode, i.Sku, i.Lot, i.HoldCode })
             .Select(group => new WrappedInventory(
                 GetFieldIfHomogenous(
                     group.Select(i => i.UnitOfMeasure).ToList(), "UnitOfMeasure"),
@@ -69,27 +69,28 @@ internal class InventoryEntity
                 group.Key.HoldCode ?? "",
                 group.Key.Lot,
                 group.Sum(wmsI => wmsI.Quantity),
-                "G64490-001" // TODO: Placeholder for testing (Use code below when data is clean)
-                /* GetFieldIfHomogenous(
-                   group.Select(i => i.EndUserPartNumber).ToList(), "EndUserPartNumber")*/));
+                GetFieldIfHomogenous(
+                    group.Select(i => i.EndUserPartNumber).ToList(), "EndUserPartNumber"))
+            );
 
-    private static InventoryEntity Create(WrappedInventory inventoryItem) =>
-        new(
-            new AliasTable(Configuration.UnitOfMeasureAliases)
-                .GetAliasValueOrRawValue(inventoryItem.UnitOfMeasure)!,
+    private static InventoryEntity Create(WrappedInventory inventoryItem)
+    {
+        var productAlias = Configuration.ProductAliasTable.GetAliasObjectOrException(inventoryItem.Sku);
+        return new InventoryEntity(
+            productAlias.IntelUom,
             (
                 new AliasTable(Configuration.WarehouseAliases)
                     .GetAliasValueOrRawValue(inventoryItem.WarehouseCode)!,
-                new AliasTable(Configuration.StorageLocationAliases)
-                    .GetAliasValueOrDefault(inventoryItem.Sku, "RM01")
+                productAlias.StorageLocation
             ),
             new AliasTable(Configuration.HoldCodeAliases)
                 .GetAliasValueOrRawValue(inventoryItem.HoldCode)!,
             "Project",
             inventoryItem.Lot,
-            inventoryItem.Quantity,
+            inventoryItem.Quantity * productAlias.IntelUomConversionFactor,
             inventoryItem.EndUserPartNumber,
             "Project");
+    }
 
     private static string GetFieldIfHomogenous(IReadOnlyCollection<string?> fields, string title)
     {
