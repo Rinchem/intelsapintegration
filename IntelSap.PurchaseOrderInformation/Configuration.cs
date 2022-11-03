@@ -1,4 +1,5 @@
 ﻿using IntelSap.Common;
+using IntelSap.PurchaseOrderInformation.Payload;
 
 namespace IntelSap.PurchaseOrderInformation;
 
@@ -47,6 +48,18 @@ internal class Configuration
     public static readonly AliasTable SupplierAliasTable =
         new(Root.GetSection("Pip3A13:SupplierAliases") ??
             throw new Exception("SupplierAliases is null in Configuration."));
+
+    public static AliasTable WarehouseAliasTable =
+        new(Root.GetSection("Pip3A13:WarehouseAliases") ??
+            throw new Exception("SupplierAliases is null in Configuration."));
+
+    public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
+        new(Root.GetSection("Pip3A13:ProductAliases"), section => new ProductMappingOptions
+        {
+            RinchemUom = section["RinchemUom"],
+            RinchemUomConversionFactor = int.Parse(section["RinchemUomConversionFactor"])
+        });
+
 
     // Api
     public static readonly string? RnifEndpoint = Root["Api:RnifEndpoint"];

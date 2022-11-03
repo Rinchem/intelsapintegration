@@ -30,8 +30,8 @@ public class Simplified3A13Builder
                     .Select(
                         subLineItem =>
                         {
-                            var header = Simplified3A13Header.New(payload, lineItem, subLineItem);
-                            return Simplified3A13LineItem.CreateInstance(header, payload, lineItem, subLineItem);
+                            var header = new Simplified3A13Header(payload, lineItem, subLineItem);
+                            return new Simplified3A13LineItem(header, payload, lineItem, subLineItem);
                         })
             );
         return result;

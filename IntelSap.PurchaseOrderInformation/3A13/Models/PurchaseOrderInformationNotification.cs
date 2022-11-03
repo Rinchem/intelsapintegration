@@ -277,7 +277,7 @@ public class RemainingQuantity
     public RemainingQuantity() => ProductQuantity = 0;
 
     [XmlElement(ElementName = "ProductQuantity")]
-    public double ProductQuantity { get; set; }
+    public decimal ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "productSubLineItemNumber")]
