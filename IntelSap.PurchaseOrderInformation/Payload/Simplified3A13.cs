@@ -23,13 +23,14 @@ public record Simplified3A13Header
                 .DateStamp,
             "yyyyMMdd'Z'"
         );
-        WarehouseCode = lineItem
+        var plantCode = lineItem
             .ShipTo
             .PartnerDescription
             .BusinessDescription
             .PartnerBusinessIdentification
             .First(x => x.ProprietaryDomainIdentifier == "Plant")
             .ProprietaryBusinessIdentifier;
+        WarehouseCode = Configuration.WarehouseAliasTable.GetAliasValueOrRawValue(plantCode) ?? "";
     }
 }
 
@@ -99,11 +100,13 @@ public record Simplified3A13LineItem
         SubLineNumber = subLineItem
             .ProductSubLineItemNumber
             .LineNumber;
-        UnitOfMeasure = "UOM1"; //lineItem.GlobalProductUnitOfMeasureCode;
         ProductNumber = lineItem
             .ProductIdentification
             .PartnerProductIdentification
             .ProprietaryProductIdentifier;
-        Quantity = (int)subLineItem.OrderQuantity.RemainingQuantity.ProductQuantity;
+        var productAliasInfo = Configuration.ProductAliasTable.GetAliasObjectOrNull(ProductNumber);
+        UnitOfMeasure = productAliasInfo?.RinchemUom ?? lineItem.GlobalProductUnitOfMeasureCode;
+        Quantity = (int)(subLineItem.OrderQuantity.RemainingQuantity.ProductQuantity /
+            productAliasInfo?.RinchemUomConversionFactor ?? 1);
     }
 }
