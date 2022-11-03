@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using ChemStarCommon.Exceptions;
+using IntelSap.Common;
+using IntelSap.InventoryReconciliation.Domain;
+using Microsoft.Extensions.Configuration;
 
 namespace IntelSap.InventoryReconciliation;
 
@@ -21,17 +24,24 @@ internal class Configuration
         Root.GetSection("RosettaNetOptions");
 
     // Alias Tables
-    public static readonly IConfigurationSection UnitOfMeasureAliases =
-        Root.GetSection("Aliases:UnitOfMeasure");
-
     public static readonly IConfigurationSection WarehouseAliases =
         Root.GetSection("Aliases:Warehouse");
 
     public static readonly IConfigurationSection HoldCodeAliases =
         Root.GetSection("Aliases:HoldCode");
 
-    public static readonly IConfigurationSection StorageLocationAliases =
-        Root.GetSection("Aliases:StorageLocation");
+    public static readonly AliasObjectTable<ProductAliasOptions> ProductAliasTable =
+        new(Root.GetSection("Aliases:ProductAliases"), section => new ProductAliasOptions
+        {
+            StorageLocation = section["StorageLocation"]
+                              ?? throw new ChemStarTechnicalException("StorageLocation is null in configuration."),
+            IntelUom = section["IntelUom"]
+                       ?? throw new ChemStarTechnicalException("IntelUom is null in configuration."),
+            IntelUomConversionFactor = int.Parse(
+                section["IntelUomConversionFactor"]
+                ?? throw new ChemStarTechnicalException("IntelUomConversionFactor is null in configuration.")
+            )
+        });
 
     // Database
     public static readonly string WmsConnectionString =
@@ -44,8 +54,7 @@ internal class Configuration
 
     // SKU to watch for in database query
     public static readonly string[] SkuList =
-        Root["SkuList"]?.Split(',')
-        ?? throw new Exception("List of SKUs is null in Configuration file.");
+        ProductAliasTable.GetKeys().ToArray();
 
     public static readonly string[] WarehouseList =
         Root["WarehouseList"]?.Split(',')

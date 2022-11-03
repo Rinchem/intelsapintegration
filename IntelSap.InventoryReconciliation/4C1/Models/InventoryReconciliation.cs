@@ -131,7 +131,7 @@ public class LineItemPartnerDescription
     public string? GlobalPartnerClassificationCode { get; set; }
 
     [XmlElement(ElementName = "PhysicalLocation")]
-    public PhysicalLocation PhysicalLocation { get; set; }
+    public PhysicalLocation? PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]
@@ -348,7 +348,7 @@ public class InventoryProductQuantity
     public InventoryItemIdentification InventoryItemIdentification { get; set; }
 
     [XmlElement(ElementName = "ProductQuantity")]
-    public decimal ProductQuantity { get; set; }
+    public int ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerProductIdentification")]
