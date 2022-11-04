@@ -16,8 +16,8 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
     public Payload4C1Processor
     (
         WmsInventoryAccessor wmsAccessor,
-        IEmailController emailer,
-        WasteService wasteService
+        WasteService wasteService,
+        IEmailController emailer
     )
     {
         _wmsAccessor = wmsAccessor;
@@ -29,42 +29,37 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
     {
         Log.Debug("Processing waste update data.");
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
-        var response = _wasteService.UpdateWaste(
+        var updateSuccessful = _wasteService.UpdateWaste(
             requestedInventory.Select(i => i.wmsItems).ToList());
-        SendWasteUpdateEmails(requestedInventory);
-        return HandleResponse(response);
-    }
-
-    private bool HandleResponse(string response)
-    {
-        // TODO: (Handle response appropriately)
-        throw new NotImplementedException();
+        var (statusEmailSent, quantityEmailSent) = SendWasteUpdateEmails(
+            updateSuccessful,
+            requestedInventory.Select(i => i.wmsItems),
+            requestedInventory.Select(i => i.original));
+        return updateSuccessful && statusEmailSent && !quantityEmailSent;
     }
 
     private (bool statusEmailSent, bool quantityEmailSent) SendWasteUpdateEmails
     (
-        List<(List<WmsInventoryV1> wmsItems, WmsInventoryAccessor.OriginalData original)>
-            requestedInventory
+        bool updateSuccessful,
+        IEnumerable<List<WmsInventoryV1>> wasteUpdated,
+        IEnumerable<WmsInventoryAccessor.OriginalData> originals
     )
     {
-        // TODO: Logic to send waste update email
-        if (!requestedInventory.Any()) return (false, false);
+        if (!updateSuccessful) return (false, false);
+        var statusEmailSent = TrySendStatusUpdateEmail(updateSuccessful, wasteUpdated);
+        var quantityEmailSent = TrySendMismatchedQuantityEmail(originals);
+        return (statusEmailSent, quantityEmailSent);
+    }
 
-        // Should this just be passed the query, or the results as well?
-
-        // Email Rinchem (warehouse) operations notifying of necessary scrap
-        // If total quantity doesn't match 4C1 to WMS send an email noting quantities don't match
-
-        // OLD CODE
-        // var updateResults = _wmsAccessor.UpdateWaste(payload);
-        // if (updateResults.Any()) SendWasteUpdateEmail(updateResults.Select(r => r.item).ToList());
-
-        // else return false;
-
-        var mismatchedQuantityEmailSent = TrySendMismatchedQuantityEmail(
-            requestedInventory.Select(i => i.original));
-
-        return (false, mismatchedQuantityEmailSent);
+    private bool TrySendStatusUpdateEmail
+    (
+        bool updateSuccessful,
+        IEnumerable<List<WmsInventoryV1>> wasteUpdated
+    )
+    {
+        // TODO: TrySendWarehouseUpdateEmail (IntegrationUtilities)
+        // Email Rinchem warehouse operations notifying of necessary scrap
+        return false; //_emailer.TrySendWarehouseUpdateEmail(updateSuccessful, wasteUpdated);
     }
 
     private bool TrySendMismatchedQuantityEmail
@@ -72,8 +67,8 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         IEnumerable<WmsInventoryAccessor.OriginalData> originals
     )
     {
-        var mismatchedQuantityItems = originals.Filter(
-                i => i.Quantities.WmsQuantity != i.Quantities.RequestQuantity)
+        var mismatchedQuantityItems = originals
+            .Filter(i => i.Quantities.WmsQuantity != i.Quantities.RequestQuantity)
             .ToList();
         if (!mismatchedQuantityItems.Any()) return false;
 
@@ -82,7 +77,6 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         return _emailer.TrySendDataSupportEmail(
             "The requested quantity for the following items did not match our data.\n" +
-            "The status of our inventory for these items will still be updated.\n\n" +
             "[Lot/ProductId]: Requested Quantity | Actual Quantity" +
             mismatchedQuantityMessage);
     }

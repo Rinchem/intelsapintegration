@@ -14,6 +14,7 @@ internal class Configuration
     // Email
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
 
+    // Database
     public static readonly string WmsConnectionString =
         Root["WmsServerOptions:ConnectionString"]
         ?? throw new Exception("WMS connection string is null in Configuration.");
@@ -21,6 +22,19 @@ internal class Configuration
     public static readonly string ActivityBoardConnectionString =
         Root["ActivityBoardOptions:ConnectionString"]
         ?? throw new Exception("Activity Board connection string is null in Configuration.");
+
+    // Disposition
+    public static readonly string TecSysEndpoint =
+        Root["TecSys:TecSysEndpoint"]
+        ?? throw new Exception("TecSys Endpoint is null in Configuration.");
+
+    public static readonly string TecSysUsername =
+        Root["TecSys:TecSysUsername"]
+        ?? throw new Exception("TecSys Username is null in Configuration.");
+
+    public static readonly string TecSysPassword =
+        Root["TecSys:TecSysPassword"]
+        ?? throw new Exception("TecSys Password is null in Configuration.");
 
     private static IConfigurationRoot Initialize()
     {

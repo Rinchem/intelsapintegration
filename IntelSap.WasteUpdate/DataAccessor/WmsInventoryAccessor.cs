@@ -46,18 +46,27 @@ public class WmsInventoryAccessor
                 })
                 .ToList();
 
-            var empties = itemsToWaste.Filter(item => item.wmsItems.IsNullOrEmpty()).ToList();
-            if (!empties.Any()) return itemsToWaste;
-
-            var lotsAndPartNumbers = empties.Aggregate("", (message, emptyItem) =>
-                (string) message.Concat(
-                    $" {emptyItem.original.Lot}/{emptyItem.original.ProductId}"));
-            throw new ChemStarTechnicalException(
-                $"No matching inventory data in WMS (Lot/EndUserPartNumber):{lotsAndPartNumbers}.");
+            return CheckForUnmatchedItems(itemsToWaste)
+                ? itemsToWaste
+                : throw new ChemStarTechnicalException("Unexpected error fetching WMS inventory.");
         }
         catch (Exception e)
         {
             throw new ChemStarTechnicalException("Failed to retrieve Inventory data from WMS.", e);
         }
+    }
+
+    private static bool CheckForUnmatchedItems
+    (
+        IEnumerable<(List<WmsInventoryV1> wmsItems, OriginalData original)> itemsToWaste
+    )
+    {
+        var empties = itemsToWaste.Filter(item => item.wmsItems.IsNullOrEmpty()).ToList();
+        if (!empties.Any()) return true;
+
+        var lotsAndPartNumbers = empties.Aggregate("", (message, empty) =>
+            (string) message.Concat($" {empty.original.Lot}/{empty.original.ProductId}"));
+        throw new ChemStarDataException(
+            $"No matching inventory data in WMS (Lot/ProductId):{lotsAndPartNumbers}.");
     }
 }
