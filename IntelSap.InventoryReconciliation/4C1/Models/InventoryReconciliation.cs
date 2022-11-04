@@ -266,26 +266,17 @@ public class IntraCompanyTransfer
 
 public class PhysicalLocation
 {
-    public PhysicalLocation() =>
-        PartnerLocationIdentification = new PartnerLocationIdentification();
-
     [XmlElement(ElementName = "PartnerLocationIdentification")]
-    public PartnerLocationIdentification PartnerLocationIdentification;
+    public PartnerLocationIdentification? PartnerLocationIdentification;
 }
 
 public class PartnerLocationIdentification
 {
-    public PartnerLocationIdentification()
-    {
-        ProprietaryDomainIdentifier = "";
-        ProprietaryLocationIdentifier = "";
-    }
-
     [XmlElement(ElementName = "ProprietaryDomainIdentifier")]
-    public string ProprietaryDomainIdentifier;
+    public string? ProprietaryDomainIdentifier;
 
     [XmlElement(ElementName = "ProprietaryLocationIdentifier")]
-    public string ProprietaryLocationIdentifier;
+    public string? ProprietaryLocationIdentifier;
 }
 
 [XmlRoot(ElementName = "inventoryLocation")]

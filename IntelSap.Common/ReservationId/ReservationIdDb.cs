@@ -20,13 +20,18 @@ public class ReservationIdDb : IReservationIdDb
     ///     to a record with an already existing Id is encountered.
     /// </summary>
     /// >
-    public void StoreReservationId(string orderName, string groupCode, string reservationId)
+    public void StoreReservationId(int recordId, string reservationId)
     {
         try
         {
             Log.Debug("Storing reservation #.");
+
             // Grab record.
-            var matchingRecords = FindMatchingRecords(orderName, groupCode);
+            using var dbContext = new ReservationIdDbContext(_dbConnectionString);
+            var matchingRecords = dbContext.ReservationIdStorages
+                .Where(record => record.Id == recordId)
+                .ToList();
+
             // No orders exist -> throw exception and notify.
             if (!matchingRecords.Any())
             {
@@ -48,7 +53,6 @@ public class ReservationIdDb : IReservationIdDb
                             throw new ChemStarTechnicalException(
                                 "Error. ReservationId already exists for this record.");
 
-                        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
                         matchingRecords.First().ReservationNumber = reservationId;
                         dbContext.Update(matchingRecords.First());
                         dbContext.SaveChanges();
