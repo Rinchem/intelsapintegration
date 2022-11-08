@@ -1,5 +1,5 @@
-﻿using System.Xml.Serialization;
-using _3B12R.TestSender._3B12R.Models._3B12R;
+﻿using IntelSap.ShippingOrderRequest._3B12R.Models;
+using System.Xml.Serialization;
 
 namespace _3B12R.TestSender._3B12R;
 

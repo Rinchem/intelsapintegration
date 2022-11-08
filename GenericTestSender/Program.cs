@@ -1,8 +1,8 @@
 ﻿using _3B12R.TestSender._3A13;
 using _3B12R.TestSender._3A13.Pip3A13;
 using _3B12R.TestSender._3B12R;
-using _3B12R.TestSender._3B12R.Models._3B12R;
 using _3B12R.TestSender._4C1Scrap;
+using IntelSap.ShippingOrderRequest._3B12R.Models;
 using IntelSap.WasteUpdate._4C1.Models;
 using Serilog;
 using Serilog.Events;
@@ -60,6 +60,9 @@ namespace _3B12R.TestSender
             order.ThisDocumentIdentifier.ProprietaryDocumentIdentifier = Configuration.OrderNumber;
             // Assign test Reservation #.
             order.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier = Configuration.ReservationNumber;
+
+            order.ShippingOrder.ShipmentInformation.ShipTo.PartnerDescription.BusinessDescription.BusinessName.FreeFormText = "QS000080";
+
             List<ShippingOrderRequest> listOfOrders = new() { order };
 
             // Load into RnifController and send
@@ -75,7 +78,6 @@ namespace _3B12R.TestSender
 
             Rnif3A13SenderController rnif3A13Sender = new(listOfOrders);
             rnif3A13Sender.SendOutNotifications();
-
         }
     }
 }
