@@ -1,6 +1,6 @@
 ﻿using System.Xml.Serialization;
 
-namespace _3B12R.TestSender._3B12R.Models._3B12R;
+namespace IntelSap.ShippingOrderRequest._3B12R.Models;
 
 [XmlRoot(ElementName = "Pip3B12ShippingOrderRequest")]
 public class ShippingOrderRequest
@@ -9,10 +9,10 @@ public class ShippingOrderRequest
     {
         FromRole = new FromRole();
         GlobalDocumentFunctionCode = "";
-        ShippingOrder = new ShippingOrder();
+		ShippingOrder = new ShippingOrder();
         ThisDocumentGenerationDateTime = new ThisDocumentGenerationDateTime();
         ThisDocumentIdentifier = new ThisDocumentIdentifier();
-        ToRole = new ToRole();
+		ToRole = new ToRole();
     }
 
     [XmlElement(ElementName = "fromRole")]
@@ -43,7 +43,7 @@ public class ContactName
     }
 
     [XmlElement(ElementName = "FreeFormText")]
-    public string FreeFormText { get; set; }
+	public string FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "telephoneNumber")]
@@ -55,7 +55,7 @@ public class TelephoneNumber
     }
 
     [XmlElement(ElementName = "CommunicationsNumber")]
-    public string CommunicationsNumber { get; set; }
+	public string CommunicationsNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ContactInformation")]
@@ -69,13 +69,13 @@ public class ContactInformation
     }
 
     [XmlElement(ElementName = "contactName")]
-    public ContactName ContactName { get; set; }
+	public ContactName ContactName { get; set; }
 
-    [XmlElement(ElementName = "EmailAddress")]
-    public string EmailAddress { get; set; }
+	[XmlElement(ElementName = "EmailAddress")]
+	public string EmailAddress { get; set; }
 
-    [XmlElement(ElementName = "telephoneNumber")]
-    public TelephoneNumber TelephoneNumber { get; set; }
+	[XmlElement(ElementName = "telephoneNumber")]
+	public TelephoneNumber TelephoneNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "BusinessDescription")]
@@ -88,13 +88,13 @@ public class BusinessDescription
     }
 
     [XmlElement(ElementName = "GlobalBusinessIdentifier")]
-    public int GlobalBusinessIdentifier { get; set; }
+	public int GlobalBusinessIdentifier { get; set; }
 
-    [XmlElement(ElementName = "GlobalSupplyChainCode")]
-    public string GlobalSupplyChainCode { get; set; }
+	[XmlElement(ElementName = "GlobalSupplyChainCode")]
+	public string GlobalSupplyChainCode { get; set; }
 
-    [XmlElement(ElementName = "businessName")]
-    public BusinessName BusinessName { get; set; }
+	[XmlElement(ElementName = "businessName")]
+	public BusinessName BusinessName { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerDescription")]
@@ -108,13 +108,13 @@ public class PartnerDescription
     }
 
     [XmlElement(ElementName = "BusinessDescription")]
-    public BusinessDescription BusinessDescription { get; set; }
+	public BusinessDescription BusinessDescription { get; set; }
 
-    [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
-    public string GlobalPartnerClassificationCode { get; set; }
+	[XmlElement(ElementName = "GlobalPartnerClassificationCode")]
+	public string GlobalPartnerClassificationCode { get; set; }
 
-    [XmlElement(ElementName = "PhysicalLocation")]
-    public PhysicalLocation PhysicalLocation { get; set; }
+	[XmlElement(ElementName = "PhysicalLocation")]
+	public PhysicalLocation PhysicalLocation { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerRoleDescription")]
@@ -128,13 +128,13 @@ public class PartnerRoleDescription
     }
 
     [XmlElement(ElementName = "ContactInformation")]
-    public ContactInformation ContactInformation { get; set; }
+	public ContactInformation ContactInformation { get; set; }
 
-    [XmlElement(ElementName = "GlobalPartnerRoleClassificationCode")]
-    public string GlobalPartnerRoleClassificationCode { get; set; }
+	[XmlElement(ElementName = "GlobalPartnerRoleClassificationCode")]
+	public string GlobalPartnerRoleClassificationCode { get; set; }
 
-    [XmlElement(ElementName = "PartnerDescription")]
-    public PartnerDescription PartnerDescription { get; set; }
+	[XmlElement(ElementName = "PartnerDescription")]
+	public PartnerDescription PartnerDescription { get; set; }
 }
 
 [XmlRoot(ElementName = "fromRole")]
@@ -146,7 +146,7 @@ public class FromRole
     }
 
     [XmlElement(ElementName = "PartnerRoleDescription")]
-    public PartnerRoleDescription PartnerRoleDescription { get; set; }
+	public PartnerRoleDescription PartnerRoleDescription { get; set; }
 }
 
 [XmlRoot(ElementName = "orderDateTime")]
@@ -158,15 +158,15 @@ public class OrderDateTime
     }
 
     [XmlElement(ElementName = "DateTimeStamp")]
-    public string DateTimeStamp { get; set; }
+	public string DateTimeStamp { get; set; }
 }
 
 [XmlRoot(ElementName = "orderNumber")]
 public class OrderNumber
 {
 
-    [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-    public string ProprietaryDocumentIdentifier { get; set; }
+	[XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
+	public string ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "OrderInformation")]
@@ -179,10 +179,10 @@ public class OrderInformation
     }
 
     [XmlElement(ElementName = "orderDateTime")]
-    public OrderDateTime OrderDateTime { get; set; }
+	public OrderDateTime OrderDateTime { get; set; }
 
-    [XmlElement(ElementName = "orderNumber")]
-    public OrderNumber OrderNumber { get; set; }
+	[XmlElement(ElementName = "orderNumber")]
+	public OrderNumber OrderNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "DocumentReference")]
@@ -194,13 +194,13 @@ public class DocumentReference
     }
 
     [XmlElement(ElementName = "GlobalDocumentReferenceTypeCode")]
-    public string GlobalDocumentReferenceTypeCode { get; set; }
+	public string GlobalDocumentReferenceTypeCode { get; set; }
 
-    [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-    public int ProprietaryDocumentIdentifier { get; set; }
+	[XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
+	public int ProprietaryDocumentIdentifier { get; set; }
 
-    [XmlElement(ElementName = "LineNumber")]
-    public int LineNumber { get; set; }
+	[XmlElement(ElementName = "LineNumber")]
+	public int LineNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "isOrderToBeMerged")]
@@ -212,7 +212,7 @@ public class IsOrderToBeMerged
     }
 
     [XmlElement(ElementName = "AffirmationIndicator")]
-    public string AffirmationIndicator { get; set; }
+	public string AffirmationIndicator { get; set; }
 }
 
 [XmlRoot(ElementName = "RequestingOrderInformation")]
@@ -225,10 +225,10 @@ public class RequestingOrderInformation
     }
 
     [XmlElement(ElementName = "DocumentReference")]
-    public DocumentReference DocumentReference { get; set; }
+	public DocumentReference DocumentReference { get; set; }
 
-    [XmlElement(ElementName = "isOrderToBeMerged")]
-    public IsOrderToBeMerged IsOrderToBeMerged { get; set; }
+	[XmlElement(ElementName = "isOrderToBeMerged")]
+	public IsOrderToBeMerged IsOrderToBeMerged { get; set; }
 }
 
 [XmlRoot(ElementName = "ShipDate")]
@@ -241,10 +241,10 @@ public class ShipDate
     }
 
     [XmlElement(ElementName = "DateStamp")]
-    public string DateStamp { get; set; }
+	public string DateStamp { get; set; }
 
-    [XmlElement(ElementName = "GlobalShipDateCode")]
-    public string GlobalShipDateCode { get; set; }
+	[XmlElement(ElementName = "GlobalShipDateCode")]
+	public string GlobalShipDateCode { get; set; }
 }
 
 [XmlRoot(ElementName = "requestedShipDate")]
@@ -256,7 +256,7 @@ public class RequestedShipDate
     }
 
     [XmlElement(ElementName = "ShipDate")]
-    public ShipDate ShipDate { get; set; }
+	public ShipDate ShipDate { get; set; }
 }
 
 [XmlRoot(ElementName = "DateInformation")]
@@ -268,7 +268,7 @@ public class DateInformation
     }
 
     [XmlElement(ElementName = "requestedShipDate")]
-    public RequestedShipDate RequestedShipDate { get; set; }
+	public RequestedShipDate RequestedShipDate { get; set; }
 }
 
 [XmlRoot(ElementName = "isDutyPaidByShipper")]
@@ -280,15 +280,15 @@ public class IsDutyPaidByShipper
     }
 
     [XmlElement(ElementName = "AffirmationIndicator")]
-    public string AffirmationIndicator { get; set; }
+	public string AffirmationIndicator { get; set; }
 }
 
 [XmlRoot(ElementName = "RoutingInformation")]
 public class RoutingInformation
 {
 
-    [XmlElement(ElementName = "SequenceNumber")]
-    public int SequenceNumber { get; set; }
+	[XmlElement(ElementName = "SequenceNumber")]
+	public int SequenceNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "businessName")]
@@ -300,7 +300,7 @@ public class BusinessName
     }
 
     [XmlElement(ElementName = "FreeFormText")]
-    public string FreeFormText { get; set; }
+	public string FreeFormText { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerLocationIdentification")]
@@ -314,13 +314,13 @@ public class PartnerLocationIdentification
     }
 
     [XmlElement(ElementName = "ProprietaryDomainIdentifier")]
-    public string ProprietaryDomainIdentifier { get; set; }
+	public string ProprietaryDomainIdentifier { get; set; }
 
-    [XmlElement(ElementName = "ProprietaryIdentifierAuthority")]
-    public string ProprietaryIdentifierAuthority { get; set; }
+	[XmlElement(ElementName = "ProprietaryIdentifierAuthority")]
+	public string ProprietaryIdentifierAuthority { get; set; }
 
-    [XmlElement(ElementName = "ProprietaryLocationIdentifier")]
-    public string ProprietaryLocationIdentifier { get; set; }
+	[XmlElement(ElementName = "ProprietaryLocationIdentifier")]
+	public string ProprietaryLocationIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "PhysicalLocation")]
@@ -332,7 +332,7 @@ public class PhysicalLocation
     }
 
     [XmlElement(ElementName = "PartnerLocationIdentification")]
-    public List<PartnerLocationIdentification> PartnerLocationIdentification { get; set; }
+	public List<PartnerLocationIdentification> PartnerLocationIdentification { get; set; }
 }
 
 [XmlRoot(ElementName = "shipFrom")]
@@ -344,7 +344,7 @@ public class ShipFrom
     }
 
     [XmlElement(ElementName = "PartnerDescription")]
-    public PartnerDescription PartnerDescription { get; set; }
+	public PartnerDescription PartnerDescription { get; set; }
 }
 
 [XmlRoot(ElementName = "shipTo")]
@@ -356,7 +356,7 @@ public class ShipTo
     }
 
     [XmlElement(ElementName = "PartnerDescription")]
-    public PartnerDescription PartnerDescription { get; set; }
+	public PartnerDescription PartnerDescription { get; set; }
 }
 
 [XmlRoot(ElementName = "ShipmentInformation")]
@@ -372,19 +372,19 @@ public class ShipmentInformation
     }
 
     [XmlElement(ElementName = "DateInformation")]
-    public DateInformation DateInformation { get; set; }
+	public DateInformation DateInformation { get; set; }
 
-    [XmlElement(ElementName = "isDutyPaidByShipper")]
-    public IsDutyPaidByShipper IsDutyPaidByShipper { get; set; }
+	[XmlElement(ElementName = "isDutyPaidByShipper")]
+	public IsDutyPaidByShipper IsDutyPaidByShipper { get; set; }
 
-    [XmlElement(ElementName = "RoutingInformation")]
-    public RoutingInformation RoutingInformation { get; set; }
+	[XmlElement(ElementName = "RoutingInformation")]
+	public RoutingInformation RoutingInformation { get; set; }
 
-    [XmlElement(ElementName = "shipFrom")]
-    public ShipFrom ShipFrom { get; set; }
+	[XmlElement(ElementName = "shipFrom")]
+	public ShipFrom ShipFrom { get; set; }
 
-    [XmlElement(ElementName = "shipTo")]
-    public ShipTo ShipTo { get; set; }
+	[XmlElement(ElementName = "shipTo")]
+	public ShipTo ShipTo { get; set; }
 }
 
 [XmlRoot(ElementName = "isContainsHazardousMaterial")]
@@ -396,7 +396,7 @@ public class IsContainsHazardousMaterial
     }
 
     [XmlElement(ElementName = "AffirmationIndicator")]
-    public string AffirmationIndicator { get; set; }
+	public string AffirmationIndicator { get; set; }
 }
 
 [XmlRoot(ElementName = "PartnerProductIdentification")]
@@ -409,10 +409,10 @@ public class PartnerProductIdentification
     }
 
     [XmlElement(ElementName = "GlobalPartnerClassificationCode")]
-    public string GlobalPartnerClassificationCode { get; set; }
+	public string GlobalPartnerClassificationCode { get; set; }
 
-    [XmlElement(ElementName = "ProprietaryProductIdentifier")]
-    public string ProprietaryProductIdentifier { get; set; }
+	[XmlElement(ElementName = "ProprietaryProductIdentifier")]
+	public string ProprietaryProductIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "ProductIdentification")]
@@ -424,15 +424,15 @@ public class ProductIdentification
     }
 
     [XmlElement(ElementName = "PartnerProductIdentification")]
-    public PartnerProductIdentification PartnerProductIdentification { get; set; }
+	public PartnerProductIdentification PartnerProductIdentification { get; set; }
 }
 
 [XmlRoot(ElementName = "requestedQuantity")]
 public class RequestedQuantity
 {
 
-    [XmlElement(ElementName = "ProductQuantity")]
-    public double ProductQuantity { get; set; }
+	[XmlElement(ElementName = "ProductQuantity")]
+	public double ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "QuantityInformation")]
@@ -444,7 +444,7 @@ public class QuantityInformation
     }
 
     [XmlElement(ElementName = "requestedQuantity")]
-    public RequestedQuantity RequestedQuantity { get; set; }
+	public RequestedQuantity RequestedQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "requestedLot")]
@@ -456,15 +456,15 @@ public class RequestedLot
     }
 
     [XmlElement(ElementName = "ProprietaryLotIdentifier")]
-    public string ProprietaryLotIdentifier { get; set; }
+	public string ProprietaryLotIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "requestedLotQuantity")]
 public class RequestedLotQuantity
 {
 
-    [XmlElement(ElementName = "ProductQuantity")]
-    public double ProductQuantity { get; set; }
+	[XmlElement(ElementName = "ProductQuantity")]
+	public double ProductQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "LotReference")]
@@ -477,18 +477,18 @@ public class LotReference
     }
 
     [XmlElement(ElementName = "requestedLot")]
-    public RequestedLot RequestedLot { get; set; }
+	public RequestedLot RequestedLot { get; set; }
 
-    [XmlElement(ElementName = "requestedLotQuantity")]
-    public RequestedLotQuantity RequestedLotQuantity { get; set; }
+	[XmlElement(ElementName = "requestedLotQuantity")]
+	public RequestedLotQuantity RequestedLotQuantity { get; set; }
 }
 
 [XmlRoot(ElementName = "subLineNumber")]
 public class SubLineNumber
 {
 
-    [XmlElement(ElementName = "LineNumber")]
-    public int LineNumber { get; set; }
+	[XmlElement(ElementName = "LineNumber")]
+	public int LineNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "RequestingOrderLineItemReference")]
@@ -501,10 +501,10 @@ public class RequestingOrderLineItemReference
     }
 
     [XmlElement(ElementName = "DocumentReference")]
-    public DocumentReference DocumentReference { get; set; }
+	public DocumentReference DocumentReference { get; set; }
 
-    [XmlElement(ElementName = "subLineNumber")]
-    public SubLineNumber SubLineNumber { get; set; }
+	[XmlElement(ElementName = "subLineNumber")]
+	public SubLineNumber SubLineNumber { get; set; }
 }
 
 [XmlRoot(ElementName = "ShippingContainerItem")]
@@ -518,13 +518,13 @@ public class ShippingContainerItem
     }
 
     [XmlElement(ElementName = "LotReference")]
-    public LotReference LotReference { get; set; }
+	public LotReference LotReference { get; set; }
 
-    [XmlElement(ElementName = "QuantityInformation")]
-    public QuantityInformation QuantityInformation { get; set; }
+	[XmlElement(ElementName = "QuantityInformation")]
+	public QuantityInformation QuantityInformation { get; set; }
 
-    [XmlElement(ElementName = "RequestingOrderLineItemReference")]
-    public RequestingOrderLineItemReference RequestingOrderLineItemReference { get; set; }
+	[XmlElement(ElementName = "RequestingOrderLineItemReference")]
+	public RequestingOrderLineItemReference RequestingOrderLineItemReference { get; set; }
 }
 
 [XmlRoot(ElementName = "ShippingContainer")]
@@ -536,7 +536,7 @@ public class ShippingContainer
     }
 
     [XmlElement(ElementName = "ShippingContainerItem")]
-    public List<ShippingContainerItem> ShippingContainerItem { get; set; }
+	public List<ShippingContainerItem> ShippingContainerItem { get; set; }
 }
 
 [XmlRoot(ElementName = "ShipmentLineItem")]
@@ -552,22 +552,22 @@ public class ShipmentLineItem
     }
 
     [XmlElement(ElementName = "GlobalProductUnitOfMeasureCode")]
-    public string GlobalProductUnitOfMeasureCode { get; set; }
+	public string GlobalProductUnitOfMeasureCode { get; set; }
 
-    [XmlElement(ElementName = "isContainsHazardousMaterial")]
-    public IsContainsHazardousMaterial IsContainsHazardousMaterial { get; set; }
+	[XmlElement(ElementName = "isContainsHazardousMaterial")]
+	public IsContainsHazardousMaterial IsContainsHazardousMaterial { get; set; }
 
-    [XmlElement(ElementName = "LineNumber")]
-    public int LineNumber { get; set; }
+	[XmlElement(ElementName = "LineNumber")]
+	public int LineNumber { get; set; }
 
-    [XmlElement(ElementName = "ProductIdentification")]
-    public ProductIdentification ProductIdentification { get; set; }
+	[XmlElement(ElementName = "ProductIdentification")]
+	public ProductIdentification ProductIdentification { get; set; }
 
-    [XmlElement(ElementName = "QuantityInformation")]
-    public QuantityInformation QuantityInformation { get; set; }
+	[XmlElement(ElementName = "QuantityInformation")]
+	public QuantityInformation QuantityInformation { get; set; }
 
-    [XmlElement(ElementName = "ShippingContainer")]
-    public ShippingContainer ShippingContainer { get; set; }
+	[XmlElement(ElementName = "ShippingContainer")]
+	public ShippingContainer ShippingContainer { get; set; }
 }
 
 [XmlRoot(ElementName = "ShippingOrder")]
@@ -582,16 +582,16 @@ public class ShippingOrder
     }
 
     [XmlElement(ElementName = "OrderInformation")]
-    public OrderInformation OrderInformation { get; set; }
+	public OrderInformation OrderInformation { get; set; }
 
-    [XmlElement(ElementName = "RequestingOrderInformation")]
-    public RequestingOrderInformation RequestingOrderInformation { get; set; }
+	[XmlElement(ElementName = "RequestingOrderInformation")]
+	public RequestingOrderInformation RequestingOrderInformation { get; set; }
 
-    [XmlElement(ElementName = "ShipmentInformation")]
-    public ShipmentInformation ShipmentInformation { get; set; }
+	[XmlElement(ElementName = "ShipmentInformation")]
+	public ShipmentInformation ShipmentInformation { get; set; }
 
-    [XmlElement(ElementName = "ShipmentLineItem")]
-    public List<ShipmentLineItem> ShipmentLineItem { get; set; }
+	[XmlElement(ElementName = "ShipmentLineItem")]
+	public List<ShipmentLineItem> ShipmentLineItem { get; set; }
 }
 
 [XmlRoot(ElementName = "thisDocumentGenerationDateTime")]
@@ -603,7 +603,7 @@ public class ThisDocumentGenerationDateTime
     }
 
     [XmlElement(ElementName = "DateTimeStamp")]
-    public string DateTimeStamp { get; set; }
+	public string DateTimeStamp { get; set; }
 }
 
 [XmlRoot(ElementName = "thisDocumentIdentifier")]
@@ -615,7 +615,7 @@ public class ThisDocumentIdentifier
     }
 
     [XmlElement(ElementName = "ProprietaryDocumentIdentifier")]
-    public string ProprietaryDocumentIdentifier { get; set; }
+	public string ProprietaryDocumentIdentifier { get; set; }
 }
 
 [XmlRoot(ElementName = "toRole")]
@@ -627,6 +627,6 @@ public class ToRole
     }
 
     [XmlElement(ElementName = "PartnerRoleDescription")]
-    public PartnerRoleDescription PartnerRoleDescription { get; set; }
+	public PartnerRoleDescription PartnerRoleDescription { get; set; }
 }
 

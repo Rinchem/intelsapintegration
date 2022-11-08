@@ -95,7 +95,10 @@ internal static class Pip4C1PayloadBuilder
                         },
                         GlobalPartnerClassificationCode =
                             Configuration.FromGlobalPartnerClassificationCode,
-                        PhysicalLocation = null
+                        PhysicalLocation = new PhysicalLocation
+                        {
+                            PartnerLocationIdentification = null
+                        }
                     }
                 },
                 InventoryProductQuantity =

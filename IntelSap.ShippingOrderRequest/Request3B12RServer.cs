@@ -75,14 +75,17 @@ public class Request3B12RServer
     }
 
     /// <summary>
-    /// Store Reservation # from 3B12R in SQLite DB based on associated Order #.
+    ///     Store Reservation # from 3B12R in SQLite DB based on associated Order #.
     /// </summary>
     /// <param name="pipReceived"></param>
-    private void StoreReservationId(_3B12R.Models.ShippingOrderRequest pipReceived)
+    public void StoreReservationId(_3B12R.Models.ShippingOrderRequest pipReceived)
     {
-        var reservationId = pipReceived.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier;
-        var orderNumber = pipReceived.ThisDocumentIdentifier.ProprietaryDocumentIdentifier;
-        Log.Information($"Storing ReservationId {reservationId} for OrderNumber {orderNumber}");
-        _reservationIdDb.StoreReservationId(orderNumber, reservationId);
+        var intelReservationId = pipReceived.ShippingOrder.OrderInformation.OrderNumber.ProprietaryDocumentIdentifier;
+        var clientOnlyReservationValue = pipReceived.ShippingOrder.ShipmentInformation.ShipTo.PartnerDescription
+            .BusinessDescription.BusinessName.FreeFormText;
+        var clientOnlyReservationId = int.Parse(clientOnlyReservationValue.Replace("QS", ""));
+
+        Log.Information($"Storing ReservationId {intelReservationId} for OrderNumber {clientOnlyReservationValue}");
+        _reservationIdDb.StoreReservationId(clientOnlyReservationId, intelReservationId);
     }
 }
