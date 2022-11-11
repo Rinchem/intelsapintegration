@@ -34,15 +34,19 @@ public class OutboundPipService<TDb, TSender>
         _activityBoard = activityBoard;
     }
 
+    // TODO - Removed service content override material.
     public string ProcessPayload(bool serviceContentOverride, string pathToOverridenFile)
     {
         _activityBoard.LogLaunchStatus("Server beginning to process request.");
         Log.Information($"Starting process for {_pipName}.");
         try
         {
+            // TODO - Think naming little too generic here as well, wmsSnapshot would give a little more context.
             var snapshot = _dataAccessor.FetchData();
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
 
+
+            // TODO - Swear I removed this, Please remove this IF Statement along with associated override func.
             // TODO Temp injection for Connection Testing 
             if (serviceContentOverride)
             {
@@ -54,10 +58,12 @@ public class OutboundPipService<TDb, TSender>
             Log.Debug(payload.Serialize());
 
             _sender.Send(payload);
+            // TODO - See comments in ActivityBoard Class.
             _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");
             return payload;
         }
+        // TODO - Not sure what the 'm' char represents but think it should be written out for clarity.
         catch (ChemStarTechnicalException e)
         {
             return ProcessException(e, e.Message,

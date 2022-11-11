@@ -14,9 +14,9 @@ try
     Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
     Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
     var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(emailController);
-    inventoryReconciliationService.ProcessPayload(
-        Configuration.ServiceContentOverride,
-        Configuration.PathToOverrideFile);
+    // TODO - Sorry I swear I had done this to your PIP project. But you can remove these 2 arguments and all
+    // functionality related to ServiceContent override. (Removed here, from AppSettings, and from Configuration.cs. 
+    inventoryReconciliationService.ProcessPayload(Configuration.ServiceContentOverride,Configuration.PathToOverrideFile);
 }
 catch (ChemStarTechnicalException e)
 {
@@ -31,6 +31,15 @@ catch (Exception e)
     emailController.TrySendExceptionEmail(e, message);
 }
 
+/* TODO - Mostly just semantics but the results this method returns and actual
+ * name of method are slightly misleading. If TrySetupLogger fails, then it actually returns true.
+ * Since the 'Try' is just a supporting part of the method name, it becomes more apparent when you read
+ * If (SetupLogger) return; 
+ * Which seems little confusing to exit when you have just setup the logger.
+ * 
+ * I would swap the return values and rewrite the var so it makes little more sense.(i.e. isLoggerSetup),
+ * or since this is the only time the var is used maybe just do away with the variable all together and rename method?
+*/ 
 static bool TrySetupLogger()
 {
     try
