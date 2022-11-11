@@ -5,7 +5,7 @@ internal class Configuration
     public static IConfigurationRoot Root = Initialize();
 
     public static readonly string? Environment =
-        System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+        System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
     // Logging
     public static readonly string? LogsFilePath = Root["Configuration:LogsFilePath"];
@@ -13,6 +13,10 @@ internal class Configuration
 
     // Email
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
+
+    public static readonly List<string> WarehouseEmailAddresses =
+        Root["WarehouseEmailAddresses"]?.Split(',').ToList()
+        ?? throw new Exception("List of warehouse codes is null in Configuration file.");
 
     // Database
     public static readonly string WmsConnectionString =
@@ -38,7 +42,7 @@ internal class Configuration
 
     private static IConfigurationRoot Initialize()
     {
-        var devEnvironment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+        var devEnvironment = System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
         Root = new ConfigurationBuilder()
             .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)

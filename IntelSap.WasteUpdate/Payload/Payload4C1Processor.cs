@@ -28,13 +28,17 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
     public bool ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
+
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
+
         var updateSuccessful = _wasteService.UpdateWaste(
             requestedInventory.Select(i => i.wmsItems).ToList());
+
         var (statusEmailSent, quantityEmailSent) = SendWasteUpdateEmails(
             updateSuccessful,
             requestedInventory.Select(i => i.wmsItems),
             requestedInventory.Select(i => i.original));
+
         return updateSuccessful && statusEmailSent && !quantityEmailSent;
     }
 
@@ -57,9 +61,9 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         IEnumerable<List<WmsInventoryV1>> wasteUpdated
     )
     {
-        // TODO: TrySendWarehouseUpdateEmail (IntegrationUtilities)
-        // Email Rinchem warehouse operations notifying of necessary scrap
-        return false; //_emailer.TrySendWarehouseUpdateEmail(updateSuccessful, wasteUpdated);
+        const string message = ""; // TODO: Build warehouse email message
+        _emailer.TrySendInventoryUpdateEmail(message, Configuration.WarehouseEmailAddresses);
+        return false;
     }
 
     private bool TrySendMismatchedQuantityEmail

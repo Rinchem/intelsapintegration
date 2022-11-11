@@ -12,12 +12,13 @@ public class DispositionRequestBuilder
         {
             if (items is null) throw new ChemStarTechnicalException("The WMS inventory was null.");
 
-            return items.Select(inventory => new DispositionItem()
+            return items.Select(inventory => new DispositionItem
             {
                 InventoryId = inventory.Id,
                 WarehouseCode = inventory.WarehouseCode,
                 PartNumber = inventory.EndUserPartNumber,
                 LotNumber = inventory.Lot,
+                ExistingHoldCode = inventory.HoldCode,
                 HoldCode = "WST"
             });
         });

@@ -28,6 +28,7 @@ public class WasteService
         int? InventoryId,
         string? Lot,
         string? ProductNumber,
+        string? ExistingHoldCode,
         string? NewHoldCode
     );
 
@@ -65,6 +66,7 @@ public class WasteService
             recordItem.InventoryId,
             recordItem.LotNumber,
             recordItem.PartNumber,
+            recordItem.ExistingHoldCode,
             recordItem.HoldCode
         ));
 }
