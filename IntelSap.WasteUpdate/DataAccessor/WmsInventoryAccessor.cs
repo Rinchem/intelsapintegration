@@ -15,6 +15,7 @@ public class WmsInventoryAccessor
 
     public record OriginalData
     (
+        string Warehouse,
         string Lot,
         string ProductId,
         (decimal RequestQuantity, decimal WmsQuantity) Quantities
@@ -34,11 +35,13 @@ public class WmsInventoryAccessor
                     var wmsItems = (
                             from inventory in WmsDbContext.WmsInventory
                             where inventory.OwnerCode == "INTEL"
+                            where inventory.WarehouseCode == item.Warehouse
                             where inventory.Lot == item.ProprietaryLotId
                             where inventory.EndUserPartNumber == item.ProprietaryProductId
                             select inventory)
                         .ToList();
                     var original = new OriginalData(
+                        item.Warehouse,
                         item.ProprietaryLotId,
                         item.ProprietaryProductId,
                         (item.ProductQuantity, wmsItems.Sum(i => i.Quantity)));
@@ -64,9 +67,10 @@ public class WmsInventoryAccessor
         var empties = itemsToWaste.Filter(item => item.wmsItems.IsNullOrEmpty()).ToList();
         if (!empties.Any()) return true;
 
-        var lotsAndPartNumbers = empties.Aggregate("", (message, empty) =>
-            (string) message.Concat($" {empty.original.Lot}/{empty.original.ProductId}"));
-        throw new ChemStarDataException(
-            $"No matching inventory data in WMS (Lot/ProductId):{lotsAndPartNumbers}.");
+        var unmatchedInventoryMessage =
+            "No matching inventory data in WMS (Lot / ProductId):" +
+            empties.Aggregate("", (message, empty) =>
+                message + $"\n{empty.original.Lot} / {empty.original.ProductId}");
+        throw new ChemStarDataException(unmatchedInventoryMessage);
     }
 }

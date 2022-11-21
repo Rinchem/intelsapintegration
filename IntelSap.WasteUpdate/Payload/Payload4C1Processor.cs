@@ -1,4 +1,5 @@
-﻿using ChemStarEmailHelper;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarEmailHelper;
 using ChemStarWmsDataHelper.Models;
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
@@ -33,40 +34,46 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         var updateSuccessful = _wasteService.UpdateWaste(
             requestedInventory.Select(i => i.wmsItems).ToList());
+        if (!updateSuccessful)
+            throw new ChemStarTechnicalException("Waste update request unsuccessful.");
 
-        var (statusEmailSent, quantityEmailSent) = SendWasteUpdateEmails(
-            updateSuccessful,
-            requestedInventory.Select(i => i.wmsItems),
+        var statusEmailSent = SendStatusUpdateEmail(
+            requestedInventory.Select(i => i.wmsItems));
+        var quantityEmailSent = SendMismatchedQuantityEmail(
             requestedInventory.Select(i => i.original));
 
-        return updateSuccessful && statusEmailSent && !quantityEmailSent;
+        if (!statusEmailSent)
+        {
+            throw new ChemStarDataException(
+                "Failed to send warehouse email update for inventory changes " +
+                "(Warehouse / Lot / ProductId):" +
+                requestedInventory.Aggregate("", (message, item) =>
+                    message +
+                    $"\n{item.original.Warehouse} " +
+                    $"/ {item.original.Lot} " +
+                    $"/ {item.original.ProductId}"));
+        }
+
+        return !quantityEmailSent;
     }
 
-    private (bool statusEmailSent, bool quantityEmailSent) SendWasteUpdateEmails
+    private bool SendStatusUpdateEmail
     (
-        bool updateSuccessful,
-        IEnumerable<List<WmsInventoryV1>> wasteUpdated,
-        IEnumerable<WmsInventoryAccessor.OriginalData> originals
-    )
-    {
-        if (!updateSuccessful) return (false, false);
-        var statusEmailSent = TrySendStatusUpdateEmail(updateSuccessful, wasteUpdated);
-        var quantityEmailSent = TrySendMismatchedQuantityEmail(originals);
-        return (statusEmailSent, quantityEmailSent);
-    }
-
-    private bool TrySendStatusUpdateEmail
-    (
-        bool updateSuccessful,
         IEnumerable<List<WmsInventoryV1>> wasteUpdated
     )
     {
-        const string message = ""; // TODO: Build warehouse email message
-        _emailer.TrySendInventoryUpdateEmail(message, Configuration.WarehouseEmailAddresses);
-        return false;
+        var message =
+            "The following inventory has been identified as waste by the end user:" +
+            wasteUpdated.Aggregate("", (message, item) =>
+                message +
+                $"\nWarehouse: {item.First().WarehouseCode}" +
+                $"/ SKU: {item.First().Sku} " +
+                $"/ Lot: {item.First().Lot} " +
+                $"/ Quantity: {item.Sum(i => i.Quantity)} {item.First().UnitOfMeasure}");
+        return _emailer.TrySendInventoryUpdateEmail(message, Configuration.WarehouseEmailAddresses);
     }
 
-    private bool TrySendMismatchedQuantityEmail
+    private bool SendMismatchedQuantityEmail
     (
         IEnumerable<WmsInventoryAccessor.OriginalData> originals
     )
@@ -76,12 +83,13 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
             .ToList();
         if (!mismatchedQuantityItems.Any()) return false;
 
-        var mismatchedQuantityMessage = mismatchedQuantityItems.Select(i =>
-            $"\n{i.Lot}/{i.ProductId}: {i.Quantities.RequestQuantity} | {i.Quantities.WmsQuantity}");
-
-        return _emailer.TrySendDataSupportEmail(
-            "The requested quantity for the following items did not match our data.\n" +
-            "[Lot/ProductId]: Requested Quantity | Actual Quantity" +
-            mismatchedQuantityMessage);
+        var message =
+            "The requested quantity for the following items did not match our data:\n" +
+            "([Lot / ProductId]: Requested Quantity | Actual Quantity)" +
+            mismatchedQuantityItems.Aggregate("", (message, item) =>
+                message +
+                $"\n[{item.Lot} / {item.ProductId}]: " +
+                $"{item.Quantities.RequestQuantity} | {item.Quantities.WmsQuantity}");
+        return _emailer.TrySendDataSupportEmail(message);
     }
 }

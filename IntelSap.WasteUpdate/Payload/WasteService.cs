@@ -3,7 +3,6 @@ using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper;
 using ChemStarCoreApiHelper.Disposition.Payloads.v1;
 using ChemStarWmsDataHelper.Models;
-using IntelSap.WasteUpdate.Disposition;
 
 namespace IntelSap.WasteUpdate.Payload;
 

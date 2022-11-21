@@ -59,6 +59,7 @@ public class BadTestData : IEnumerable<object[]>
         yield return new object[] {WasteUpdateTestData.EmptyFieldPayload};
         yield return new object[] {WasteUpdateTestData.UnexpectedXmlPayload};
         yield return new object[] {WasteUpdateTestData.EmptyPayload};
+        yield return new object[] {WasteUpdateTestData.UnaccountedForWarehousePayload};
     }
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -67,33 +68,45 @@ public class BadTestData : IEnumerable<object[]>
 public class WasteUpdateTestData
 {
     private static readonly WasteUpdatePayload.WasteUpdateDatum GoodDatumA = new(
+        "OR12",
         "UWC088888",
         "6000.000",
         "M12046-002"
     );
 
     private static readonly WasteUpdatePayload.WasteUpdateDatum GoodDatumB = new(
+        "NM03",
         "LEET1337",
         "9001.000",
         "JB007-MI6"
     );
 
     private static readonly WasteUpdatePayload.WasteUpdateDatum NonNumericQuantityDatum = new(
+        "OR12",
         "UWC088888",
         "QWERTY",
         "M12046-002"
     );
 
     private static readonly WasteUpdatePayload.WasteUpdateDatum EmptyFieldDatum = new(
+        "NM03",
         "UWC088888",
         "12345.678",
         ""
     );
 
     private static readonly WasteUpdatePayload.WasteUpdateDatum UnexpectedXmlDatum = new(
+        "NM03",
         "<UnexpectedField>\r\nSomeData\r\n</UnexpectedField>\r\n",
         "12345.678",
         ""
+    );
+
+    private static readonly WasteUpdatePayload.WasteUpdateDatum UnaccountedForWarehouseDatum = new(
+        "Giraffe",
+        "LEET1337",
+        "9001.000",
+        "JB007-MI6"
     );
 
     public static readonly WasteUpdatePayload SingletonPayload = new(
@@ -103,7 +116,7 @@ public class WasteUpdateTestData
         new List<WasteUpdatePayload.WasteUpdateDatum> {GoodDatumA, GoodDatumB});
 
     public static readonly WasteUpdatePayload EmptyPayload = new(
-        new List<WasteUpdatePayload.WasteUpdateDatum> { });
+        new List<WasteUpdatePayload.WasteUpdateDatum>());
 
     public static readonly WasteUpdatePayload NonNumericQuantityPayload = new(
         new List<WasteUpdatePayload.WasteUpdateDatum> {GoodDatumA, NonNumericQuantityDatum});
@@ -113,4 +126,7 @@ public class WasteUpdateTestData
 
     public static readonly WasteUpdatePayload UnexpectedXmlPayload = new(
         new List<WasteUpdatePayload.WasteUpdateDatum> {GoodDatumA, UnexpectedXmlDatum});
+
+    public static readonly WasteUpdatePayload UnaccountedForWarehousePayload = new(
+        new List<WasteUpdatePayload.WasteUpdateDatum> {UnaccountedForWarehouseDatum});
 }

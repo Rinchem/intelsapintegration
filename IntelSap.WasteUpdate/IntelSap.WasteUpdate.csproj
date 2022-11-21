@@ -48,10 +48,10 @@
       <HintPath>..\..\IntegrationUtilities\EmailHelper\bin\Debug\net6.0\ChemStarEmailHelper.dll</HintPath>
     </Reference>
     <Reference Include="ChemStarFileHelper">
-      <HintPath>..\..\IntegrationUtilities\FileHelper\bin\Debug\net6.0\ChemStarFileHelper.dll</HintPath>
+      <HintPath>..\..\IntegrationUtilities\FileManager\bin\Debug\net6.0\ChemStarFileHelper.dll</HintPath>
     </Reference>
     <Reference Include="ChemStarServiceTemplates">
-      <HintPath>..\..\IntegrationUtilities\StarServiceTemplates\bin\Debug\net6.0\ChemStarServiceTemplates.dll</HintPath>
+      <HintPath>..\..\IntegrationUtilities\ServiceTemplates\bin\Debug\net6.0\ChemStarServiceTemplates.dll</HintPath>
     </Reference>
   </ItemGroup>
 

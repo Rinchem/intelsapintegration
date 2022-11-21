@@ -26,4 +26,10 @@
     <ProjectReference Include="..\IntelSap.WasteUpdate\IntelSap.WasteUpdate.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="ChemStarCommon">
+      <HintPath>..\..\IntegrationUtilities\Common\bin\Debug\net6.0\ChemStarCommon.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>

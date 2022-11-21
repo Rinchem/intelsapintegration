@@ -11,6 +11,10 @@ internal class Configuration
     public static readonly string? LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string? DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
 
+    // Aliases
+    public static readonly IConfigurationSection WarehouseAliases =
+        Root.GetSection("Aliases:Warehouse");
+
     // Email
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
 

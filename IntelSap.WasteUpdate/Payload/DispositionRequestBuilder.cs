@@ -2,7 +2,7 @@
 using ChemStarCoreApiHelper.Disposition.Payloads.v1;
 using ChemStarWmsDataHelper.Models;
 
-namespace IntelSap.WasteUpdate.Disposition;
+namespace IntelSap.WasteUpdate.Payload;
 
 public class DispositionRequestBuilder
 {
