@@ -1,5 +1,4 @@
-﻿using System.Text;
-using ChemStarCommon.Exceptions;
+﻿using ChemStarCommon.Exceptions;
 using ChemStarCommon.ExtensionMethods;
 using ChemStarEmailHelper;
 using IntelSap.Common.Outbound.Sender;
@@ -34,55 +33,42 @@ public class OutboundPipService<TDb, TSender>
         _activityBoard = activityBoard;
     }
 
-    // TODO - Removed service content override material.
-    public string ProcessPayload(bool serviceContentOverride, string pathToOverridenFile)
+    public string ProcessPayload()
     {
         _activityBoard.LogLaunchStatus("Server beginning to process request.");
         Log.Information($"Starting process for {_pipName}.");
         try
         {
-            // TODO - Think naming little too generic here as well, wmsSnapshot would give a little more context.
             var snapshot = _dataAccessor.FetchData();
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
-
-
-            // TODO - Swear I removed this, Please remove this IF Statement along with associated override func.
-            // TODO Temp injection for Connection Testing 
-            if (serviceContentOverride)
-            {
-                Log.Debug("Overriding Service Content.");
-                payload = File.ReadAllText(pathToOverridenFile, Encoding.UTF8);
-            }
 
             Log.Debug("Sending payload");
             Log.Debug(payload.Serialize());
 
             _sender.Send(payload);
-            // TODO - See comments in ActivityBoard Class.
             _activityBoard.LogPayloadSent(payload);
             _activityBoard.LogCompletedStatus("Server completed processing request.");
             return payload;
         }
-        // TODO - Not sure what the 'm' char represents but think it should be written out for clarity.
         catch (ChemStarTechnicalException e)
         {
             return ProcessException(e, e.Message,
-                m => _emailController.TrySendTechnicalSupportEmail(m));
+                message => _emailController.TrySendTechnicalSupportEmail(message));
         }
         catch (ChemStarDataException e)
         {
             return ProcessException(e, e.Message,
-                m => _emailController.TrySendDataSupportEmail(m));
+                message => _emailController.TrySendDataSupportEmail(message));
         }
         catch (ChemStarException e)
         {
             return ProcessException(e, e.Message,
-                m => _emailController.TrySendExceptionEmail(e, m));
+                message => _emailController.TrySendExceptionEmail(e, message));
         }
         catch (Exception e)
         {
             return ProcessException(e, "Unhandled exception encountered.",
-                m => _emailController.TrySendExceptionEmail(e, m));
+                message => _emailController.TrySendExceptionEmail(e, message));
         }
     }
 

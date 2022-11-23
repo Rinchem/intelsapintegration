@@ -34,12 +34,15 @@ internal class Configuration
         new(Root.GetSection("Aliases:ProductAliases"), section => new ProductAliasOptions
         {
             StorageLocation = section["StorageLocation"]
-                              ?? throw new ChemStarTechnicalException("StorageLocation is null in configuration."),
+                              ?? throw new ChemStarTechnicalException(
+                                  "StorageLocation is null in configuration."),
             IntelUom = section["IntelUom"]
-                       ?? throw new ChemStarTechnicalException("IntelUom is null in configuration."),
+                       ?? throw new ChemStarTechnicalException(
+                           "IntelUom is null in configuration."),
             IntelUomConversionFactor = int.Parse(
                 section["IntelUomConversionFactor"]
-                ?? throw new ChemStarTechnicalException("IntelUomConversionFactor is null in configuration.")
+                ?? throw new ChemStarTechnicalException(
+                    "IntelUomConversionFactor is null in configuration.")
             )
         });
 
@@ -104,14 +107,6 @@ internal class Configuration
     public static readonly string? IntelDuns = Root["Pip4C1:IntelDuns"];
     public static readonly string? IntelEmailAddress = Root["Pip4C1:IntelEmailAddress"];
     public static readonly string? IntelTelephoneNumber = Root["Pip4C1:IntelTelephoneNumber"];
-
-    // Test Env
-    public static readonly bool ServiceContentOverride =
-        Convert.ToBoolean(Root["TestEnvSettings:ServiceContentOverride"]);
-
-    public static readonly string PathToOverrideFile =
-        Root["TestEnvSettings:PathToOverrideFile"]
-        ?? throw new Exception("PathToOverrideFile is null in Configuration.");
 
     private static IConfigurationRoot Initialize()
     {

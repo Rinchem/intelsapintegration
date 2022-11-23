@@ -21,16 +21,6 @@ public class ActivityBoard
         ActivityBoardController.UpsertActionEntry(
             new ActionStatus("Request", "Received", "", payload));
 
-    /* TODO - Suggestion - Was kind of going back and fourth on these methods. It does look
-     * nice having the shorthand to not call dbController.CreateProgr....etc, but it
-     * also feels a little bit like double work going on here. i.e. We have a LogLaunchStatus
-     * method which calls another method called LogStatusMessage, whos only purpose is to call
-     * another method that logs into the DB. Feels a bit redundant to me vs. only having 
-     * the individual method type call the CreateProgStatus, or by just having LogStatusMessage
-     * and eliminating the 3 type specific and just writing in the message type.
-     * 
-     * Might just be personal pref though, so feel free to leave as-is.
-     */
     public void LogLaunchStatus(string message) => LogStatusMessage("Launching", message);
 
     public void LogFailedStatus(string message) => LogStatusMessage("Failed", message);
