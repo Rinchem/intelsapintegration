@@ -49,6 +49,11 @@ internal class InventoryEntity
         string EndUserPartNumber
     );
 
+    /// <summary>
+    /// Creates <c>InventoryEntities</c> transposed from the given WMS data.
+    /// </summary>
+    /// <param name="wmsInventory">data from a snapshot of inventory data from the WMS.</param>
+    /// <returns>A group of <c>InventoryEntity</c> objects from the <c>wmsInventory</c>.</returns>
     public static IEnumerable<InventoryEntity> Create(IEnumerable<WmsInventoryV1> wmsInventory)
     {
         Log.Debug("Mapping inventory data from WMS Inventory snapshot.");

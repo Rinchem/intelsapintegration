@@ -6,27 +6,39 @@ namespace IntelSap.Common.Inbound;
 public class InboundPipService<T>
 {
     private readonly InboundPipServiceOptions _pipOptions;
-    private readonly IEmailController _emailController;
+    private readonly IEmailController _emailer;
     private readonly ActivityBoard _activityBoard;
     private readonly IPayloadConverter<T> _payloadConverter;
     private readonly IPayloadProcessor<T> _payloadProcessor;
 
+    /// <param name="pipOptions"></param>
+    /// <param name="emailer">to sends emails.</param>
+    /// <param name="activityBoard">used for logging to a database.</param>
+    /// <param name="payloadConverter">to convert request data to a local data structure.</param>
+    /// <param name="payloadProcessor">to utilize the request data.</param>
     public InboundPipService
     (
         InboundPipServiceOptions pipOptions,
-        IEmailController emailController,
+        IEmailController emailer,
         ActivityBoard activityBoard,
         IPayloadConverter<T> payloadConverter,
         IPayloadProcessor<T> payloadProcessor
     )
     {
         _pipOptions = pipOptions;
-        _emailController = emailController;
+        _emailer = emailer;
         _activityBoard = activityBoard;
         _payloadConverter = payloadConverter;
         _payloadProcessor = payloadProcessor;
     }
 
+    /// <summary>
+    /// Extracts payload data from a received pip and processes the data
+    /// </summary>
+    /// <param name="request">an http request in the form of a pip.</param>
+    /// <returns>
+    /// An error message if the request failed to be processed, otherwise an empty string.
+    /// </returns>
     public string ProcessRequest(IRequest request)
     {
         Log.Information($"Starting process for {_pipOptions.PipName}.");
@@ -45,7 +57,7 @@ public class InboundPipService<T>
             var message = "Failed to process request.";
             Log.Error(e, message);
             _activityBoard.LogFailedStatus(message);
-            _emailController.TrySendExceptionEmail(e, message);
+            _emailer.TrySendExceptionEmail(e, message);
             return e.Message;
         }
     }

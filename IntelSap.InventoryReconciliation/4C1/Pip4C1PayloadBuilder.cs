@@ -11,6 +11,9 @@ internal static class Pip4C1PayloadBuilder
     private record PayloadBuildData(List<InventoryEntity> Inventory,
         Models.InventoryReconciliation Payload);
 
+    /// <param name="inventory">Inventory data to be used in a 4C1 pip.</param>
+    /// <returns>An xml 4C1 payload in object format.</returns>
+    /// <exception cref="ChemStarTechnicalException"></exception>
     public static Models.InventoryReconciliation BuildPayload(this List<InventoryEntity> inventory)
     {
         try
@@ -112,7 +115,7 @@ internal static class Pip4C1PayloadBuilder
                             ProprietarySerialIdentifier = i.ProprietarySerialIdentifier
                         }
                     },
-                    ProductQuantity = (int)i.ProductQuantity
+                    ProductQuantity = (int) i.ProductQuantity
                 },
                 ProductIdentification =
                 {
@@ -121,7 +124,7 @@ internal static class Pip4C1PayloadBuilder
                         GlobalPartnerClassificationCode =
                             Configuration.InventoryGlobalPartnerClassificationCode,
                         ProprietaryProductIdentifier = i.ProprietaryProductIdentifier,
-                        RevisionIdentifier = { FreeFormText = i.RevisionIdentifier }
+                        RevisionIdentifier = {FreeFormText = i.RevisionIdentifier}
                     }
                 }
             }

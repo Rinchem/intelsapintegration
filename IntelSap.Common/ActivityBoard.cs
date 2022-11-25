@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.Common;
 
+/// <summary>
+/// An API to make activity board usage consistent and concise in code.
+/// </summary>
 public class ActivityBoard
 {
     public IDbController ActivityBoardController { get; }
@@ -30,6 +33,12 @@ public class ActivityBoard
     private void LogStatusMessage(string status, string message) =>
         ActivityBoardController.CreateProgramStatusEntry(new ProgramStatus(status, message));
 
+    /// <summary>
+    /// Initializes the connection to the database which will be your activity board.
+    /// </summary>
+    /// <param name="options"></param>
+    /// <returns>An instance of this class for interfacing with the activity board.</returns>
+    /// <exception cref="ChemStarTechnicalException"></exception>
     public static ActivityBoard MigrateActivityBoard(DbContextOptions options)
     {
         try
