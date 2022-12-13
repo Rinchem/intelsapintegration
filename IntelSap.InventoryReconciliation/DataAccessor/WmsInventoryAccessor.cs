@@ -21,6 +21,7 @@ public class WmsInventoryAccessor : IDataAccessor<WmsInventoryV1>
             var inventories = (
                     from inventory in WmsDbContext.WmsInventory
                     where inventory.OwnerCode == "INTEL"
+                    where inventory.HoldCode != "WST"
                     where Configuration.WarehouseList.Contains(inventory.WarehouseCode)
                     where Configuration.SkuList.Contains(inventory.Sku)
                     select inventory)
