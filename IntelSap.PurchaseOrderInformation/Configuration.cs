@@ -45,6 +45,10 @@ internal class Configuration
         throw new Exception("Purchase Order Connection String is null in Configuration.");
 
 
+    public static readonly string ReferenceIdPrefix =
+        Root["Pip3A13:ReferenceIdPrefix"] ??
+        throw new Exception("Purchase Order Connection String is null in Configuration.");
+
     public static readonly AliasTable SupplierAliasTable =
         new(Root.GetSection("Pip3A13:SupplierAliases") ??
             throw new Exception("SupplierAliases is null in Configuration."));
@@ -70,6 +74,7 @@ internal class Configuration
     // Cert handling
     public static readonly string? SigningCertificate = Root["Certificates:SigningCertificate"];
     public static readonly string? PrivateKeyPassword = Root["Certificates:PrivateKeyPassword"];
+
 
     private static IConfigurationRoot Initialize()
     {

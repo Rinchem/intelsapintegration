@@ -26,7 +26,7 @@ public class Pip3A13MovementOrderBuilder
         var movementOrder = new MovementOrderV1
         {
             ReferenceId =
-                $"INTELSAP_{headerInfo.PurchaseOrderNumber}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
+                $"{Configuration.ReferenceIdPrefix}_{headerInfo.PurchaseOrderNumber}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
             ReferenceValues = BuildReferenceValues(headerInfo),
             RequesterUsername = "jdenning@rinchem.com.csportalat", //TODO: change to appsetting
             IsExpedite = false,
@@ -67,7 +67,7 @@ public class Pip3A13MovementOrderBuilder
                 ReferenceId = "" + simplified3A13LineItem.LineNumber,
                 OwnerCode = "INTEL",
                 SupplierCode = simplified3A13LineItem.SupplierCode,
-                LotNumber = null,
+                LotNumber = "*",
                 UnitOfMeasure = simplified3A13LineItem.UnitOfMeasure,
                 ProductNumber =
                     Configuration.SupplierAliasTable.GetAliasValueOrRawValue(simplified3A13LineItem.ProductNumber),
