@@ -15,6 +15,7 @@ internal class Configuration
     // Logging
     public static readonly string? LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string? DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public static readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
 
     // Email
     public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
