@@ -31,7 +31,7 @@ public class ShipmentReceiptInformationResourceBuilder
                 new()
                 {
                     GlobalTrackingReferenceTypeCode = "Packing Slip Number",
-                    ProprietaryShipmentTrackingIdentifier = "NA"
+                    ProprietaryShipmentTrackingIdentifier = SetPackingSlipAndSleep()
                 },
                 new()
                 {
@@ -54,4 +54,10 @@ public class ShipmentReceiptInformationResourceBuilder
             ShipmentReceiptNotificationLineItem =
                 ShipmentReceiptNotificationLineItemBuilder.Build(simple4B2.LineItems, simple4B2.Header.GlobalCountryCode)
         };
+
+    private static string SetPackingSlipAndSleep()
+    {
+        Thread.Sleep(10);
+        return DateTime.Now.ToString("yyyyMMddhhmmssff");
+    }
 }
