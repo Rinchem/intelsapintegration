@@ -3,6 +3,7 @@
 public class WasteUpdatePayload
 {
     public record WasteUpdateDatum(
+        string Warehouse,
         string ProprietaryLotId,
         string ProductQuantity,
         string ProprietaryProductId
@@ -133,7 +134,7 @@ public class WasteUpdatePayload
                 "      <inventoryOwner>\r\n" +
                 "        <BusinessDescription>\r\n" +
                 "          <PartnerBusinessIdentification>\r\n" +
-                "            <ProprietaryBusinessIdentifier>NM03</ProprietaryBusinessIdentifier>\r\n" +
+                $"            <ProprietaryBusinessIdentifier>{w.Warehouse}</ProprietaryBusinessIdentifier>\r\n" +
                 "            <ProprietaryDomainIdentifier>Plant</ProprietaryDomainIdentifier>\r\n" +
                 "            <ProprietaryIdentifierAuthority>Intel</ProprietaryIdentifierAuthority>\r\n" +
                 "          </PartnerBusinessIdentification>\r\n" +

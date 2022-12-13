@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -7,12 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ChemStarCommon" Version="1.2.0" />
-    <PackageReference Include="ChemStarCoreApiHelper" Version="1.2.1" />
-    <PackageReference Include="ChemStarDatabaseHelper" Version="1.2.0" />
-    <PackageReference Include="ChemStarEmailHelper" Version="1.2.0" />
-    <PackageReference Include="ChemStarFileHelper" Version="1.2.0" />
-    <PackageReference Include="ChemStarServiceTemplates" Version="1.2.0" />
     <PackageReference Include="FluentFTP" Version="40.0.0" />
     <PackageReference Include="LanguageExt.Core" Version="4.3.2-beta" />
     <PackageReference Include="MailKit" Version="3.4.1" />
@@ -38,8 +32,26 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="ChemStarCoreApiHelper">
+      <HintPath>..\..\IntegrationUtilities\ChemStarCoreApiHelper\bin\Debug\net6.0\ChemStarCoreApiHelper.dll</HintPath>
+    </Reference>
     <Reference Include="ChemStarWmsDataHelper">
       <HintPath>..\..\IntegrationUtilities\WmsDataHelper\bin\Debug\net6.0\ChemStarWmsDataHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarCommon">
+      <HintPath>..\..\IntegrationUtilities\Common\bin\Debug\net6.0\ChemStarCommon.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarDatabaseHelper">
+      <HintPath>..\..\IntegrationUtilities\DatabaseHelper\bin\Debug\net6.0\ChemStarDatabaseHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarEmailHelper">
+      <HintPath>..\..\IntegrationUtilities\EmailHelper\bin\Debug\net6.0\ChemStarEmailHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarFileHelper">
+      <HintPath>..\..\IntegrationUtilities\FileManager\bin\Debug\net6.0\ChemStarFileHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarServiceTemplates">
+      <HintPath>..\..\IntegrationUtilities\ServiceTemplates\bin\Debug\net6.0\ChemStarServiceTemplates.dll</HintPath>
     </Reference>
   </ItemGroup>
 
@@ -56,6 +68,22 @@
     <None Update="Properties\launchsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Logs\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Development.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Update="appsettings.Test.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

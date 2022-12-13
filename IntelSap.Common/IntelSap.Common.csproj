@@ -7,9 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ChemStarCommon" Version="1.2.0" />
-    <PackageReference Include="ChemStarDatabaseHelper" Version="1.2.0" />
-    <PackageReference Include="ChemStarEmailHelper" Version="1.2.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.9">
       <PrivateAssets>all</PrivateAssets>
@@ -28,6 +25,18 @@
 
   <ItemGroup>
     <Folder Include="ReservationId\Migrations\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ChemStarCommon">
+      <HintPath>..\..\IntegrationUtilities\Common\bin\Debug\net6.0\ChemStarCommon.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarDatabaseHelper">
+      <HintPath>..\..\IntegrationUtilities\DatabaseHelper\bin\Debug\net6.0\ChemStarDatabaseHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="ChemStarEmailHelper">
+      <HintPath>..\..\IntegrationUtilities\EmailHelper\bin\Debug\net6.0\ChemStarEmailHelper.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>
