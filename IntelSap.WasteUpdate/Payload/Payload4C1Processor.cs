@@ -1,6 +1,5 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
-using ChemStarWmsDataHelper.Models;
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Domain;
@@ -26,6 +25,18 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         _emailer = emailer;
     }
 
+    /// <summary>
+    /// Updates the inventory status of the payload items and notifies
+    /// warehouses of this change. If the quantity specified from the requester
+    /// does not match our records, an email is also sent notifying the
+    /// requester of the discrepancy. In this case the inventory will still be
+    /// updated.
+    /// </summary>
+    /// <param name="payload">Inventory items to be marked as waste.</param>
+    /// <returns>
+    /// False if a quantity mismatch email was sent, true otherwise.
+    /// </returns>
+    /// <exception cref="ChemStarTechnicalException"></exception>
     public bool ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
@@ -37,40 +48,9 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         if (!updateSuccessful)
             throw new ChemStarTechnicalException("Waste update request unsuccessful.");
 
-        var statusEmailSent = SendStatusUpdateEmail(
-            requestedInventory.Select(i => i.wmsItems));
-        var quantityEmailSent = SendMismatchedQuantityEmail(
-            requestedInventory.Select(i => i.original));
+        HoldCodeNotification.SendEmail(_emailer, requestedInventory.Select(i => i.wmsItems));
 
-        if (!statusEmailSent)
-        {
-            throw new ChemStarDataException(
-                "Failed to send warehouse email update for inventory changes " +
-                "(Warehouse / Lot / ProductId):" +
-                requestedInventory.Aggregate("", (message, item) =>
-                    message +
-                    $"\n{item.original.Warehouse} " +
-                    $"/ {item.original.Lot} " +
-                    $"/ {item.original.ProductId}"));
-        }
-
-        return !quantityEmailSent;
-    }
-
-    private bool SendStatusUpdateEmail
-    (
-        IEnumerable<List<WmsInventoryV1>> wasteUpdated
-    )
-    {
-        var message =
-            "The following inventory has been identified as waste by the end user:" +
-            wasteUpdated.Aggregate("", (message, item) =>
-                message +
-                $"\nWarehouse: {item.First().WarehouseCode}" +
-                $"/ SKU: {item.First().Sku} " +
-                $"/ Lot: {item.First().Lot} " +
-                $"/ Quantity: {item.Sum(i => i.Quantity)} {item.First().UnitOfMeasure}");
-        return _emailer.TrySendInventoryUpdateEmail(message, Configuration.WarehouseEmailAddresses);
+        return !SendMismatchedQuantityEmail(requestedInventory.Select(i => i.original));
     }
 
     private bool SendMismatchedQuantityEmail

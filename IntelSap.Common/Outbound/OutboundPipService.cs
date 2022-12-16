@@ -6,7 +6,7 @@ using Serilog;
 
 namespace IntelSap.Common.Outbound;
 
-public class OutboundPipService<TDb, TSender>
+public class OutboundPipService<TDb>
 {
     private readonly string _pipName;
     private readonly IDataAccessor<TDb> _dataAccessor;
