@@ -19,6 +19,8 @@ namespace IntelSap.PurchaseOrderConfirmation;
 /// </summary>
 internal class Program
 {
+    private static object? _timer;
+
     private static void Main(string[] args)
     {
         SetUpLogger();
@@ -28,8 +30,33 @@ internal class Program
 
         try
         {
-            using var scope = serviceProvider.CreateScope();
-            scope.ServiceProvider.GetRequiredService<PurchaseOrderConfirmationService>().Start();
+            // Setup timer function to rerun based on timer configurable interval from AppSettings.
+            var isRunning = false;
+            _timer = new Timer(_ =>
+            {
+                if (isRunning)
+                {
+                    Log.Information("Current process hasn't finished skipping this run.");
+                    return;
+                }
+                isRunning = true;
+
+                using var scope = serviceProvider.CreateScope();
+                scope.ServiceProvider.GetRequiredService<PurchaseOrderConfirmationService>().Start();
+
+                isRunning = false;
+            }, null, 0, Configuration.TimerInterval);
+
+            // Keep the integration running.
+            var kill = false;
+            while (!kill)
+            {
+                var input = Console.ReadLine() ?? "";
+                if (input == "fin")
+                {
+                    kill = true;
+                }
+            }
         }
         catch (Exception e)
         {

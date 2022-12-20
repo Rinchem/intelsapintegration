@@ -13,6 +13,7 @@ internal class Configuration
     // General Configuration
     public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
     public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public static readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
 
     public static string PurchaseOrderDatabaseConnectionString =
         Root["Configuration:PurchaseOrderConnectionString"];

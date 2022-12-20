@@ -12,8 +12,8 @@ public class Configuration
 
     // Config
     public readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
-
     public readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
 
     // Email Options
     public readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");

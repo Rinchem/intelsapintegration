@@ -20,6 +20,8 @@ namespace IntelSap.AdvanceShipmentNotification;
 /// </summary>
 internal class Program
 {
+    private static object? _timer;
+
     private static void Main(string[] args)
     {
         var config = new Configuration();
@@ -30,8 +32,33 @@ internal class Program
 
         try
         {
-            using var scope = serviceProvider.CreateScope();
-            scope.ServiceProvider.GetRequiredService<AdvanceShipmentProcessor>().Start();
+            // Setup timer function to rerun based on timer configurable interval from AppSettings.
+            var isRunning = false;
+            _timer = new Timer(_ =>
+            {
+                if (isRunning)
+                {
+                    Log.Information("Current process hasn't finished skipping this run.");
+                    return;
+                }
+                isRunning = true;
+
+                using var scope = serviceProvider.CreateScope();
+                scope.ServiceProvider.GetRequiredService<AdvanceShipmentProcessor>().Start();
+
+                isRunning = false;
+            }, null, 0, config.TimerInterval);
+
+            // Keep the integration running.
+            var kill = false;
+            while (!kill)
+            {
+                var input = Console.ReadLine() ?? "";
+                if (input == "fin")
+                {
+                    kill = true;
+                }
+            }
         }
         catch (Exception e)
         {
