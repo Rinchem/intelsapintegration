@@ -19,18 +19,18 @@ public static class HoldCodeNotification
     {
         try
         {
-            return emailer.TrySendEmail(
-                new Email(
-                    Configuration.WarehouseEmailAddresses.Any()
-                        ? Configuration.WarehouseEmailAddresses
-                        : throw new ChemStarTechnicalException("No recipient addresses specified."),
-                    new List<string>(),
-                    new List<string>(),
-                    Configuration.EmailOptions["DefaultFromAddress"].IsNullOrEmpty()
-                        ? throw new ChemStarTechnicalException("No sender address specified.")
-                        : Configuration.EmailOptions["DefaultFromAddress"]!,
-                    "Inventory Update",
-                    BuildEmailMessage(wasteUpdated)));
+            if (Configuration.WarehouseEmailAddresses.IsNullOrEmpty())
+                throw new ChemStarTechnicalException("No recipient addresses specified.");
+            if (Configuration.EmailOptions["DefaultFromAddress"].IsNullOrEmpty())
+                throw new ChemStarTechnicalException("No sender address specified.");
+
+            var email = new Email(
+                Configuration.WarehouseEmailAddresses,
+                Configuration.EmailOptions["DefaultFromAddress"]!,
+                "Inventory Update",
+                BuildEmailMessage(wasteUpdated));
+
+            return emailer.TrySendEmail(email);
         }
         catch (Exception e)
         {
