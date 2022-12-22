@@ -21,8 +21,7 @@ namespace IntelSap.AdvanceShipmentNotification.Simple3B2Payload
         )
         {
             //Build our lines first because we need to split the order into multiple groups
-            var simple3B2Lines = BuildSimple3B2Lines(isFinalOrder, wmsOrder)
-                .OrderBy(line => line.Info.LineNumber);
+            var simple3B2Lines = BuildSimple3B2Lines(isFinalOrder, wmsOrder);
 
             var simple3B2s = simple3B2Lines
                 //Group our lines by the header level data

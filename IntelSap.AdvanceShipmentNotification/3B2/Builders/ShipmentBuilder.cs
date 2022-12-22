@@ -8,7 +8,7 @@ public class ShipmentBuilder
     public static Shipment Build(bool isFinal3B2, Simple3B2 simple3B2) =>
         new()
         {
-            GlobalCarrierCode = simple3B2.Info.GlobalCarrierCode,
+            GlobalCarrierCode = simple3B2.Info.GlobalCarrierCode ?? "",
             GlobalShippingServiceLevelCode = "Scheduled",
             NumberOfShippingContainers =
             {
@@ -40,10 +40,22 @@ public class ShipmentBuilder
             ShippingContainer =
             {
                 // LineItems
-                ShippingContainerItem = simple3B2
-                    .LineItems
-                    .Select(line => ShippingContainerBuilder.Build(isFinal3B2, line))
-                    .ToList()
+                ShippingContainerItem = BuildShippingContainerItems(isFinal3B2, simple3B2)
             }
         };
+
+    public static List<ShippingContainerItem> BuildShippingContainerItems(bool isFinal3B2, Simple3B2 simple3B2)
+    {
+        //Generate a new line item instead of using the WMS line number
+        //this is done to account for the case where a single order sends 2 reservations
+        //due to multiple cost codes selected.
+        //Intel needs the line sequence to start from 1 and go up incrementally
+        var lineNumber = 0;
+        return simple3B2
+            .LineItems
+            .OrderBy(line => line.Info.LineNumber)
+            .ThenBy(line => line.Info.LotNumber)
+            .Select(line => ShippingContainerBuilder.Build(isFinal3B2, line, ++lineNumber))
+            .ToList();
+    }
 }

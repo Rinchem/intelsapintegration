@@ -7,7 +7,8 @@ public class DocumentSubLineLotShipReferenceBuilder
 {
     public static List<DocumentSubLineLotShipReference> BuildDocumentSubLineLotShipReference(
         bool isFinal3B2,
-        Simple3B2LineItem simple3B2Line
+        Simple3B2LineItem simple3B2Line,
+        int lineNumber
     )
     {
         return simple3B2Line.SubLineItems.Select(simple3B2SubLine => new DocumentSubLineLotShipReference
@@ -15,7 +16,7 @@ public class DocumentSubLineLotShipReferenceBuilder
             GlobalDocumentReferenceTypeCode = simple3B2SubLine.Info.GlobalDocumentReferenceTypeCode,
             ProprietaryDocumentIdentifier =
                 simple3B2SubLine.Info.Simple3B2LineItemInfo.Simple3B2Info.ProprietaryReferenceId,
-            LineNumber = simple3B2SubLine.Info.LineNumber,
+            LineNumber = lineNumber,
             LotShipReference =
             {
                 LotIdentification =
@@ -27,7 +28,7 @@ public class DocumentSubLineLotShipReferenceBuilder
                 },
                 LotQuantity =
                 {
-                    GlobalLotQuantityClassificationCode = "Ship", 
+                    GlobalLotQuantityClassificationCode = "Ship",
                     GlobalProductUnitOfMeasureCode = simple3B2Line.Info.UnitOfMeasure,
                     ProductQuantity = simple3B2SubLine.Quantity
                 }
