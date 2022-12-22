@@ -13,45 +13,46 @@ public class WmsInventoryAccessor
 
     public IWmsDbContext WmsDbContext { get; set; }
 
-    public record OriginalData
-    (
-        string Warehouse,
-        string Lot,
-        string ProductId,
-        (decimal RequestQuantity, decimal WmsQuantity) Quantities
-    );
+    public record WasteUpdateRequestAnd(
+        WasteUpdateEntity.WasteUpdateDatum RequestWasteItem,
+        List<WmsInventoryV1> MatchingInventoryItems)
+    {
+        public decimal RequestQuantity => RequestWasteItem.ProductQuantity;
+        public decimal MatchingWmsQuantity => MatchingInventoryItems.Sum(i => i.Quantity);
+    }
 
-    public List<(List<WmsInventoryV1> wmsItems, OriginalData original)> GetRequestedInventory
-    (
-        WasteUpdateEntity wasteUpdate
-    )
+    public List<WasteUpdateRequestAnd> GetRequestedInventory(WasteUpdateEntity wasteUpdate)
+    {
+        Log.Debug("Updating inventory from WMS.");
+        var itemsToWaste = QueryWmsForWaste(wasteUpdate);
+
+        var unmatchedItems = GetUnmatchedItems(itemsToWaste);
+        if (!unmatchedItems.Any()) return itemsToWaste;
+
+        throw new ChemStarDataException(
+            "No matching inventory data in WMS (Lot / ProductId):" +
+            unmatchedItems.Aggregate("", (message, empty) =>
+                message +
+                $"\n{empty.RequestWasteItem.ProprietaryLotId} " +
+                $"/ {empty.RequestWasteItem.ProprietaryProductId}"));
+    }
+
+    private List<WasteUpdateRequestAnd> QueryWmsForWaste(WasteUpdateEntity wasteUpdate)
     {
         try
         {
-            Log.Debug("Updating inventory from WMS.");
-
-            var itemsToWaste = wasteUpdate.LineItems.Select(item =>
-                {
-                    var wmsItems = (
-                            from inventory in WmsDbContext.WmsInventory
-                            where inventory.OwnerCode == "INTEL"
-                            where inventory.WarehouseCode == item.Warehouse
-                            where inventory.Lot == item.ProprietaryLotId
-                            where inventory.EndUserPartNumber == item.ProprietaryProductId
-                            select inventory)
-                        .ToList();
-                    var original = new OriginalData(
-                        item.Warehouse,
-                        item.ProprietaryLotId,
-                        item.ProprietaryProductId,
-                        (item.ProductQuantity, wmsItems.Sum(i => i.Quantity)));
-                    return (wmsItems, original);
-                })
-                .ToList();
-
-            return CheckForUnmatchedItems(itemsToWaste)
-                ? itemsToWaste
-                : throw new ChemStarTechnicalException("Unexpected error fetching WMS inventory.");
+            return wasteUpdate.LineItems.Select(requestedItem =>
+            {
+                var wmsItems = (
+                        from inventory in WmsDbContext.WmsInventory
+                        where inventory.OwnerCode == "INTEL"
+                        where inventory.WarehouseCode == requestedItem.Warehouse
+                        where inventory.Lot == requestedItem.ProprietaryLotId
+                        where inventory.EndUserPartNumber == requestedItem.ProprietaryProductId
+                        select inventory)
+                    .ToList();
+                return new WasteUpdateRequestAnd(requestedItem, wmsItems);
+            }).ToList();
         }
         catch (Exception e)
         {
@@ -59,18 +60,8 @@ public class WmsInventoryAccessor
         }
     }
 
-    private static bool CheckForUnmatchedItems
+    private static List<WasteUpdateRequestAnd> GetUnmatchedItems
     (
-        IEnumerable<(List<WmsInventoryV1> wmsItems, OriginalData original)> itemsToWaste
-    )
-    {
-        var empties = itemsToWaste.Filter(item => item.wmsItems.IsNullOrEmpty()).ToList();
-        if (!empties.Any()) return true;
-
-        var unmatchedInventoryMessage =
-            "No matching inventory data in WMS (Lot / ProductId):" +
-            empties.Aggregate("", (message, empty) =>
-                message + $"\n{empty.original.Lot} / {empty.original.ProductId}");
-        throw new ChemStarDataException(unmatchedInventoryMessage);
-    }
+        IEnumerable<WasteUpdateRequestAnd> itemsToWaste
+    ) => itemsToWaste.Filter(item => item.MatchingInventoryItems.IsNullOrEmpty()).ToList();
 }

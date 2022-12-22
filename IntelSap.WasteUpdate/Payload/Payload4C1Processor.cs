@@ -43,23 +43,25 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
 
+        // TODO: Send email for unmatched items, filter those out of requestedInventory
+
         var updateSuccessful = _wasteService.UpdateWaste(
-            requestedInventory.Select(i => i.wmsItems).ToList());
+            requestedInventory.Select(i => i.MatchingInventoryItems).ToList());
         if (!updateSuccessful)
             throw new ChemStarTechnicalException("Waste update request unsuccessful.");
 
-        HoldCodeNotification.SendEmail(_emailer, requestedInventory.Select(i => i.wmsItems));
+        HoldCodeNotification.SendEmail(_emailer, requestedInventory);
 
-        return !SendMismatchedQuantityEmail(requestedInventory.Select(i => i.original));
+        return !SendMismatchedQuantityEmail(requestedInventory);
     }
 
     private bool SendMismatchedQuantityEmail
     (
-        IEnumerable<WmsInventoryAccessor.OriginalData> originals
+        IEnumerable<WmsInventoryAccessor.WasteUpdateRequestAnd> originals
     )
     {
         var mismatchedQuantityItems = originals
-            .Filter(i => i.Quantities.WmsQuantity != i.Quantities.RequestQuantity)
+            .Filter(i => i.RequestQuantity != i.MatchingWmsQuantity)
             .ToList();
         if (!mismatchedQuantityItems.Any()) return false;
 
@@ -68,8 +70,9 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
             "([Lot / ProductId]: Requested Quantity | Actual Quantity)" +
             mismatchedQuantityItems.Aggregate("", (message, item) =>
                 message +
-                $"\n[{item.Lot} / {item.ProductId}]: " +
-                $"{item.Quantities.RequestQuantity} | {item.Quantities.WmsQuantity}");
+                $"\n[{item.RequestWasteItem.ProprietaryLotId} " +
+                $"/ {item.RequestWasteItem.ProprietaryProductId}]: " +
+                $"{item.RequestQuantity} | {item.MatchingWmsQuantity}");
         return _emailer.TrySendDataSupportEmail(message);
     }
 }
