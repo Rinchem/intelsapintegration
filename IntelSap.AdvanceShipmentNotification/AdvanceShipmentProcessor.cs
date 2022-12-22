@@ -123,7 +123,7 @@ public class AdvanceShipmentProcessor
             if (!matchingRecords.Any())
                 doNotProcessMessage = "Pick 3B2 has not been sent yet";
             // Check if this final order has already been picked and has received all reservationNumbers from Intel.
-            else if (matchingRecords.All(record => record.ReservationNumber is not null))
+            else if (matchingRecords.Any(record => string.IsNullOrEmpty(record.ReservationNumber)))
                 doNotProcessMessage = "Intel reservation number(s) have not been received yet";
             //Check if the order has already been processed
             else if (matchingRecords.Any(record => record.OrderStatus == "Processed"))
