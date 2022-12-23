@@ -1,8 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
 using ChemStarEmailHelper.Emails;
-using IntelSap.WasteUpdate.DataAccessor;
 using Microsoft.IdentityModel.Tokens;
+using static IntelSap.WasteUpdate.DataAccessor.WmsInventoryAccessor;
 
 namespace IntelSap.WasteUpdate.Payload;
 
@@ -16,7 +16,7 @@ public static class HoldCodeNotification
     public static bool SendEmail
     (
         IEmailController emailer,
-        IEnumerable<WmsInventoryAccessor.WasteUpdateRequestAnd> wasteUpdated
+        IEnumerable<WasteUpdateRequestAndMatchingInventory> wasteUpdated
     )
     {
         try
@@ -42,10 +42,9 @@ public static class HoldCodeNotification
 
     private static string BuildEmailMessage
     (
-        IEnumerable<WmsInventoryAccessor.WasteUpdateRequestAnd> wasteUpdated
+        IEnumerable<WasteUpdateRequestAndMatchingInventory> wasteUpdated
     ) =>
         // TODO: Eliminate these First() calls
-        // TODO: Do the warehouses actually want to see the items as they appear in the WMS?
         "The following inventory has been identified as waste by the end user:" +
         wasteUpdated.Aggregate("", (message, item) =>
             message +

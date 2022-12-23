@@ -13,7 +13,7 @@ public class WmsInventoryAccessor
 
     public IWmsDbContext WmsDbContext { get; set; }
 
-    public record WasteUpdateRequestAnd(
+    public record WasteUpdateRequestAndMatchingInventory(
         WasteUpdateEntity.WasteUpdateDatum RequestWasteItem,
         List<WmsInventoryV1> MatchingInventoryItems)
     {
@@ -21,7 +21,10 @@ public class WmsInventoryAccessor
         public decimal MatchingWmsQuantity => MatchingInventoryItems.Sum(i => i.Quantity);
     }
 
-    public List<WasteUpdateRequestAnd> GetRequestedInventory(WasteUpdateEntity wasteUpdate)
+    public List<WasteUpdateRequestAndMatchingInventory> GetRequestedInventory
+    (
+        WasteUpdateEntity wasteUpdate
+    )
     {
         Log.Debug("Updating inventory from WMS.");
         var itemsToWaste = QueryWmsForWaste(wasteUpdate);
@@ -37,7 +40,10 @@ public class WmsInventoryAccessor
                 $"/ {empty.RequestWasteItem.ProprietaryProductId}"));
     }
 
-    private List<WasteUpdateRequestAnd> QueryWmsForWaste(WasteUpdateEntity wasteUpdate)
+    private List<WasteUpdateRequestAndMatchingInventory> QueryWmsForWaste
+    (
+        WasteUpdateEntity wasteUpdate
+    )
     {
         try
         {
@@ -51,7 +57,7 @@ public class WmsInventoryAccessor
                         where inventory.EndUserPartNumber == requestedItem.ProprietaryProductId
                         select inventory)
                     .ToList();
-                return new WasteUpdateRequestAnd(requestedItem, wmsItems);
+                return new WasteUpdateRequestAndMatchingInventory(requestedItem, wmsItems);
             }).ToList();
         }
         catch (Exception e)
@@ -60,8 +66,8 @@ public class WmsInventoryAccessor
         }
     }
 
-    private static List<WasteUpdateRequestAnd> GetUnmatchedItems
+    private static List<WasteUpdateRequestAndMatchingInventory> GetUnmatchedItems
     (
-        IEnumerable<WasteUpdateRequestAnd> itemsToWaste
+        IEnumerable<WasteUpdateRequestAndMatchingInventory> itemsToWaste
     ) => itemsToWaste.Filter(item => item.MatchingInventoryItems.IsNullOrEmpty()).ToList();
 }

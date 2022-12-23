@@ -1,8 +1,8 @@
 ﻿using ChemStarCommon.Exceptions;
-using ChemStarCommon.ExtensionMethods;
 using ChemStarEmailHelper;
 using IntelSap.Common.Outbound.Sender;
 using Serilog;
+using System.Text.Json;
 
 namespace IntelSap.Common.Outbound;
 
@@ -53,7 +53,7 @@ public class OutboundPipService<TDb>
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
 
             Log.Debug("Sending payload");
-            Log.Debug(payload.Serialize());
+            Log.Debug(JsonSerializer.Serialize(payload));
 
             _sender.Send(payload);
             _activityBoard.LogPayloadSent(payload);

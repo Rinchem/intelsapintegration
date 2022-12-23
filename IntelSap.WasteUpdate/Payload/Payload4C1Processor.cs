@@ -4,6 +4,7 @@ using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Domain;
 using Serilog;
+using static IntelSap.WasteUpdate.DataAccessor.WmsInventoryAccessor;
 
 namespace IntelSap.WasteUpdate.Payload;
 
@@ -50,6 +51,8 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         if (!updateSuccessful)
             throw new ChemStarTechnicalException("Waste update request unsuccessful.");
 
+        // TODO: Flatten WmsInventoryV1 values in requestedInventory
+
         HoldCodeNotification.SendEmail(_emailer, requestedInventory);
 
         return !SendMismatchedQuantityEmail(requestedInventory);
@@ -57,10 +60,10 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
     private bool SendMismatchedQuantityEmail
     (
-        IEnumerable<WmsInventoryAccessor.WasteUpdateRequestAnd> originals
+        IEnumerable<WasteUpdateRequestAndMatchingInventory> requestedInventory
     )
     {
-        var mismatchedQuantityItems = originals
+        var mismatchedQuantityItems = requestedInventory
             .Filter(i => i.RequestQuantity != i.MatchingWmsQuantity)
             .ToList();
         if (!mismatchedQuantityItems.Any()) return false;
