@@ -53,7 +53,7 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         // TODO: Flatten WmsInventoryV1 values in requestedInventory
 
-        HoldCodeNotification.SendEmail(_emailer, requestedInventory);
+        _emailer.SendHoldCodeUpdateEmail(requestedInventory);
 
         return !SendMismatchedQuantityEmail(requestedInventory);
     }

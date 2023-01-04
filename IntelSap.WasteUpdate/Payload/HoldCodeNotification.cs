@@ -13,9 +13,9 @@ public static class HoldCodeNotification
     /// <summary>
     /// Sends an inventory hold code update to the warehouses through email.
     /// </summary>
-    public static bool SendEmail
+    public static bool SendHoldCodeUpdateEmail
     (
-        IEmailController emailer,
+        this IEmailController emailer,
         IEnumerable<WasteUpdateRequestAndMatchingInventory> wasteUpdated
     )
     {
