@@ -15,7 +15,7 @@ public class Pip4C1PayloadConverter : IPayloadConverter<WasteUpdateEntity>
         try
         {
             var payload = PipConverter.DeserializeIntoPip<Pip4C1>(requestContents);
-            return WasteUpdateEntity.Create(payload);
+            return new WasteUpdateEntity(payload);
         }
         catch (Exception e)
         {

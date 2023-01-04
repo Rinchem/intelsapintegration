@@ -14,7 +14,7 @@ public class WmsInventoryAccessor
     public IWmsDbContext WmsDbContext { get; set; }
 
     public record WasteUpdateRequestAndMatchingInventory(
-        WasteUpdateEntity.WasteUpdateDatum RequestWasteItem,
+        WasteUpdateDatum RequestWasteItem,
         List<WmsInventoryV1> MatchingInventoryItems)
     {
         public decimal RequestQuantity => RequestWasteItem.ProductQuantity;
