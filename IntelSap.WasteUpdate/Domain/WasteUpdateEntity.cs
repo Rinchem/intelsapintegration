@@ -19,7 +19,7 @@ public class WasteUpdateEntity
 
     private WasteUpdateEntity(List<WasteUpdateDatum> lineItems) => LineItems = lineItems;
 
-    public static WasteUpdateEntity Create(_4C1.Models.WasteUpdate payload)
+    public static WasteUpdateEntity Create(Pip4C1 payload)
     {
         Log.Debug("Mapping waste update data from Pip4C1.");
         var lineItems = VerifyLineItems(payload.InventoryReport.InventoryReportLineItem);

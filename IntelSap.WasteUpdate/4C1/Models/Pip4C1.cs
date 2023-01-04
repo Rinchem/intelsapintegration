@@ -3,9 +3,9 @@
 namespace IntelSap.WasteUpdate._4C1.Models;
 
 [XmlRoot(ElementName = "Pip4C1InventoryReportNotification")]
-public class WasteUpdate
+public class Pip4C1
 {
-    public WasteUpdate()
+    public Pip4C1()
     {
         FromRole = new FromRole();
         GlobalDocumentFunctionCode = "";
