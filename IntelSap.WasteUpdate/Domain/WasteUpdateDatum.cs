@@ -31,18 +31,18 @@ public record WasteUpdateDatum
             .PartnerProductIdentification
             .ProprietaryProductIdentifier;
 
-        var emptyFields = "";
-        emptyFields += warehouse.IsNullOrEmpty() ? " Warehouse" : "";
-        emptyFields += lotId.IsNullOrEmpty() ? " ProprietaryLotIdentifier" : "";
-        emptyFields += quantityString.IsNullOrEmpty() ? " ProductQuantity" : "";
-        emptyFields += productId.IsNullOrEmpty() ? " ProprietaryProductIdentifier" : "";
-        if (!emptyFields.IsNullOrEmpty())
-            throw new ChemStarDataException("Null or empty fields:" + emptyFields);
+        var emptyFields =
+            (warehouse.IsNullOrEmpty() ? " Warehouse" : "") +
+            (lotId.IsNullOrEmpty() ? " ProprietaryLotIdentifier" : "") +
+            (quantityString.IsNullOrEmpty() ? " ProductQuantity" : "") +
+            (productId.IsNullOrEmpty() ? " ProprietaryProductIdentifier" : "");
+        if (emptyFields.Any())
+            throw new ChemStarDataException($"Null or empty fields:{emptyFields}");
 
         var warehouseAlias =
             new AliasTable(Configuration.WarehouseAliases).GetAliasValueOrNull(warehouse)
             ?? throw new ChemStarDataException(
-                "Unexpected value given for inventory warehouse: " + warehouse);
+                $"Unexpected value given for inventory warehouse: {warehouse}");
 
         decimal numericQuantity;
         try

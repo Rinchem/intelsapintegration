@@ -3,7 +3,7 @@ using IntelSap.Common.Inbound;
 using nsoftware.IPWorksEDI;
 using Serilog;
 
-namespace IntelSap.WasteUpdate.Request;
+namespace IntelSap.WasteUpdate._4C1;
 
 public class Request4C1 : IRequest
 {

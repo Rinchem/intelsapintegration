@@ -21,8 +21,7 @@ public class WasteService
         _dispositionRequestBuilder = dispositionRequestBuilder;
     }
 
-    internal record FailedDispositionItem
-    (
+    internal record FailedDispositionItem(
         string? ErrorMessage,
         int? InventoryId,
         string? Lot,
@@ -31,41 +30,32 @@ public class WasteService
         string? NewHoldCode
     );
 
-    private class DispositionRecord
+    public DispositionResponse UpdateWaste(List<List<WmsInventoryV1>> toBeWasted)
     {
-        public DispositionRecord(DispositionRequest request) => Request = request;
-
-        internal DispositionRequest Request { get; }
-    }
-
-    public bool UpdateWaste(List<List<WmsInventoryV1>> toBeWasted)
-    {
-        if (!toBeWasted.Any()) return false;
+        if (!toBeWasted.Any())
+            throw new ChemStarTechnicalException("No items given to build a DispositionRequest.");
 
         var disposition = _dispositionRequestBuilder.Build(toBeWasted);
-        var record = new DispositionRecord(disposition);
         var response = _inventoryAdjuster.SubmitDisposition(disposition);
 
-        if (response.IsSuccessful) return response.IsSuccessful;
+        if (response.IsSuccessful) return response;
         throw new ChemStarDataException(
-            JsonSerializer.Serialize(GetFailedResponseInformation(response, record)));
+            JsonSerializer.Serialize(GetFailedResponseInformation(response, disposition)));
     }
 
     private static IEnumerable<FailedDispositionItem> GetFailedResponseInformation
     (
         DispositionResponse response,
-        DispositionRecord record
+        DispositionRequest record
     ) => response.ItemResponses.Join(
-        record.Request.Items!,
+        record.Items!,
         responseItem => responseItem.RecordId,
         recordItem => recordItem.InventoryId.ToString(),
-        (responseItem, recordItem) => new FailedDispositionItem
-        (
+        (responseItem, recordItem) => new FailedDispositionItem(
             responseItem.StatusDetails,
             recordItem.InventoryId,
             recordItem.LotNumber,
             recordItem.PartNumber,
             recordItem.ExistingHoldCode,
-            recordItem.HoldCode
-        ));
+            recordItem.HoldCode));
 }

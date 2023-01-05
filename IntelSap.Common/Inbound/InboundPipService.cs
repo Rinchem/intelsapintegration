@@ -54,7 +54,7 @@ public class InboundPipService<T>
         }
         catch (Exception e)
         {
-            var message = "Failed to process request.";
+            const string message = "Failed to process request.";
             Log.Error(e, message);
             _activityBoard.LogFailedStatus(message);
             _emailer.TrySendExceptionEmail(e, message);

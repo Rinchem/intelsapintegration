@@ -13,21 +13,13 @@ public class WasteUpdateEntity
     {
         Log.Debug("Mapping waste update data from Pip4C1.");
 
-        try
-        {
-            var wasteUpdateData = payload.InventoryReport.InventoryReportLineItem
-                .Select(i => new WasteUpdateDatum(i))
-                .ToList();
+        var wasteUpdateData = payload.InventoryReport.InventoryReportLineItem
+            .Select(i => new WasteUpdateDatum(i))
+            .ToList();
 
-            if (wasteUpdateData.IsNullOrEmpty())
-                throw new ChemStarDataException("No line items sent specify Waste Update payload.");
+        if (wasteUpdateData.IsNullOrEmpty())
+            throw new ChemStarDataException("No line items sent specify Waste Update payload.");
 
-            LineItems = wasteUpdateData;
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarDataException(
-                "Something unexpected happened while verifying the data.", e);
-        }
+        LineItems = wasteUpdateData;
     }
 }

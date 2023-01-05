@@ -1,5 +1,4 @@
-﻿using ChemStarCommon.Exceptions;
-using ChemStarEmailHelper;
+﻿using ChemStarEmailHelper;
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Domain;
@@ -37,7 +36,6 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
     /// <returns>
     /// False if a quantity mismatch email was sent, true otherwise.
     /// </returns>
-    /// <exception cref="ChemStarTechnicalException"></exception>
     public bool ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
@@ -46,19 +44,19 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         // TODO: Send email for unmatched items, filter those out of requestedInventory
 
-        var updateSuccessful = _wasteService.UpdateWaste(
+        var dispositionResponse = _wasteService.UpdateWaste(
             requestedInventory.Select(i => i.MatchingInventoryItems).ToList());
-        if (!updateSuccessful)
-            throw new ChemStarTechnicalException("Waste update request unsuccessful.");
 
         // TODO: Flatten WmsInventoryV1 values in requestedInventory
 
         _emailer.SendHoldCodeUpdateEmail(requestedInventory);
 
-        return !SendMismatchedQuantityEmail(requestedInventory);
+        SendMismatchedQuantityEmail(requestedInventory);
+
+        return dispositionResponse.IsSuccessful;
     }
 
-    private bool SendMismatchedQuantityEmail
+    private void SendMismatchedQuantityEmail
     (
         IEnumerable<WasteUpdateRequestAndMatchingInventory> requestedInventory
     )
@@ -66,7 +64,7 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         var mismatchedQuantityItems = requestedInventory
             .Filter(i => i.RequestQuantity != i.MatchingWmsQuantity)
             .ToList();
-        if (!mismatchedQuantityItems.Any()) return false;
+        if (!mismatchedQuantityItems.Any()) return;
 
         var message =
             "The requested quantity for the following items did not match our data:\n" +
@@ -76,6 +74,6 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
                 $"\n[{item.RequestWasteItem.ProprietaryLotId} " +
                 $"/ {item.RequestWasteItem.ProprietaryProductId}]: " +
                 $"{item.RequestQuantity} | {item.MatchingWmsQuantity}");
-        return _emailer.TrySendDataSupportEmail(message);
+        _emailer.SendDataSupportEmail(message);
     }
 }
