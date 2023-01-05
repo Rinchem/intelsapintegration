@@ -3,7 +3,6 @@ using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Domain;
 using Serilog;
-using static IntelSap.WasteUpdate.DataAccessor.WmsInventoryAccessor;
 
 namespace IntelSap.WasteUpdate.Payload;
 
@@ -50,30 +49,8 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
         // TODO: Flatten WmsInventoryV1 values in requestedInventory
 
         _emailer.SendHoldCodeUpdateEmail(requestedInventory);
-
-        SendMismatchedQuantityEmail(requestedInventory);
+        _emailer.SendQuantityMismatchEmail(requestedInventory);
 
         return dispositionResponse.IsSuccessful;
-    }
-
-    private void SendMismatchedQuantityEmail
-    (
-        IEnumerable<WasteUpdateRequestAndMatchingInventory> requestedInventory
-    )
-    {
-        var mismatchedQuantityItems = requestedInventory
-            .Filter(i => i.RequestQuantity != i.MatchingWmsQuantity)
-            .ToList();
-        if (!mismatchedQuantityItems.Any()) return;
-
-        var message =
-            "The requested quantity for the following items did not match our data:\n" +
-            "([Lot / ProductId]: Requested Quantity | Actual Quantity)" +
-            mismatchedQuantityItems.Aggregate("", (message, item) =>
-                message +
-                $"\n[{item.RequestWasteItem.ProprietaryLotId} " +
-                $"/ {item.RequestWasteItem.ProprietaryProductId}]: " +
-                $"{item.RequestQuantity} | {item.MatchingWmsQuantity}");
-        _emailer.SendDataSupportEmail(message);
     }
 }
