@@ -33,7 +33,7 @@ public class WasteService
     public DispositionResponse UpdateWaste(List<List<WmsInventoryV1>> toBeWasted)
     {
         if (!toBeWasted.Any())
-            throw new ChemStarTechnicalException("No items given to build a DispositionRequest.");
+            throw new ChemStarDataException("No inventory given to build a DispositionRequest.");
 
         var disposition = _dispositionRequestBuilder.Build(toBeWasted);
         var response = _inventoryAdjuster.SubmitDisposition(disposition);

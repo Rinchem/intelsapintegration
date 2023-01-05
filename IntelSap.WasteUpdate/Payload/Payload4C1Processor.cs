@@ -2,6 +2,7 @@
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Domain;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
 namespace IntelSap.WasteUpdate.Payload;
@@ -41,16 +42,27 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
 
-        // TODO: Send email for unmatched items, filter those out of requestedInventory
+        var unmatchedInventory = requestedInventory
+            .Filter(i => i.MatchingInventoryItems.IsNullOrEmpty())
+            .ToList();
+        if (unmatchedInventory.Any())
+        {
+            _emailer.SendUnmatchedInventoryEmail(unmatchedInventory);
+            requestedInventory = requestedInventory
+                .Filter(i => !i.MatchingInventoryItems.IsNullOrEmpty())
+                .ToList();
+        }
 
-        var dispositionResponse = _wasteService.UpdateWaste(
-            requestedInventory.Select(i => i.MatchingInventoryItems).ToList());
+        var scrapResponse = _wasteService.UpdateWaste(
+            requestedInventory
+                .Select(i => i.MatchingInventoryItems)
+                .ToList());
 
         // TODO: Flatten WmsInventoryV1 values in requestedInventory
 
         _emailer.SendHoldCodeUpdateEmail(requestedInventory);
         _emailer.SendQuantityMismatchEmail(requestedInventory);
 
-        return dispositionResponse.IsSuccessful;
+        return scrapResponse.IsSuccessful;
     }
 }
