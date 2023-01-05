@@ -29,20 +29,22 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
     }
 
     /// <summary>
-    /// Updates the inventory status of the payload items and notifies
+    /// Updates the inventory status of the payload items to scrap and notifies
     /// warehouses of this change. If the quantity specified from the requester
-    /// does not match our records, an email is also sent notifying the
-    /// requester of the discrepancy. In this case the inventory will still be
-    /// updated.
+    /// does not match our records or any requested items aren't found in the
+    /// database, the requester will be notified of the discrepancies. In
+    /// either case the disposition request will still be sent. If
+    /// the WasteType code of the requested payload is not "501" the payload
+    /// will not be processed.
     /// </summary>
     /// <param name="payload">Inventory items to be marked as waste.</param>
-    /// <returns>
-    /// True if all disposition requests were successful, false otherwise.
-    /// False if a quantity mismatch email was sent, true otherwise.
-    /// </returns>
-    public void ProcessPayload(WasteUpdateEntity payload)
+    /// <returns>The WasteType code from the WasteUpdate payload.</returns>
+    public string ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
+
+        // Ignore non-"501" waste type requests
+        if (payload.WasteType != "501") return payload.WasteType;
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
 
@@ -69,5 +71,7 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
 
         if (scrapResults.Any(i => !i.Response.IsSuccessful))
             throw new ChemStarTechnicalException("Disposition request unsuccessful.");
+
+        return payload.WasteType;
     }
 }

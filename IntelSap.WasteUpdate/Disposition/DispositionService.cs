@@ -24,10 +24,7 @@ public class DispositionService
         DispositionItem Request,
         DispositionItemResponse Response);
 
-    public IEnumerable<DispositionResults> SendDisposition
-    (
-        List<WmsInventoryV1> requestedInventory
-    )
+    public IEnumerable<DispositionResults> SendDisposition(List<WmsInventoryV1> requestedInventory)
     {
         if (!requestedInventory.Any())
             throw new ChemStarDataException("No inventory given to build a DispositionRequest.");

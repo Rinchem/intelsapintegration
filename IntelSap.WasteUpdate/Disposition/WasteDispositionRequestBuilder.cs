@@ -23,7 +23,7 @@ public class WasteDispositionRequestBuilder : IDispositionRequestBuilder
 
         return new DispositionRequest
         {
-            ReferenceId = "", // TODO: Add mapping
+            ReferenceId = "", // TODO: Add mapping.
             Items = dispositionItems
         };
     }

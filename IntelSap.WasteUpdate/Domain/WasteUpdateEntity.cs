@@ -7,6 +7,7 @@ namespace IntelSap.WasteUpdate.Domain;
 
 public class WasteUpdateEntity
 {
+    public string WasteType;
     public List<WasteUpdateDatum> LineItems { get; }
 
     public WasteUpdateEntity(Pip4C1 payload)
@@ -20,6 +21,9 @@ public class WasteUpdateEntity
         if (wasteUpdateData.IsNullOrEmpty())
             throw new ChemStarDataException("No line items sent specify Waste Update payload.");
 
+        // TODO: Double check the mapping for this request code.
+        WasteType = payload.GlobalDocumentFunctionCode
+                    ?? throw new ChemStarDataException("The GlobalDocumentFunctionCode was null.");
         LineItems = wasteUpdateData;
     }
 }
