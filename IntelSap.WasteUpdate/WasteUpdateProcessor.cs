@@ -8,15 +8,15 @@ using IntelSap.WasteUpdate.Notifications;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
-namespace IntelSap.WasteUpdate.Payload;
+namespace IntelSap.WasteUpdate;
 
-public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
+public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
 {
     private readonly WmsInventoryAccessor _wmsAccessor;
     private readonly DispositionService _dispositionService;
     private readonly IEmailController _emailer;
 
-    public Payload4C1Processor
+    public WasteUpdateProcessor
     (
         WmsInventoryAccessor wmsAccessor,
         DispositionService dispositionService,
@@ -64,9 +64,7 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 
         var scrapResults = _dispositionService.SendDisposition(flatRequestedInventory);
 
-        // TODO: Flatten WmsInventoryV1 values in requestedInventory
-
-        _emailer.SendHoldCodeUpdateEmail(requestedInventory);
+        _emailer.SendHoldCodeUpdateEmail(flatRequestedInventory);
         _emailer.SendQuantityMismatchEmail(requestedInventory);
 
         if (scrapResults.Any(i => !i.Response.IsSuccessful))

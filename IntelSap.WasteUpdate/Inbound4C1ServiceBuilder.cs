@@ -9,7 +9,6 @@ using IntelSap.WasteUpdate._4C1;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Disposition;
 using IntelSap.WasteUpdate.Domain;
-using IntelSap.WasteUpdate.Payload;
 using Microsoft.EntityFrameworkCore;
 
 namespace IntelSap.WasteUpdate;
@@ -30,9 +29,8 @@ public static class Inbound4C1ServiceBuilder
             emailController,
             ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
             new Pip4C1PayloadConverter(),
-            new Payload4C1Processor(
-                new WmsInventoryAccessor(
-                    new WmsDbContext(WmsOptionsBuilder.Options)),
+            new WasteUpdateProcessor(
+                new WmsInventoryAccessor(new WmsDbContext(WmsOptionsBuilder.Options)),
                 new DispositionService(
                     CreateDispositionController(),
                     new WasteDispositionRequestBuilder()),

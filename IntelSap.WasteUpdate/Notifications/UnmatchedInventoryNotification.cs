@@ -1,7 +1,7 @@
 ﻿using ChemStarEmailHelper;
 using static IntelSap.WasteUpdate.DataAccessor.WmsInventoryAccessor;
 
-namespace IntelSap.WasteUpdate.Payload;
+namespace IntelSap.WasteUpdate.Notifications;
 
 public static class UnmatchedInventoryNotification
 {

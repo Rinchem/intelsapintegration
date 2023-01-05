@@ -1,22 +1,20 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
 using ChemStarEmailHelper.Emails;
+using ChemStarWmsDataHelper.Models;
 using Microsoft.IdentityModel.Tokens;
-using static IntelSap.WasteUpdate.DataAccessor.WmsInventoryAccessor;
 
-namespace IntelSap.WasteUpdate.Payload;
+namespace IntelSap.WasteUpdate.Notifications;
 
 public static class HoldCodeNotification
 {
-    public record InventoryInfo(string WarehouseCode, string Sku, string Lot, string UnitOfMeasure);
-
     /// <summary>
     /// Sends an inventory hold code update to the warehouses through email.
     /// </summary>
     public static void SendHoldCodeUpdateEmail
     (
         this IEmailController emailer,
-        IEnumerable<WasteUpdateRequestAndMatchingInventory> wasteUpdated
+        IEnumerable<WmsInventoryV1> wasteUpdated
     )
     {
         if (Configuration.WarehouseEmailAddresses.IsNullOrEmpty())
@@ -33,17 +31,13 @@ public static class HoldCodeNotification
         emailer.SendEmail(email);
     }
 
-    private static string BuildEmailMessage
-    (
-        IEnumerable<WasteUpdateRequestAndMatchingInventory> wasteUpdated
-    ) =>
-        // TODO: Eliminate these First() calls
+    private static string BuildEmailMessage(IEnumerable<WmsInventoryV1> wasteUpdated) =>
         "The following inventory has been identified as waste by the end user:" +
         wasteUpdated.Aggregate("", (message, item) =>
             message +
-            $"\nWarehouse: {item.MatchingInventoryItems.First().WarehouseCode}" +
-            $"/ SKU: {item.MatchingInventoryItems.First().Sku} " +
-            $"/ Lot: {item.MatchingInventoryItems.First().Lot} " +
-            $"/ Quantity: {item.MatchingWmsQuantity}" +
-            $"/ UOM: {item.MatchingInventoryItems.First().UnitOfMeasure}");
+            $"\nWarehouse: {item.WarehouseCode}" +
+            $"/ SKU: {item.Sku} " +
+            $"/ Lot: {item.Lot} " +
+            $"/ Quantity: {item.Quantity}" +
+            $"/ UOM: {item.UnitOfMeasure}");
 }
