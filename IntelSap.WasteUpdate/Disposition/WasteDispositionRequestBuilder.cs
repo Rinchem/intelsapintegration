@@ -2,17 +2,16 @@
 using ChemStarCoreApiHelper.Disposition.Payloads.v1;
 using ChemStarWmsDataHelper.Models;
 
-namespace IntelSap.WasteUpdate.Payload;
+namespace IntelSap.WasteUpdate.Disposition;
 
-public class DispositionRequestBuilder
+public class WasteDispositionRequestBuilder : IDispositionRequestBuilder
 {
-    public DispositionRequest Build(List<List<WmsInventoryV1>> toBeWasted)
+    public DispositionRequest Build(List<WmsInventoryV1> toBeWasted)
     {
-        var dispositionItems = toBeWasted.SelectMany(items =>
-        {
-            if (items is null) throw new ChemStarTechnicalException("The WMS inventory was null.");
+        if (toBeWasted is null) throw new ChemStarTechnicalException("The WMS inventory was null.");
 
-            return items.Select(inventory => new DispositionItem
+        var dispositionItems = toBeWasted.Select(inventory =>
+            new DispositionItem
             {
                 InventoryId = inventory.Id,
                 WarehouseCode = inventory.WarehouseCode,
@@ -21,7 +20,6 @@ public class DispositionRequestBuilder
                 ExistingHoldCode = inventory.HoldCode,
                 HoldCode = "WST"
             });
-        });
 
         return new DispositionRequest
         {

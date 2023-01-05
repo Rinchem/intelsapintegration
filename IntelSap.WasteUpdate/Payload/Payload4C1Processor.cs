@@ -1,6 +1,8 @@
-﻿using ChemStarEmailHelper;
+﻿using ChemStarCommon.Exceptions;
+using ChemStarEmailHelper;
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
+using IntelSap.WasteUpdate.Disposition;
 using IntelSap.WasteUpdate.Domain;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
@@ -10,18 +12,18 @@ namespace IntelSap.WasteUpdate.Payload;
 public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
 {
     private readonly WmsInventoryAccessor _wmsAccessor;
-    private readonly WasteService _wasteService;
+    private readonly DispositionService _dispositionService;
     private readonly IEmailController _emailer;
 
     public Payload4C1Processor
     (
         WmsInventoryAccessor wmsAccessor,
-        WasteService wasteService,
+        DispositionService dispositionService,
         IEmailController emailer
     )
     {
         _wmsAccessor = wmsAccessor;
-        _wasteService = wasteService;
+        _dispositionService = dispositionService;
         _emailer = emailer;
     }
 
@@ -34,14 +36,16 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
     /// </summary>
     /// <param name="payload">Inventory items to be marked as waste.</param>
     /// <returns>
+    /// True if all disposition requests were successful, false otherwise.
     /// False if a quantity mismatch email was sent, true otherwise.
     /// </returns>
-    public bool ProcessPayload(WasteUpdateEntity payload)
+    public void ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
 
+        // Notify requester about any unmatched inventory items and remove them from the list.
         var unmatchedInventory = requestedInventory
             .Filter(i => i.MatchingInventoryItems.IsNullOrEmpty())
             .ToList();
@@ -53,16 +57,18 @@ public class Payload4C1Processor : IPayloadProcessor<WasteUpdateEntity>
                 .ToList();
         }
 
-        var scrapResponse = _wasteService.UpdateWaste(
-            requestedInventory
-                .Select(i => i.MatchingInventoryItems)
-                .ToList());
+        var flatRequestedInventory = requestedInventory
+            .SelectMany(i => i.MatchingInventoryItems)
+            .ToList();
+
+        var scrapResults = _dispositionService.SendDisposition(flatRequestedInventory);
 
         // TODO: Flatten WmsInventoryV1 values in requestedInventory
 
         _emailer.SendHoldCodeUpdateEmail(requestedInventory);
         _emailer.SendQuantityMismatchEmail(requestedInventory);
 
-        return scrapResponse.IsSuccessful;
+        if (scrapResults.Any(i => !i.Response.IsSuccessful))
+            throw new ChemStarTechnicalException("Disposition request unsuccessful.");
     }
 }
