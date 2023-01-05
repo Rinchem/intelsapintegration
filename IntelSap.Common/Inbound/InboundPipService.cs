@@ -1,4 +1,5 @@
-﻿using ChemStarEmailHelper;
+﻿using ChemStarDatabaseHelper.Database;
+using ChemStarEmailHelper;
 using Serilog;
 
 namespace IntelSap.Common.Inbound;
@@ -7,7 +8,7 @@ public class InboundPipService<T>
 {
     private readonly InboundPipServiceOptions _pipOptions;
     private readonly IEmailController _emailer;
-    private readonly ActivityBoard _activityBoard;
+    private readonly IDbController _activityBoard;
     private readonly IPayloadConverter<T> _payloadConverter;
     private readonly IPayloadProcessor<T> _payloadProcessor;
 
@@ -20,7 +21,7 @@ public class InboundPipService<T>
     (
         InboundPipServiceOptions pipOptions,
         IEmailController emailer,
-        ActivityBoard activityBoard,
+        IDbController activityBoard,
         IPayloadConverter<T> payloadConverter,
         IPayloadProcessor<T> payloadProcessor
     )

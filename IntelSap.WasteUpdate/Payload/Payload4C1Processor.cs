@@ -4,6 +4,7 @@ using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
 using IntelSap.WasteUpdate.Disposition;
 using IntelSap.WasteUpdate.Domain;
+using IntelSap.WasteUpdate.Notifications;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 

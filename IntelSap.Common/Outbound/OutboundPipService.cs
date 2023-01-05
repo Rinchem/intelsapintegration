@@ -1,8 +1,8 @@
-﻿using ChemStarCommon.Exceptions;
-using ChemStarEmailHelper;
+﻿using ChemStarEmailHelper;
 using IntelSap.Common.Outbound.Sender;
 using Serilog;
 using System.Text.Json;
+using ChemStarDatabaseHelper.Database;
 
 namespace IntelSap.Common.Outbound;
 
@@ -13,7 +13,7 @@ public class OutboundPipService<TDb>
     private readonly IEmailController _emailer;
     private readonly ISnapshotConverter<TDb> _snapshotConverter;
     private readonly IPipSender _sender;
-    private readonly ActivityBoard _activityBoard;
+    private readonly IDbController _activityBoard;
 
     /// <param name="pipName">name of pip used in logging.</param>
     /// <param name="dataAccessor">to fetch the data that will populate the pip.</param>
@@ -28,7 +28,7 @@ public class OutboundPipService<TDb>
         IEmailController emailer,
         ISnapshotConverter<TDb> snapshotConverter,
         IPipSender sender,
-        ActivityBoard activityBoard
+        IDbController activityBoard
     )
     {
         _pipName = pipName;
@@ -60,33 +60,12 @@ public class OutboundPipService<TDb>
             _activityBoard.LogCompletedStatus("Server completed processing request.");
             return payload;
         }
-        catch (ChemStarTechnicalException e)
-        {
-            return ProcessException(e, e.Message,
-                message => _emailer.TrySendTechnicalSupportEmail(message));
-        }
-        catch (ChemStarDataException e)
-        {
-            return ProcessException(e, e.Message,
-                message => _emailer.TrySendDataSupportEmail(message));
-        }
-        catch (ChemStarException e)
-        {
-            return ProcessException(e, e.Message,
-                message => _emailer.TrySendExceptionEmail(e, message));
-        }
         catch (Exception e)
         {
-            return ProcessException(e, "Unhandled exception encountered.",
-                message => _emailer.TrySendExceptionEmail(e, message));
+            _activityBoard.LogFailedStatus(e.Message);
+            Log.Error(e, e.Message);
+            _emailer.TrySendExceptionEmail(e, e.Message);
+            return e.Message;
         }
-    }
-
-    private string ProcessException(Exception e, string message, Func<string, bool> trySendEmail)
-    {
-        _activityBoard.LogFailedStatus(message);
-        Log.Error(e, message);
-        trySendEmail(message);
-        return e.Message;
     }
 }

@@ -9,43 +9,39 @@ namespace IntelSap.Common;
 /// <summary>
 /// An API to make activity board usage consistent and concise in code.
 /// </summary>
-public class ActivityBoard
+public static class ActivityBoard
 {
-    public IDbController ActivityBoardController { get; }
+    public static void LogPayloadSent(this IDbController activityBoard, string payload) =>
+        activityBoard.UpsertActionEntry(new ActionStatus("Update", "Sent", "", payload));
 
-    public ActivityBoard(IDbController activityBoardController) =>
-        ActivityBoardController = activityBoardController;
+    public static void LogPayloadReceived(this IDbController activityBoard, string payload) =>
+        activityBoard.UpsertActionEntry(new ActionStatus("Request", "Received", "", payload));
 
-    public void LogPayloadSent(string payload) =>
-        ActivityBoardController.UpsertActionEntry(
-            new ActionStatus("Update", "Sent", "", payload));
+    public static void LogLaunchStatus(this IDbController activityBoard, string message) =>
+        LogStatus(activityBoard, "Launching", message);
 
-    public void LogPayloadReceived(string payload) =>
-        ActivityBoardController.UpsertActionEntry(
-            new ActionStatus("Request", "Received", "", payload));
+    public static void LogFailedStatus(this IDbController activityBoard, string message) =>
+        LogStatus(activityBoard, "Failed", message);
 
-    public void LogLaunchStatus(string message) => LogStatusMessage("Launching", message);
+    public static void LogCompletedStatus(this IDbController activityBoard, string message) =>
+        LogStatus(activityBoard, "Completed", message);
 
-    public void LogFailedStatus(string message) => LogStatusMessage("Failed", message);
-
-    public void LogCompletedStatus(string message) => LogStatusMessage("Completed", message);
-
-    private void LogStatusMessage(string status, string message) =>
-        ActivityBoardController.CreateProgramStatusEntry(new ProgramStatus(status, message));
+    private static void LogStatus(IDbController activityBoard, string status, string message) =>
+        activityBoard.CreateProgramStatusEntry(new ProgramStatus(status, message));
 
     /// <summary>
     /// Initializes the connection to the database which will be your activity board.
     /// </summary>
     /// <param name="options"></param>
-    /// <returns>An instance of this class for interfacing with the activity board.</returns>
+    /// <returns>A IDbController that has been set up as an activity board.</returns>
     /// <exception cref="ChemStarTechnicalException"></exception>
-    public static ActivityBoard MigrateActivityBoard(DbContextOptions options)
+    public static IDbController MigrateActivityBoard(DbContextOptions options)
     {
         try
         {
             var activityBoardDbController = new DbController(options);
             activityBoardDbController.MigrateDatabase();
-            return new ActivityBoard(activityBoardDbController);
+            return activityBoardDbController;
         }
         catch (Exception e)
         {

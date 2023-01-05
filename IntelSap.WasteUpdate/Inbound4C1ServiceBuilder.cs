@@ -1,7 +1,6 @@
 ﻿using ChemStarCommon.Exceptions;
 using ChemStarCoreApiHelper;
 using ChemStarCoreApiHelper.Disposition.TecSysWmsImplementation;
-using ChemStarDatabaseHelper.Database;
 using ChemStarEmailHelper;
 using ChemStarWmsDataHelper;
 using IntelSap.Common;
@@ -29,7 +28,7 @@ public static class Inbound4C1ServiceBuilder
     ) =>
         new(new InboundPipServiceOptions {PipName = "Waste Update (4C1)"},
             emailController,
-            MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
+            ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
             new Pip4C1PayloadConverter(),
             new Payload4C1Processor(
                 new WmsInventoryAccessor(
@@ -38,20 +37,6 @@ public static class Inbound4C1ServiceBuilder
                     CreateDispositionController(),
                     new WasteDispositionRequestBuilder()),
                 emailController));
-
-    private static ActivityBoard MigrateActivityBoard(DbContextOptions options)
-    {
-        try
-        {
-            var activityBoardDbController = new DbController(options);
-            activityBoardDbController.MigrateDatabase();
-            return new ActivityBoard(activityBoardDbController);
-        }
-        catch (Exception e)
-        {
-            throw new ChemStarTechnicalException("Failed to migrate activity board database.", e);
-        }
-    }
 
     private static IDispositionController CreateDispositionController()
     {
