@@ -5,17 +5,17 @@ using Serilog;
 
 namespace IntelSap.WasteUpdate._4C1;
 
-public class Request4C1 : IRequest
+public class Pip4C1RnifRequest : IRequest
 {
     private readonly Rnifreceiver _receiver;
 
-    public Request4C1(Rnifreceiver receiver) => _receiver = receiver;
+    public Pip4C1RnifRequest(Rnifreceiver receiver) => _receiver = receiver;
 
     public string Parse()
     {
+        Log.Debug("Parsing request contents.");
         try
         {
-            Log.Debug("Parsing request contents.");
             _receiver.ReadRequest();
             _receiver.ParseHeaders();
             _receiver.ParseRequest();
