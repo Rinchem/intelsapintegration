@@ -90,11 +90,11 @@ internal class InventoryEntity
             productAlias.IntelUom,
             (warehouse, productAlias.StorageLocation),
             holdCode,
-            "Project",
+            "Standard",
             inventoryItem.Lot,
             inventoryItem.Quantity * productAlias.IntelUomConversionFactor,
             inventoryItem.EndUserPartNumber,
-            "Project");
+            "Standard");
     }
 
     private static string GetFieldIfHomogenous(IReadOnlyCollection<string?> fields, string title)
