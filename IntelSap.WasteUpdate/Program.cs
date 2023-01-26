@@ -1,14 +1,19 @@
+using ChemStarEmailHelper;
 using IntelSap.WasteUpdate;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 using Serilog.Events;
 
 if (TrySetupLogger()) return;
+var emailer = new EmailController(Configuration.EmailOptions);
 
 Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.TryAddSingleton<IEmailController>(emailer);
+builder.Services.TryAddScoped(_ => Inbound4C1ServiceBuilder.Build4C1Controller(emailer));
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

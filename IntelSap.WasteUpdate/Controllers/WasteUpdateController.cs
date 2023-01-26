@@ -1,5 +1,7 @@
 ﻿using ChemStarEmailHelper;
+using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate._4C1;
+using IntelSap.WasteUpdate.Domain;
 using Microsoft.AspNetCore.Mvc;
 using nsoftware.IPWorksEDI;
 using Serilog;
@@ -10,25 +12,33 @@ namespace IntelSap.WasteUpdate.Controllers;
 [Route("/")]
 public class WasteUpdateController : ControllerBase
 {
-    private const string PipName = "Waste Update (4C1)";
+    private readonly IEmailController _emailer;
+    private readonly InboundPipService<WasteUpdateEntity> _wasteUpdateService;
+
+    public WasteUpdateController
+    (
+        IEmailController emailer,
+        InboundPipService<WasteUpdateEntity> wasteUpdateService
+    )
+    {
+        _emailer = emailer;
+        _wasteUpdateService = wasteUpdateService;
+    }
 
     [HttpPost]
     public void Post()
     {
-        Log.Information($"POST: {PipName}");
-        var emailController = new EmailController(Configuration.EmailOptions);
-
+        Log.Information("POST: Waste Update (4C1)");
         try
         {
-            var wasteUpdateService = Inbound4C1ServiceBuilder.Build4C1Controller(emailController);
-            var wasteRequest = new Pip4C1RnifRequest(new Rnifreceiver(HttpContext));
-            wasteUpdateService.ProcessRequest(wasteRequest);
+            _wasteUpdateService.ProcessRequest(
+                new Pip4C1RnifRequest(new Rnifreceiver(HttpContext)));
         }
         catch (Exception e)
         {
             const string message = "Something went wrong in the API controller.";
             Log.Error(e, message);
-            emailController.TrySendExceptionEmail(e, message);
+            _emailer.TrySendExceptionEmail(e, message);
         }
     }
 }
