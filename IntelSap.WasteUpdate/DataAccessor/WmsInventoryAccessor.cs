@@ -25,7 +25,7 @@ public class WmsInventoryAccessor
         WasteUpdateEntity wasteUpdate
     )
     {
-        Log.Debug("Updating inventory from WMS.");
+        Log.Debug("Fetching requested Inventory data from WMS.");
         try
         {
             return wasteUpdate.LineItems.Select(requestedItem =>
