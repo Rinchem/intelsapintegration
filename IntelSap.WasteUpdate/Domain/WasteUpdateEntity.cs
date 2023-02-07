@@ -21,9 +21,11 @@ public class WasteUpdateEntity
         if (wasteUpdateData.IsNullOrEmpty())
             throw new ChemStarDataException("No line items sent specify Waste Update payload.");
 
-        // TODO: Double check the mapping for this request code.
-        WasteType = payload.GlobalDocumentFunctionCode
-                    ?? throw new ChemStarDataException("The GlobalDocumentFunctionCode was null.");
+        // Example documentIdentifier "3PL_DM_InvMovement_551_0000000305254063"
+        var documentIdentifier = payload.ThisDocumentIdentifier.ProprietaryDocumentIdentifier;
+        var wasteType = documentIdentifier?.Split('_').ElementAtOrDefault(3);
+        WasteType = wasteType ?? throw new ChemStarDataException(
+            "The inventory adjustment type could not be derived from the ProprietaryDocumentIdentifier.");
         LineItems = wasteUpdateData;
     }
 }

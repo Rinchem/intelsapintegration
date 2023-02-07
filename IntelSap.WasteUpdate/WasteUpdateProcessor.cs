@@ -1,4 +1,4 @@
-﻿using ChemStarCommon.Exceptions;
+using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
 using IntelSap.Common.Inbound;
 using IntelSap.WasteUpdate.DataAccessor;
@@ -43,8 +43,14 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
     {
         Log.Debug("Processing waste update data.");
 
-        // Ignore non-"501" waste type requests
-        if (payload.WasteType != "501") return payload.WasteType;
+        // Ignore non-"551" waste type requests
+        if (payload.WasteType != "551")
+        {
+            Log.Warning(
+                "This service only expects to handle inventory scrap adjustments of type 551. " +
+                $"Type ${payload.WasteType} was received.");
+            return payload.WasteType;
+        }
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
 
