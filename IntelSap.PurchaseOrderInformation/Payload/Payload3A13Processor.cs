@@ -26,7 +26,7 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationNo
     }
 
 
-    public bool ProcessPayload(PurchaseOrderInformationNotification payload)
+    public string ProcessPayload(PurchaseOrderInformationNotification payload)
     {
         var purchaseOrderNumber =
             payload.PurchaseOrderInformation.PurchaseOrderIdentifier.ProprietaryDocumentIdentifier;
@@ -42,7 +42,7 @@ public class Payload3A13Processor : IPayloadProcessor<PurchaseOrderInformationNo
         //Identify and cancel any old invalid orders
         var ordersToCancel = IdentifyExistingUnusedOrders(simplified3A13s, existingClientOnlyData);
         CancelExistingUnusedOrders(ordersToCancel);
-        return true;
+        return "";
     }
 
 
