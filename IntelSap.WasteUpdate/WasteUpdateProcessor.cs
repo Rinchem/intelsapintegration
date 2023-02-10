@@ -38,8 +38,7 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
     /// will not be processed.
     /// </summary>
     /// <param name="payload">Inventory items to be marked as waste.</param>
-    /// <returns>The WasteType code from the WasteUpdate payload.</returns>
-    public string ProcessPayload(WasteUpdateEntity payload)
+    public void ProcessPayload(WasteUpdateEntity payload)
     {
         Log.Debug("Processing waste update data.");
 
@@ -49,7 +48,7 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
             Log.Warning(
                 "This service only expects to handle inventory scrap adjustments of type 551. " +
                 $"Type ${payload.WasteType} was received.");
-            return payload.WasteType;
+            return;
         }
 
         var requestedInventory = _wmsAccessor.GetRequestedInventory(payload);
@@ -77,7 +76,5 @@ public class WasteUpdateProcessor : IPayloadProcessor<WasteUpdateEntity>
 
         if (scrapResults.Any(i => !i.Response.IsSuccessful))
             throw new ChemStarTechnicalException("Disposition request unsuccessful.");
-
-        return payload.WasteType;
     }
 }

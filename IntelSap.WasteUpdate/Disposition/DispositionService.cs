@@ -39,11 +39,15 @@ public class DispositionService
     (
         DispositionResponse response,
         DispositionRequest request
-    ) =>
-        response.ItemResponses.Join(
-            request.Items ??
-            throw new ChemStarTechnicalException("Null items in disposition response."),
+    )
+    {
+        if (request.Items == null)
+            throw new ChemStarTechnicalException("Null items in disposition response.");
+
+        return response.ItemResponses.Join(
+            request.Items,
             responseItem => responseItem.RecordId,
             recordItem => recordItem.InventoryId.ToString(),
             (responseItem, recordItem) => new DispositionResults(recordItem, responseItem));
+    }
 }
