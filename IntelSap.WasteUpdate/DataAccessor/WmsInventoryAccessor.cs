@@ -12,7 +12,7 @@ public class WmsInventoryAccessor
 
     public IWmsDbContext WmsDbContext { get; set; }
 
-    public record WasteUpdateRequestAndMatchingInventory(
+    public record WasteUpdateDatumAndMatchingInventory(
         WasteUpdateDatum RequestWasteItem,
         List<WmsInventoryV1> MatchingInventoryItems)
     {
@@ -20,7 +20,7 @@ public class WmsInventoryAccessor
         public decimal MatchingWmsQuantity => MatchingInventoryItems.Sum(i => i.Quantity);
     }
 
-    public List<WasteUpdateRequestAndMatchingInventory> GetRequestedInventory
+    public List<WasteUpdateDatumAndMatchingInventory> GetRequestedInventory
     (
         WasteUpdateEntity wasteUpdate
     )
@@ -38,7 +38,7 @@ public class WmsInventoryAccessor
                         where inventory.EndUserPartNumber == requestedItem.ProprietaryProductId
                         select inventory)
                     .ToList();
-                return new WasteUpdateRequestAndMatchingInventory(requestedItem, wmsItems);
+                return new WasteUpdateDatumAndMatchingInventory(requestedItem, wmsItems);
             }).ToList();
         }
         catch (Exception e)

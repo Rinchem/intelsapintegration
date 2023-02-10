@@ -8,7 +8,7 @@ public static class UnmatchedInventoryNotification
     public static void SendUnmatchedInventoryEmail
     (
         this IEmailController emailer,
-        IEnumerable<WasteUpdateRequestAndMatchingInventory> unmatchedInventory
+        IEnumerable<WasteUpdateDatumAndMatchingInventory> unmatchedInventory
     ) =>
         emailer.SendDataSupportEmail(
             "No matching inventory data in WMS (Lot / ProductId):" +

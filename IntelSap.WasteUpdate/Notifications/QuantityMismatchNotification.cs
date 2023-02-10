@@ -8,7 +8,7 @@ public static class QuantityMismatchNotification
     public static void SendQuantityMismatchEmail
     (
         this IEmailController emailer,
-        IEnumerable<WasteUpdateRequestAndMatchingInventory> requestedInventory
+        IEnumerable<WasteUpdateDatumAndMatchingInventory> requestedInventory
     )
     {
         var mismatchedQuantityItems = requestedInventory
