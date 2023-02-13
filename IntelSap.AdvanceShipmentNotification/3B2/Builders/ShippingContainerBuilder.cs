@@ -5,7 +5,7 @@ namespace IntelSap.AdvanceShipmentNotification._3B2.Builders;
 
 public class ShippingContainerBuilder
 {
-    public static ShippingContainerItem Build(bool isFinal3B2, Simple3B2LineItem simple3B2Line)
+    public static ShippingContainerItem Build(bool isFinal3B2, Simple3B2LineItem simple3B2Line, int lineNumber)
     {
         var containerItem = new ShippingContainerItem
         {
@@ -26,8 +26,8 @@ public class ShippingContainerBuilder
             {
                 ProductQuantity = simple3B2Line.Quantity
             },
-            DocumentSubLineLotShipReference =
-                DocumentSubLineLotShipReferenceBuilder.BuildDocumentSubLineLotShipReference(isFinal3B2, simple3B2Line)
+            DocumentSubLineLotShipReference = DocumentSubLineLotShipReferenceBuilder
+                .BuildDocumentSubLineLotShipReference(isFinal3B2, simple3B2Line, lineNumber)
         };
 
         return containerItem;

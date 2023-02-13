@@ -57,6 +57,13 @@ public record Simple3B2LineItemInfo
     public string UnitOfMeasure { get; init; }
     public decimal UnitOfMeasureConversionFactor { get; init; }
 
+    //While the data structure indicates that this should only be at the sub line level
+    //Intel has requested that we keep LineItem and SubLineItem 1 to 1 for now
+    //LotNumber and LineNumber are included here so they can be accounted for in the grouping
+    public string LotNumber { get; init; }
+    public int LineNumber { get; init; }
+
+
     public Simple3B2LineItemInfo(Simple3B2Info simple3B2Info, WmsOrderInventoryTransactionV1 wmsTransaction)
     {
         var productAliasInfo = Configuration.ProductAliasTable.GetAliasObjectOrNull(wmsTransaction.Sku);
@@ -66,6 +73,8 @@ public record Simple3B2LineItemInfo
             wmsTransaction.EndUserPartNumber ?? "";
         UnitOfMeasure = productAliasInfo?.IntelUom ?? "";
         UnitOfMeasureConversionFactor = productAliasInfo?.IntelUomConversionFactor ?? 1;
+        LotNumber = wmsTransaction.Lot ?? "";
+        LineNumber = wmsTransaction.OrderLineNumber ?? 0;
     }
 }
 
@@ -81,7 +90,6 @@ public record Simple3B2SubLineItem(Simple3B2SubLineItemInfo Info, List<WmsOrderI
 public record Simple3B2SubLineItemInfo
 {
     public Simple3B2LineItemInfo Simple3B2LineItemInfo { get; init; }
-    public int Quantity { get; init; }
     public string GlobalDocumentReferenceTypeCode { get; init; }
     public int LineNumber { get; init; }
     public string LotNumber { get; init; }
@@ -94,8 +102,6 @@ public record Simple3B2SubLineItemInfo
     {
         Simple3B2LineItemInfo =
             simple3B2LineItemInfo;
-        Quantity =
-            (int)wmsTransaction.Quantity;
         GlobalDocumentReferenceTypeCode =
             isFinalOrder
                 ? "Replenishment Order"

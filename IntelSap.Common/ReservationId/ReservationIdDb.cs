@@ -139,15 +139,4 @@ public class ReservationIdDb : IReservationIdDb
 
         dbContext.SaveChanges();
     }
-
-    public bool HasOrderBeenProcessed(string orderName)
-    {
-        using var dbContext = new ReservationIdDbContext(_dbConnectionString);
-        var matchingRecord = dbContext.ReservationIdStorages
-            .Where(record => orderName == record.OrderName)
-            .ToList()
-            .First();
-
-        return matchingRecord.OrderStatus == "Processed";
-    }
 }

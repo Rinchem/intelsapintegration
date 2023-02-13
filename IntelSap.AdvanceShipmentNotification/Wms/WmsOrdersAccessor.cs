@@ -39,13 +39,13 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
             .Where(transaction =>
                 transaction.Type == relevantTransactionType &&
                 transaction.CreateStamp > lookBackStartTime &&
-                relevantSkus.Contains(transaction.Sku)
+                relevantSkus.Contains(transaction.Sku!)
             )
             .Take(orderLimit);
 
         var relevantOrderNames = relevantTransactions
             .Select(transaction => transaction.OrderName ?? "")
-            .ToHashSet();
+            .ToHashSet(); //Only take unique order names
 
         return relevantOrderNames;
     }
