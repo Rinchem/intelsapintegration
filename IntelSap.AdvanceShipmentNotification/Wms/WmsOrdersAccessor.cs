@@ -55,7 +55,12 @@ internal class WmsOrdersAccessor : IWmsOrdersAccessor
         using var wmsDbContext = new WmsDbContext(_optionsBuilder.Options);
         var order = wmsDbContext.WmsOrders
             .Where(order => order.Name == orderName)
-            .Include(order => order.InventoryTransactions)
+            .Include(order =>
+                order.InventoryTransactions
+                    .Where(transaction =>
+                        transaction.Type == (_isFinal3B2 ? "SHIP" : "RPCK")
+                    )
+            )
             .Include(order => order.Lines)
             .FirstOrDefault();
         return order;

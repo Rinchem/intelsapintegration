@@ -64,15 +64,7 @@ public class AdvanceShipmentProcessor
             // Don't end program if one order fails, continue on to the next.
             try
             {
-                // Skip any orders that shouldn't be processed
-                if (!ShouldOrderBeProcessed(orderName)) continue;
-
-                //Process the order
-                _wmsOrderProcessor.ProcessOrder(orderName);
-
-                //Mark the order as processed
-                if (_isFinal3B2)
-                    _reservationDb.MarkOrderAsProcessed(orderName, "Processed");
+                ProcessAndRecordOrder(orderName);
             }
             catch (Exception ex)
             {
@@ -87,6 +79,19 @@ public class AdvanceShipmentProcessor
             ? $"Unsuccessful 3B2 run complete. {failureCount} failures."
             : "Successful 3B2 run complete. No failures.";
         _activityBoardDb.CreateProgramStatusEntry(new ProgramStatus("Completed.", statusMessage));
+    }
+
+    public void ProcessAndRecordOrder(string orderName)
+    {
+        // Skip any orders that shouldn't be processed
+        if (!ShouldOrderBeProcessed(orderName)) return;
+
+        //Process the order
+        _wmsOrderProcessor.ProcessOrder(orderName);
+
+        //Mark the order as processed
+        if (_isFinal3B2)
+            _reservationDb.MarkOrderAsProcessed(orderName, "Processed");
     }
 
     private HashSet<string> GetRelevantOrderNames()

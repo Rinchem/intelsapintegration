@@ -55,9 +55,19 @@ internal class Program
             {
                 var input = Console.ReadLine() ?? "";
                 if (input == "fin")
-                {
                     kill = true;
-                }
+                else if (!string.IsNullOrEmpty(input))
+                    try
+                    {
+                        Log.Information($"Direct process order {input} has started.");
+                        using var scope = serviceProvider.CreateScope();
+                        scope.ServiceProvider.GetRequiredService<AdvanceShipmentProcessor>()
+                            .ProcessAndRecordOrder(input);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex, $"Failed to direct process order {input}.");
+                    }
             }
         }
         catch (Exception e)
