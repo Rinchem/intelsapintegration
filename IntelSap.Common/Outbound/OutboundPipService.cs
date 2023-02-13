@@ -53,7 +53,7 @@ public class OutboundPipService<TDb>
             var payload = _snapshotConverter.ConvertToPayload(snapshot);
 
             Log.Debug("Sending payload");
-            Log.Debug(JsonSerializer.Serialize(payload));
+            Log.Debug(payload);
 
             _sender.Send(payload);
             _activityBoard.LogPayloadSent(payload);
