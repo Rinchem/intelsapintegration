@@ -135,7 +135,7 @@ internal static class Pip4C1PayloadBuilder
             InventoryReportDateTime = new InventoryReportDateTime
             {
                 DateTimeStamp =
-                    DateTime.Now.ToString("yyyyMMddThhmmss.fffZ", CultureInfo.InvariantCulture)
+                    DateTime.UtcNow.ToString("yyyyMMddThhmmss.fffZ", CultureInfo.InvariantCulture)
             },
             InventoryReportLineItem = lineItems
         };
