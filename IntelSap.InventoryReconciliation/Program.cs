@@ -19,33 +19,34 @@ internal class Program
             Log.Information($"***** {Configuration.Environment} ENVIRONMENT DETECTED *****");
             Log.Information("----- Process for Intel SAP Inventory Reconciliation Started -----");
 
-            // Setup timer function to rerun based on timer configurable interval from AppSettings.
-            var isRunning = false;
-            _timer = new Timer(_ =>
-            {
-                if (isRunning)
-                {
-                    Log.Information("Current process hasn't finished skipping this run.");
-                    return;
-                }
-                isRunning = true;
+            //Commented out code below as it is currently setup with Task Scheduler, but may revert to timer in the future.
+            //// Setup timer function to rerun based on timer configurable interval from AppSettings.
+            //var isRunning = false;
+            //_timer = new Timer(_ =>
+            //{
+            //    if (isRunning)
+            //    {
+            //        Log.Information("Current process hasn't finished skipping this run.");
+            //        return;
+            //   }
+            //    isRunning = true;
 
                 var inventoryReconciliationService = Outbound4C1ServiceBuilder.Build(emailController);
                 inventoryReconciliationService.ProcessPayload();
 
-                isRunning = false;
-            }, null, 0, Configuration.TimerInterval);
+            //    isRunning = false;
+            //}, null, 0, Configuration.TimerInterval);
 
-            // Keep the integration running.
-            var kill = false;
-            while (!kill)
-            {
-                var input = Console.ReadLine() ?? "";
-                if (input == "fin")
-                {
-                    kill = true;
-                }
-            }
+            //// Keep the integration running.
+            //var kill = false;
+            //while (!kill)
+            //{
+            //    var input = Console.ReadLine() ?? "";
+            //    if (input == "fin")
+            //    {
+            //        kill = true;
+            //    }
+            //}
         }
         catch (ChemStarTechnicalException e)
         {
