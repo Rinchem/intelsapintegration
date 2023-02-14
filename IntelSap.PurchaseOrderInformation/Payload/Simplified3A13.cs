@@ -1,4 +1,5 @@
-﻿using IntelSap.PurchaseOrderInformation._3A13.Models;
+﻿using ChemStarCommon.Exceptions;
+using IntelSap.PurchaseOrderInformation._3A13.Models;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
@@ -57,16 +58,6 @@ public record Simplified3A13LineItem
     )
     {
         Header = header;
-        SupplierCode = Configuration.SupplierAliasTable.GetAliasValueOrRawValue(
-            payload
-                .PurchaseOrderInformation
-                .SoldBy
-                .PartnerRoleDescription
-                .BusinessDescription
-                .PartnerBusinessIdentification
-                .First(x => x.ProprietaryDomainIdentifier == "Supplier ID")
-                .ProprietaryBusinessIdentifier
-        ) ?? "";
         PurchaseOrderNumber = lineItem
             .DocumentReference
             .ProprietaryDocumentIdentifier;
@@ -104,8 +95,14 @@ public record Simplified3A13LineItem
             .ProductIdentification
             .PartnerProductIdentification
             .ProprietaryProductIdentifier;
+
         var productAliasInfo = Configuration.ProductAliasTable.GetAliasObjectOrNull(ProductNumber);
-        UnitOfMeasure = productAliasInfo?.RinchemUom ?? lineItem.GlobalProductUnitOfMeasureCode;
+        if (productAliasInfo == null)
+            throw new ChemStarDataException(
+                $"Product {ProductNumber} has not been set up for use with this integration.");
+
+        SupplierCode = productAliasInfo.RinchemSupplierCode;
+        UnitOfMeasure = productAliasInfo.RinchemUom;
         Quantity = (int)(subLineItem.OrderQuantity.RemainingQuantity.ProductQuantity /
             productAliasInfo?.RinchemUomConversionFactor ?? 1);
     }

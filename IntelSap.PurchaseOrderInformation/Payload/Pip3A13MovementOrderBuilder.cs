@@ -69,8 +69,7 @@ public class Pip3A13MovementOrderBuilder
                 SupplierCode = simplified3A13LineItem.SupplierCode,
                 LotNumber = "*",
                 UnitOfMeasure = simplified3A13LineItem.UnitOfMeasure,
-                ProductNumber =
-                    Configuration.SupplierAliasTable.GetAliasValueOrRawValue(simplified3A13LineItem.ProductNumber),
+                ProductNumber = simplified3A13LineItem.ProductNumber,
                 ProductNumberType = StringReferencesV1.OwnerPartNumber,
                 Quantity = simplified3A13LineItem.Quantity,
                 FreightComments = null,

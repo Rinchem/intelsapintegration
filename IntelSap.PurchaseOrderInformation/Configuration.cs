@@ -49,10 +49,6 @@ internal class Configuration
         Root["Pip3A13:ReferenceIdPrefix"] ??
         throw new Exception("Purchase Order Connection String is null in Configuration.");
 
-    public static readonly AliasTable SupplierAliasTable =
-        new(Root.GetSection("Pip3A13:SupplierAliases") ??
-            throw new Exception("SupplierAliases is null in Configuration."));
-
     public static AliasTable WarehouseAliasTable =
         new(Root.GetSection("Pip3A13:WarehouseAliases") ??
             throw new Exception("SupplierAliases is null in Configuration."));
@@ -60,8 +56,11 @@ internal class Configuration
     public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
         new(Root.GetSection("Pip3A13:ProductAliases"), section => new ProductMappingOptions
         {
-            RinchemUom = section["RinchemUom"],
-            RinchemUomConversionFactor = int.Parse(section["RinchemUomConversionFactor"])
+            RinchemSupplierCode = section["RinchemSupplierCode"] ??
+                                  throw new Exception("RinchemSupplierCode is null in Configuration."),
+            RinchemUom = section["RinchemUom"] ?? throw new Exception("RinchemUom is null in Configuration."),
+            RinchemUomConversionFactor = int.Parse(section["RinchemUomConversionFactor"] ??
+                                                   throw new Exception("RinchemUom is null in Configuration."))
         });
 
 
