@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ChemStarCommon" Version="1.3.0" />
+    <PackageReference Include="ChemStarCommon" Version="1.4.1" />
     <PackageReference Include="ChemStarCoreApiHelper" Version="1.3.0" />
     <PackageReference Include="ChemStarDatabaseHelper" Version="1.3.0" />
     <PackageReference Include="ChemStarEmailHelper" Version="1.3.0" />
@@ -58,13 +58,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="appsettings.Development.json">
+    <Content Update="IntelSap4C1WasteAppSettings.Development.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Update="appsettings.json">
+    <Content Update="IntelSap4C1WasteAppSettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Update="appsettings.Test.json">
+    <Content Update="IntelSap4C1WasteAppSettings.Test.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

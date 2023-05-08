@@ -1,4 +1,5 @@
-﻿using IntelSap.Common;
+﻿using ChemStarCommon.Encryption;
+using IntelSap.Common;
 using IntelSap.PurchaseOrderConfirmation.Simple4B2Payload;
 using Microsoft.Extensions.Configuration;
 
@@ -6,49 +7,49 @@ namespace IntelSap.PurchaseOrderConfirmation;
 
 internal class Configuration
 {
-    public static IConfigurationRoot Root = Initialize();
+    public static IConfigurationRoot Config = Decryptor.DecryptSettingsAndLoad("IntelSap4B2AppSettings").Result;
 
     public static readonly string? Environment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
 
     // General Configuration
-    public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
-    public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
-    public static readonly int TimerInterval = Convert.ToInt32(Root["Configuration:TimerInterval"]);
+    public static readonly string LogsFilePath = Config["Configuration:LogsFilePath"];
+    public static readonly string DebugLogsFilePath = Config["Configuration:DebugLogsFilePath"];
+    public static readonly int TimerInterval = Convert.ToInt32(Config["Configuration:TimerInterval"]);
 
     public static string PurchaseOrderDatabaseConnectionString =
-        Root["Configuration:PurchaseOrderConnectionString"];
+        Config["Configuration:PurchaseOrderConnectionString"];
 
     // Email Options
-    public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
+    public static readonly IConfigurationSection EmailOptions = Config.GetSection("EmailOptions");
 
     // Intel Options
-    public static readonly IConfigurationSection PipOptions = Root.GetSection("RosettaNetOptions");
+    public static readonly IConfigurationSection PipOptions = Config.GetSection("RosettaNetOptions");
 
     // WMS Options
-    public static readonly string WmsConnection = Root["WmsServerOptions:ConnectionString"];
-    public static readonly int OrderLimit = Convert.ToInt32(Root["WmsServerOptions:OrderLimit"]);
-    public static int HoursToLookBack = Convert.ToInt32(Root["WmsServerOptions:HowManyHoursToLookBack"]);
+    public static readonly string WmsConnection = Config["WmsServerOptions:ConnectionString1"];
+    public static readonly int OrderLimit = Convert.ToInt32(Config["WmsServerOptions:OrderLimit"]);
+    public static int HoursToLookBack = Convert.ToInt32(Config["WmsServerOptions:HowManyHoursToLookBack"]);
 
 
     // SQLite
-    public static readonly string ActivityBoardConnection = Root["Sqlite:ActivityBoardConnectionString"];
+    public static readonly string ActivityBoardConnection = Config["Sqlite:ActivityBoardConnectionString"];
 
     // Mapping
-    public static readonly string IntelDuns = Root["Pip4B2:IntelDuns"];
-    public static readonly string RinchemDuns = Root["Pip4B2:RinchemDuns"];
+    public static readonly string IntelDuns = Config["Pip4B2:IntelDuns"];
+    public static readonly string RinchemDuns = Config["Pip4B2:RinchemDuns"];
 
     // Alias tables
     public static readonly AliasTable WarehouseAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("WarehouseAliases"));
+        new(Config.GetSection("Pip4b2").GetSection("WarehouseAliases"));
 
     public static readonly AliasTable SupplierAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("SupplierAliases"));
+        new(Config.GetSection("Pip4b2").GetSection("SupplierAliases"));
 
     public static readonly AliasTable CarrierAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("CarrierAliases"));
+        new(Config.GetSection("Pip4b2").GetSection("CarrierAliases"));
 
     public static readonly AliasObjectTable<ProductMappingOptions> ProductAliasTable =
-        new(Root.GetSection("Pip4b2").GetSection("ProductAliases"), section => new ProductMappingOptions
+        new(Config.GetSection("Pip4b2").GetSection("ProductAliases"), section => new ProductMappingOptions
         {
             StorageLocation = section["StorageLocation"],
             IntelUom = section["IntelUom"],
@@ -59,18 +60,4 @@ internal class Configuration
 
     // Constants
     public static readonly string DateTimeStringFormat = "yyyyMMddThhmmss.fffZ";
-
-    private static IConfigurationRoot Initialize()
-    {
-        var devEnvironment = System.Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
-
-        Root = new ConfigurationBuilder()
-            .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-            .AddJsonFile("appsettings.json")
-            .AddJsonFile($"appsettings.{devEnvironment}.json", true, true)
-            .AddEnvironmentVariables()
-            .Build();
-
-        return Root;
-    }
 }

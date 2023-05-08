@@ -1,0 +1,15 @@
+{
+  "Configuration": {
+    "LogsFilePath": "",
+    "DebugLogsFilePath": ""
+  },
+
+  "Sqlite": {
+    "ReservationIdDbConnectionString": "",
+    "ActivityBoardDbConnectionString": ""
+  },
+
+  "EmailOptions": {
+      "ProjectIdentifier": "IntelSap.ShippingOrderRequest [3B12R]"
+    }
+  }

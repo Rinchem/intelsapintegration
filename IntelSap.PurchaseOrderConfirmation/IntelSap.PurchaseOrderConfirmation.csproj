@@ -27,22 +27,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="appsettings.Production.json">
+    <None Update="IntelSap4B2AppSettings.Production.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.Test.json">
+    <None Update="IntelSap4B2AppSettings.Test.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.Development.json">
+    <None Update="IntelSap4B2AppSettings.Development.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.json">
+    <None Update="IntelSap4B2AppSettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\IntelSap.Common\IntelSap.Common.csproj" />
+    <ProjectReference Include="..\IntelSap.PurchaseOrderInformation\IntelSap.PurchaseOrderInformation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

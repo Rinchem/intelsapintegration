@@ -1,0 +1,23 @@
+{
+  "Configuration": {
+    "LogsFilePath": "",
+    "DebugLogsFilePath": ""
+  },
+
+  "ActivityBoardOptions": {
+    "ConnectionString": ""
+  },
+
+  "EmailOptions": {
+    "ProjectIdentifier": "Intel SAP: Waste Update (4C1)"
+  },
+
+  "WarehouseEmailAddresses": "",
+
+  "Aliases": {
+    "Warehouse": {
+      "OR12": "16",
+      "NM03": "11"
+    }
+  }
+}

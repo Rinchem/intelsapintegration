@@ -5,10 +5,6 @@
     "TimerInterval": 160000
   },
 
-  "WmsServerOptions": {
-    "ConnectionString": ""
-  },
-
   "ActivityBoardOptions": {
     "ConnectionString": ""
   },
@@ -38,7 +34,7 @@
         "ToRole": "Inventory Information User",
         "ToService": "Inventory Information User Service",
         "PipCode": "4C1",
-        "PipInstanceId": "164976383055_09090",
+        "PipInstanceId": "164976383055_runningNumber",
         "PipVersion": "V02.03",
         "PartnerId": "002208627"
       }
@@ -46,26 +42,10 @@
   },
 
   "EmailOptions": {
-    "Host": "mail.rinchem.com",
-    "Port": 25,
-    "HostUsername": "",
-    "HostPassword": "",
-    "DefaultFromEmail": "",
-    "DefaultToEmails": "",
-    "DefaultCcEmails": "",
-    "DefaultBccEmails": "",
-    "DataSupportFromEmail": "",
-    "DataSupportToEmails": "",
-    "DataSupportCcEmails": "",
-    "DataSupportBccEmails": "",
-    "TechnicalSupportFromEmail": "",
-    "TechnicalSupportToEmails": "",
-    "TechnicalSupportCcEmails": "",
-    "TechnicalSupportBccEmails": "",
     "ProjectIdentifier": "Intel SAP Inventory Reconciliation (4C1)"
   },
 
-  "WarehouseList": "16,11",
+  "WarehouseList": "16",
 
   "Pip4C1": {
     "FromGlobalPartnerRoleClassificationCode": "Inventory Information Provider",
@@ -91,8 +71,7 @@
 
   "Aliases": {
     "Warehouse": {
-      "16": "OR12",
-      "11": "NM03"
+      "16": "OR12"
     },
 
     "HoldCode": {
@@ -100,6 +79,7 @@
       " ": "Available",
       "Ok": "Available",
       "OH": "On Hold",
+      "VH": "On Hold",
       "QA": "Quality Assurance"
     },
 
@@ -107,9 +87,19 @@
       "194316_INTEL": {
         "StorageLocation": "RM01",
         "IntelUom": "Gram",
-        "IntelUomConversionFactor": 250
+        "IntelUomConversionFactor": 1000
+      },
+      "194317_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 1000
       },
       "194304_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 250
+      },
+      "200235_INTEL": {
         "StorageLocation": "RM01",
         "IntelUom": "Gram",
         "IntelUomConversionFactor": 250
