@@ -1,60 +1,48 @@
-﻿namespace IntelSap.WasteUpdate;
+﻿using ChemStarCommon.Encryption;
+
+namespace IntelSap.WasteUpdate;
 
 internal class Configuration
 {
-    public static IConfigurationRoot Root = Initialize();
+    public static IConfigurationRoot Config = Decryptor.DecryptSettingsAndLoad("IntelSap4C1WasteAppSettings").Result;
 
     public static readonly string? Environment =
         System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 
     // Logging
-    public static readonly string? LogsFilePath = Root["Configuration:LogsFilePath"];
-    public static readonly string? DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public static readonly string? LogsFilePath = Config["Configuration:LogsFilePath"];
+    public static readonly string? DebugLogsFilePath = Config["Configuration:DebugLogsFilePath"];
 
     // Aliases
     public static readonly IConfigurationSection WarehouseAliases =
-        Root.GetSection("Aliases:Warehouse");
+        Config.GetSection("Aliases:Warehouse");
 
     // Email
-    public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
+    public static readonly IConfigurationSection EmailOptions = Config.GetSection("EmailOptions");
 
     public static readonly List<string> WarehouseEmailAddresses =
-        Root["WarehouseEmailAddresses"]?.Split(',').ToList()
+        Config["WarehouseEmailAddresses"]?.Split(',').ToList()
         ?? throw new Exception("List of warehouse codes is null in Configuration file.");
 
     // Database
     public static readonly string WmsConnectionString =
-        Root["WmsServerOptions:ConnectionString"]
+        Config["WmsServerOptions:ConnectionString1"]
         ?? throw new Exception("WMS connection string is null in Configuration.");
 
     public static readonly string ActivityBoardConnectionString =
-        Root["ActivityBoardOptions:ConnectionString"]
+        Config["ActivityBoardOptions:ConnectionString"]
         ?? throw new Exception("Activity Board connection string is null in Configuration.");
 
     // Disposition
     public static readonly string TecSysEndpoint =
-        Root["TecSys:TecSysEndpoint"]
+        Config["TecSys:Endpoint"]
         ?? throw new Exception("TecSys Endpoint is null in Configuration.");
 
     public static readonly string TecSysUsername =
-        Root["TecSys:TecSysUsername"]
+        Config["TecSys:Username"]
         ?? throw new Exception("TecSys Username is null in Configuration.");
 
     public static readonly string TecSysPassword =
-        Root["TecSys:TecSysPassword"]
+        Config["TecSys:Password"]
         ?? throw new Exception("TecSys Password is null in Configuration.");
-
-    private static IConfigurationRoot Initialize()
-    {
-        var devEnvironment = System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-
-        Root = new ConfigurationBuilder()
-            .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-            .AddJsonFile("appsettings.json")
-            .AddJsonFile($"appsettings.{devEnvironment}.json", true, true)
-            .AddEnvironmentVariables()
-            .Build();
-
-        return Root;
-    }
 }

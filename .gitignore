@@ -352,6 +352,7 @@ MigrationBackup/
 # USER ADDED ON IGNORE LIST
 #Log folders should not be tracked
 Logs/
-appsettings.*.json
+*AppSettings.*.*
+*GlobalIntegrationSettings*
 launchsettings.json
 nuget.config

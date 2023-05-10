@@ -86,9 +86,9 @@ internal class Program
             // Setup logger.
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
-                .WriteTo.File(config.DebugLogsFilePath, retainedFileCountLimit: 5,
+                .WriteTo.File(config.DebugLogsFilePath, retainedFileCountLimit: 31,
                     rollingInterval: RollingInterval.Day)
-                .WriteTo.File(config.LogsFilePath, LogEventLevel.Information, retainedFileCountLimit: 5,
+                .WriteTo.File(config.LogsFilePath, LogEventLevel.Information, retainedFileCountLimit: 31,
                     rollingInterval: RollingInterval.Day)
                 .WriteTo.Console(LogEventLevel.Debug)
                 .CreateLogger();

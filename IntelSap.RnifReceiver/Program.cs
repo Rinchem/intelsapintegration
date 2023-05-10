@@ -16,8 +16,8 @@ namespace IntelSap.RnifReceiver
                 // Setup logger.
                 Log.Logger = new LoggerConfiguration()
                     .MinimumLevel.Debug()
-                    .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
-                    .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information, retainedFileCountLimit: 5, rollingInterval: RollingInterval.Day)
+                    .WriteTo.File(Configuration.DebugLogsFilePath, retainedFileCountLimit: 31, rollingInterval: RollingInterval.Day)
+                    .WriteTo.File(Configuration.LogsFilePath, LogEventLevel.Information, retainedFileCountLimit: 31, rollingInterval: RollingInterval.Day)
                     .WriteTo.Console(LogEventLevel.Debug)
                     .CreateLogger();
             }

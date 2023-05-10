@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ChemStarCommon" Version="1.3.0" />
+    <PackageReference Include="ChemStarCommon" Version="1.4.1" />
     <PackageReference Include="ChemStarDatabaseHelper" Version="1.3.0" />
     <PackageReference Include="ChemStarEmailHelper" Version="1.3.0" />
     <PackageReference Include="ChemStarWmsDataHelper" Version="1.3.0" />
@@ -25,19 +25,37 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="appsettings.Development.json">
+    <None Update="IntelSap3B2AppSettings.Development.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.Development.json">
+    <None Update="IntelSap3B2AppSettings.ProductionFinal3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettings.ProductionInitial3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettings.TestFinal3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettings.TestInitial3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettingsFinal.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.Development.json">
+    <None Update="IntelSap3B2AppSettings.DevelopmentFinal3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettings.DevelopmentInitial3B2.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.json">
+    <None Update="IntelSap3B2AppSettings.DevelopmentInitial3B2.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="appsettings.Test.json">
+    <None Update="IntelSap3B2AppSettings.DevelopmentInitial3B2.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </None>
+    <None Update="IntelSap3B2AppSettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

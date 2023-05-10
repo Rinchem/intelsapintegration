@@ -1,28 +1,16 @@
-﻿namespace IntelSap.ShippingOrderRequest;
+﻿using ChemStarCommon.Encryption;
+
+namespace IntelSap.ShippingOrderRequest;
 
 internal class Configuration
 {
-    public static IConfigurationRoot Root = Initialize();
+    public static IConfigurationRoot Config = Decryptor.DecryptSettingsAndLoad("IntelSap3B12RAppSettings").Result;
     // Logging.
-    public static readonly string LogsFilePath = Root["Configuration:LogsFilePath"];
-    public static readonly string DebugLogsFilePath = Root["Configuration:DebugLogsFilePath"];
+    public static readonly string LogsFilePath = Config["Configuration:LogsFilePath"];
+    public static readonly string DebugLogsFilePath = Config["Configuration:DebugLogsFilePath"];
     // Email Options
-    public static readonly IConfigurationSection EmailOptions = Root.GetSection("EmailOptions");
+    public static readonly IConfigurationSection EmailOptions = Config.GetSection("EmailOptions");
     // SQLite
-    public static readonly string ActivityBoardDbConnection = Root["Sqlite:ActivityBoardDbConnectionString"];
-    public static readonly string ReservationIdDbConnection = Root["Sqlite:ReservationIdDbConnectionString"];
-
-    private static IConfigurationRoot Initialize()
-    {
-        var devEnvironment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
-
-        Root = new ConfigurationBuilder()
-            .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-            .AddJsonFile("appsettings.json")
-            .AddJsonFile($"appsettings.{devEnvironment}.json", true, true)
-            .AddEnvironmentVariables()
-            .Build();
-
-        return Root;
-    }
+    public static readonly string ActivityBoardDbConnection = Config["Sqlite:ActivityBoardDbConnectionString"];
+    public static readonly string ReservationIdDbConnection = Config["Sqlite:ReservationIdDbConnectionString"];
 }
