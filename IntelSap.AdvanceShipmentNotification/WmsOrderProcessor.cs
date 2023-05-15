@@ -53,6 +53,12 @@ public class WmsOrderProcessor
             return;
         }
 
+        if (order.PurchaseOrderNumber.StartsWith("300"))
+        {
+            Log.Information("Skipping order due to Purchase Order number beginning with 300.");
+            return;
+        }
+
         var simple3B2s = _simple3B2Builder.Build(_isFinal3B2, order, new ReservationIdStorage());
         Log.Information($"Built {simple3B2s.Count} simple 3B2s");
         foreach (var simple3B2 in simple3B2s) ProcessSimple3B2(simple3B2);
