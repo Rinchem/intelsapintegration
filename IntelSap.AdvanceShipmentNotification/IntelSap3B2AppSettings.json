@@ -1,0 +1,93 @@
+{
+  "Configuration": {
+    "LogsFilePath": "",
+    "DebugLogsFilePath": "",
+    "TimerInterval": 160000
+  },
+
+  "WmsServerOptions": {
+    "HowManyHoursToLookBack": 1,
+    "WmsOrderLimit": 1
+  },
+
+  "Sqlite": {
+    "ActivityBoardConnectionString": "",
+    "ReservationIdConnectionString": ""
+  },
+
+  "EmailOptions": {
+    "ProjectIdentifier": "IntelSap.AdvanceShipmentNotification [3B2]"
+  },
+
+  "RosettaNetOptions": {
+    "IntelConnection": {
+      "ApiEndpoint": "",
+      "SigningCertificate": "",
+      "SigningCertificatePassword": ""
+    },
+    "Headers": {
+      "Preamble": {
+        "StandardName": "RosettaNet",
+        "StandardVersion": "V02.00"
+      },
+      "Delivery": {
+        "SecureTransportRequired": true,
+        "MessageReceiverId": "047897855",
+        "MessageSenderId": "002208627",
+        "MessageTrackingId": "TrackingId"
+      },
+      "ServiceHeader": {
+        "BusinessActivity": "Notify of Advance Shipment",
+        "FromRole": "Shipper",
+        "FromService": "Shipper Service",
+        "ActionCode": "Advance Shipment Notification Action",
+        "ToRole": "Shipment Requester",
+        "ToService": "Receiver Service",
+        "PipCode": "3B2",
+        "PipInstanceId": "973582_",
+        "PipVersion": "V01.01",
+        "PartnerId": "002208627"
+      }
+    }
+  },
+
+  "3B2Info": {
+    "IsFinal3B2": false,
+    "RinchemDunsNumber": "002208627",
+    "IntelDunsNumber": "047897855",
+    "RinchemEmail": "chem-star_team@rinchem.com"
+  },
+
+  "IntelPlantCodeTable": {
+    "16": "OR12",
+    "11": "NM03"
+  },
+
+  "CarrierServicesTable": {
+    "Rinchem": "RCHM",
+    "RIN-HTR": "RCHM"
+  },
+
+  "ProductAliasesTable": {
+    "200235_INTEL": {
+      "StorageLocation": "RM01",
+      "IntelUom": "Gram",
+      "IntelUomConversionFactor": 250
+    },
+    "194316_INTEL": {
+      "StorageLocation": "RM01",
+      "IntelUom": "Gram",
+      "IntelUomConversionFactor": 1000
+    },
+    "194317_INTEL": {
+      "StorageLocation": "RM01",
+      "IntelUom": "Gram",
+      "IntelUomConversionFactor": 1000
+    },
+    "194304_INTEL": {
+      "StorageLocation": "RM01",
+      "IntelUom": "Gram",
+      "IntelUomConversionFactor": 250
+    }
+  }
+}

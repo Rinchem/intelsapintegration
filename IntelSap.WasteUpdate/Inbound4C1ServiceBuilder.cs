@@ -1,0 +1,53 @@
+﻿using ChemStarCommon.Exceptions;
+using ChemStarCoreApiHelper;
+using ChemStarCoreApiHelper.Disposition.TecSysWmsImplementation;
+using ChemStarEmailHelper;
+using ChemStarWmsDataHelper;
+using IntelSap.Common;
+using IntelSap.Common.Inbound;
+using IntelSap.WasteUpdate._4C1;
+using IntelSap.WasteUpdate.DataAccessor;
+using IntelSap.WasteUpdate.Disposition;
+using IntelSap.WasteUpdate.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace IntelSap.WasteUpdate;
+
+public static class Inbound4C1ServiceBuilder
+{
+    private static readonly DbContextOptionsBuilder<WmsDbContext> WmsOptionsBuilder =
+        new DbContextOptionsBuilder<WmsDbContext>().UseSqlServer(Configuration.WmsConnectionString);
+
+    private static readonly DbContextOptionsBuilder ActivityBoardOptionsBuilder =
+        new DbContextOptionsBuilder().UseSqlite(Configuration.ActivityBoardConnectionString);
+
+    public static InboundPipService<WasteUpdateEntity> Build4C1Controller
+    (
+        IEmailController emailController
+    ) =>
+        new(new InboundPipServiceOptions {PipName = "Waste Update (4C1)"},
+            emailController,
+            ActivityBoard.MigrateActivityBoard(ActivityBoardOptionsBuilder.Options),
+            new Pip4C1PayloadConverter(),
+            new WasteUpdateProcessor(
+                new WmsInventoryAccessor(new WmsDbContext(WmsOptionsBuilder.Options)),
+                new DispositionService(
+                    CreateDispositionController(),
+                    new WasteDispositionRequestBuilder()),
+                emailController));
+
+    private static IDispositionController CreateDispositionController()
+    {
+        try
+        {
+            return new TecSysInventoryAdjustmentController(
+                Configuration.TecSysEndpoint,
+                Configuration.TecSysUsername,
+                Configuration.TecSysPassword);
+        }
+        catch (Exception e)
+        {
+            throw new ChemStarTechnicalException("Failed creating DispositionController.", e);
+        }
+    }
+}

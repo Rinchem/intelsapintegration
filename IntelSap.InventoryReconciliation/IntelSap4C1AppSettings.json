@@ -1,0 +1,110 @@
+{
+  "Configuration": {
+    "LogsFilePath": "",
+    "DebugLogsFilePath": "",
+    "TimerInterval": 160000
+  },
+
+  "ActivityBoardOptions": {
+    "ConnectionString": ""
+  },
+
+  "RosettaNetOptions": {
+    "IntelConnection": {
+      "ApiEndpoint": "",
+      "SigningCertificate": "",
+      "SigningCertificatePassword": ""
+    },
+    "Headers": {
+      "Preamble": {
+        "StandardName": "RosettaNet",
+        "StandardVersion": "V02.00"
+      },
+      "Delivery": {
+        "SecureTransportRequired": true,
+        "MessageReceiverId": "047897855",
+        "MessageSenderId": "002208627",
+        "MessageTrackingId": "TrackingId"
+      },
+      "ServiceHeader": {
+        "BusinessActivity": "Distribute Inventory Report",
+        "FromRole": "Inventory Information Provider",
+        "FromService": "Inventory Information Provider Service",
+        "ActionCode": "Inventory Report Notification Action",
+        "ToRole": "Inventory Information User",
+        "ToService": "Inventory Information User Service",
+        "PipCode": "4C1",
+        "PipInstanceId": "164976383055_runningNumber",
+        "PipVersion": "V02.03",
+        "PartnerId": "002208627"
+      }
+    }
+  },
+
+  "EmailOptions": {
+    "ProjectIdentifier": "Intel SAP Inventory Reconciliation (4C1)"
+  },
+
+  "WarehouseList": "16,11",
+
+  "Pip4C1": {
+    "FromGlobalPartnerRoleClassificationCode": "Inventory Information Provider",
+    "FromGlobalSupplyChainCode": "Semiconductor Manufacturing",
+    "FromGlobalPartnerClassificationCode": "Warehouser",
+    "GlobalDocumentFunctionCode": "Request",
+    "InventoryProprietaryDomainIdentifier1": "Plant",
+    "InventoryProprietaryDomainIdentifier2": "Storage Location",
+    "InventoryProprietaryIdentifierAuthority": "Intel",
+    "InventoryGlobalPartnerClassificationCode": "End User",
+    "ToContactName": "Intel",
+    "ToGlobalPartnerRoleClassificationCode": "Inventory Information User",
+    "ToGlobalSupplyChainCode": "Semiconductor Manufacturing",
+    "ToGlobalPartnerClassificationCode": "Manufacturer",
+    "RinchemDuns": "002208627",
+    "RinchemContactName": "Rinchem",
+    "RinchemEmailAddress": "chem-star_team@rinchem.com",
+    "RinchemTelephoneNumber": "505-345-3655",
+    "IntelDuns": "047897855",
+    "IntelEmailAddress": "b2b.tech.support@intel.com",
+    "IntelTelephoneNumber": "1-877-811-2574"
+  },
+
+  "Aliases": {
+    "Warehouse": {
+      "16": "OR12",
+      "11": "NM03"
+    },
+
+    "HoldCode": {
+      "": "Available",
+      " ": "Available",
+      "Ok": "Available",
+      "OH": "On Hold",
+      "VH": "On Hold",
+      "QA": "Quality Assurance"
+    },
+
+    "ProductAliases": {
+      "194316_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 1000
+      },
+      "194317_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 1000
+      },
+      "194304_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 250
+      },
+      "200235_INTEL": {
+        "StorageLocation": "RM01",
+        "IntelUom": "Gram",
+        "IntelUomConversionFactor": 250
+      }
+    }
+  }
+}

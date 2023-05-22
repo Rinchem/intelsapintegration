@@ -1,0 +1,12 @@
+﻿using IntelSap.Common.ReservationId.Models;
+
+namespace IntelSap.Common.ReservationId;
+
+public interface IReservationIdDb
+{
+    ReservationIdStorage StoreOrderInfo(string orderName, string costCode);
+    void StoreReservationId(int recordId, string reservationId);
+    void MarkOrderAsProcessed(string orderName, string processed);
+    List<ReservationIdStorage> FindMatchingRecords(string orderName, string costCode);
+    List<ReservationIdStorage> FindMatchingRecords(string orderName);
+}
