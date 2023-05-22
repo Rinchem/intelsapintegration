@@ -45,7 +45,7 @@
     "ProjectIdentifier": "Intel SAP Inventory Reconciliation (4C1)"
   },
 
-  "WarehouseList": "16",
+  "WarehouseList": "16,11",
 
   "Pip4C1": {
     "FromGlobalPartnerRoleClassificationCode": "Inventory Information Provider",
@@ -71,7 +71,8 @@
 
   "Aliases": {
     "Warehouse": {
-      "16": "OR12"
+      "16": "OR12",
+      "11": "NM03"
     },
 
     "HoldCode": {
