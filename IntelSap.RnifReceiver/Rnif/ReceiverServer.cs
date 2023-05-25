@@ -1,4 +1,4 @@
-﻿using System.Xml;
+using System.Xml;
 using ChemStarCommon.Exceptions;
 using ChemStarEmailHelper;
 using IntelSap.Common;
@@ -28,8 +28,10 @@ public class ReceiverServer
         try
         {
             ParseInMessage();
-            if (IsMessageAcknowledgement()) return;
-            HandleResponse();
+            if (IsMessageAcknowledgement()) 
+                return;
+
+            TryHandleResponse();
             SetPipType();
             rnifSender = SenderBuilder.Build(_rnifReceiver);
         }
@@ -59,6 +61,25 @@ public class ReceiverServer
         }
     }
 
+    /// <summary>
+    /// If a timeout occurs during Acknowledgement Post, the payload should continue to be sent to our API
+    ///  programs to continue processing.
+    /// </summary>
+    private void TryHandleResponse()
+    {
+        try
+        {
+            HandleResponse();
+        }
+        catch (Exception ex)
+        {
+            const string msg = "Warning: Rnif handler timed out during Acknowledgement Post().\n" +
+                "Generating email alert and moving on to routing to associated PIP endpoint.";
+            Log.Warning(ex, msg);
+            _emailController.SendExceptionEmail(ex, msg);
+        }
+    }
+
     private bool IsMessageAcknowledgement()
     {
         if (!_rnifReceiver.SignalCode.Contains("Acknowledgment")) 
@@ -69,6 +90,9 @@ public class ReceiverServer
 
     }
 
+    /// <summary>
+    /// Send response either synchronously or asynchronously back to Intel to acknowledge that we received their file.
+    /// </summary>
     private void HandleResponse()
     {
         // Override flag to skip sending Acknowledgment.
@@ -131,7 +155,7 @@ public class ReceiverServer
                 };
 
                 Log.Debug($"Sending Async Ack to: {Configuration.CustomerEndpoint}");
-                // Log.Debug(CommonMethods.LogEntireSenderPayload(rnifSender));
+
                 rnifSender.OnSSLServerAuthentication += AcceptCertificate;
                 rnifSender.Post();
 
@@ -180,7 +204,7 @@ public class ReceiverServer
                 Log.Debug("RequestHeaders: \n" + _rnifReceiver.Config("RequestHeaders") + "\n");
                 Log.Debug("RequestBody: \n" + _rnifReceiver.Config("RequestBody") + "\n");
 
-                    break;
+                break;
             }
             default:
                 throw new ArgumentOutOfRangeException();
