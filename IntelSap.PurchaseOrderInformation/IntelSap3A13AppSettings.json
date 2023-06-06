@@ -1,0 +1,50 @@
+{
+  "Configuration": {
+    "LogsFilePath": "",
+    "DebugLogsFilePath": "",
+    "PurchaseOrderDatabaseConnectionString":  "" 
+  },
+
+  "ActivityBoardOptions": {
+    "ConnectionString":
+      ""
+  },
+
+  "FileServer": {
+    "GeneratedPayloadsDirectory": ""
+  },
+
+  "EmailOptions": {
+    "ProjectIdentifier": "Intel SAP: Purchase Order Information Notification (3A13)"
+  },
+
+  "Pip3A13": {
+    "ReferenceIdPrefix": "INTELSAP",
+    "WarehouseAliases": {
+      "OR12": "16",
+      "NM03": "11"
+    },
+    "ProductAliases": {
+      "M94877-002": {
+        "RinchemSupplierCode":  "NAM", 
+        "RinchemUom": "SYRINGE",
+        "RinchemUomConversionFactor": 250
+      },
+      "K27301-001": {
+        "RinchemSupplierCode": "SUM-TOM",
+        "RinchemUom": "BAG",
+        "RinchemUomConversionFactor": 1000
+      },
+      "K27301-002": {
+        "RinchemSupplierCode": "SUM-TOM",
+        "RinchemUom": "BAG",
+        "RinchemUomConversionFactor": 1000
+      },
+      "M12046-002": {
+        "RinchemSupplierCode": "INTEL",
+        "RinchemUom": "SYRINGE",
+        "RinchemUomConversionFactor": 250
+      }
+    }
+  }
+}
