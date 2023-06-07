@@ -1,5 +1,6 @@
 ﻿using ChemStarCoreApiHelper.MovementOrder.Payloads.v1;
 using IntelSap.Common.PurchaseOrderDatabase.Models;
+using System;
 
 namespace IntelSap.PurchaseOrderInformation.Payload;
 
@@ -23,10 +24,12 @@ public class Pip3A13MovementOrderBuilder
     {
         var headerInfo = simplified3A13.Header;
         var lineItems = simplified3A13.Items;
+        var formattedDateTime = new DateTime(headerInfo.ShipDate.Year, headerInfo.ShipDate.Month, headerInfo.ShipDate.Day).ToString("yyyy-MM-dd");
+
         var movementOrder = new MovementOrderV1
         {
             ReferenceId =
-                $"{Configuration.ReferenceIdPrefix}_{headerInfo.PurchaseOrderNumber}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
+                $"{Configuration.ReferenceIdPrefix}_{headerInfo.PurchaseOrderNumber}_{formattedDateTime}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
             ReferenceValues = BuildReferenceValues(headerInfo),
             RequesterUsername = "jdenning@rinchem.com.csportalat", //TODO: change to appsetting
             IsExpedite = false,
