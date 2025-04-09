@@ -28,8 +28,7 @@ public class Pip3A13MovementOrderBuilder
 
         var movementOrder = new MovementOrderV1
         {
-            ReferenceId =
-                $"{Configuration.ReferenceIdPrefix}_{headerInfo.PurchaseOrderNumber}_{formattedDateTime}_{existingPurchaseOrder?.NumberOfTimesCancelled ?? 0}",
+            ReferenceId = $"{Configuration.ReferenceIdPrefix}_{headerInfo.PurchaseOrderNumber}",
             ReferenceValues = BuildReferenceValues(headerInfo),
             RequesterUsername = "jdenning@rinchem.com.csportalat", //TODO: change to appsetting
             IsExpedite = false,
